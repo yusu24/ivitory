@@ -84,26 +84,26 @@ export default function GaleriSubTab({ invitation, showToast }) {
 
   const getSlotPreviewUrl = (slotId) => {
     if (slotId === 'cover') {
-      return invitation.cover_photo_url || '/templates/minimal-monochrome/couple_real.png';
+      return invitation.cover_photo_url || '/templates/minimal-monochrome/couple-dummy-lineart.jpg';
     }
     if (slotId === 'hero') {
       return (
         invitation.hero_image_url ||
         invitation.cover_photo_url ||
-        '/templates/minimal-monochrome/couple_real.png'
+        '/templates/minimal-monochrome/couple-dummy-lineart.jpg'
       );
     }
     if (slotId === 'bride') {
       return (
         invitation.bride_photo_url ||
         invitation.cover_photo_url ||
-        '/templates/minimal-monochrome/couple_real.png'
+        '/templates/minimal-monochrome/couple-dummy-lineart.jpg'
       );
     }
     return (
       invitation.groom_photo_url ||
       invitation.cover_photo_url ||
-      '/templates/minimal-monochrome/couple_real.png'
+      '/templates/minimal-monochrome/couple-dummy-lineart.jpg'
     );
   };
 

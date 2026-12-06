@@ -56,10 +56,10 @@ export default function CoverGate({
       ? 'botanical_lineart'
       : rawTheme;
 
-  const groomName = invitation?.groom_name || 'M Yusuf Effendi';
-  const brideName = invitation?.bride_name || 'Nor Nabilla';
-  const groomShort = invitation?.groom_nickname || groomName.split(' ')[0] || 'Yusuf';
-  const brideShort = invitation?.bride_nickname || brideName.split(' ')[0] || 'Nabilla';
+  const groomName = invitation?.groom_name || 'Arjuna Pratama';
+  const brideName = invitation?.bride_name || 'Kirana Larasati';
+  const groomShort = invitation?.groom_nickname || groomName.split(' ')[0] || 'Arjuna';
+  const brideShort = invitation?.bride_nickname || brideName.split(' ')[0] || 'Kirana';
   const monogram = `${brideShort.charAt(0)} & ${groomShort.charAt(0)}`;
 
   const eventDateRaw = invitation?.akad_date || invitation?.resepsi_date || '2027-01-18';
@@ -440,12 +440,12 @@ export default function CoverGate({
                 <div className="relative w-36 h-36 sm:w-40 sm:h-40 rounded-full p-1.5 bg-white border-2 border-zinc-950 shadow-xl overflow-visible">
                   <div className="w-full h-full rounded-full overflow-hidden border border-zinc-300 bg-white">
                     <img
-                      src={invitation?.cover_photo_url || "/templates/minimal-monochrome/couple_real.png"}
+                      src={invitation?.cover_photo_url || "/templates/minimal-monochrome/couple-dummy-lineart.jpg"}
                       alt={`${brideName} & ${groomName}`}
                       style={coverPhotoCfg.style}
                       className={`w-full h-full transition-transform duration-500 bg-white ${coverPhotoCfg.filterClass}`}
                       onError={(e) => {
-                        e.currentTarget.src = "/templates/minimal-monochrome/couple_real.png";
+                        e.currentTarget.src = "/templates/minimal-monochrome/couple-dummy-lineart.jpg";
                       }}
                     />
                   </div>

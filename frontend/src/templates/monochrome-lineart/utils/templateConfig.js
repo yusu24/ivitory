@@ -115,9 +115,9 @@ export const DEFAULT_CUSTOM_TEXTS = {
   physical_gift_subheading: 'Bagi yang berkenan mengirimkan kado langsung ke kediaman mempelai:',
   physical_gift_title: 'Kediaman Mempelai',
   physical_gift_address:
-    'Jl. Rungkut Asri Timur No. 18, Rungkut Kidul, Kec. Rungkut, Kota Surabaya, Jawa Timur 60293',
-  physical_gift_receiver: 'Penerima: M Yusuf Effendi (0812-3456-7890)',
-  whatsapp_number: '6281234567890',
+    'Jl. Kemang Selatan No. 42, Cilandak Timur, Kec. Pasar Minggu, Jakarta Selatan 12730',
+  physical_gift_receiver: 'Penerima: Arjuna Pratama (0812-0000-1111)',
+  whatsapp_number: '6281200001111',
 
   // 10. RSVP & Footer
   rsvp_badge: 'KONFIRMASI & DOA RESTU',

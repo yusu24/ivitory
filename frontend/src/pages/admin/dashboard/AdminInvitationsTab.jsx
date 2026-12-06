@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Search,
   Eye,
@@ -13,6 +14,8 @@ import {
   Heart,
   TrendingUp,
   Globe,
+  Plus,
+  Edit3,
 } from 'lucide-react';
 import {
   useInvitationsList,
@@ -230,6 +233,14 @@ export default function AdminInvitationsTab({ showToast }) {
             </select>
           </div>
         </div>
+
+        <Link
+          to="/dashboard?create=1"
+          className="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-2 shadow-sm transition-all shrink-0"
+        >
+          <Plus className="w-4 h-4" />
+          <span>Buat Undangan Baru</span>
+        </Link>
       </div>
 
       {/* Invitations Data Table / Cards */}
@@ -349,6 +360,14 @@ export default function AdminInvitationsTab({ showToast }) {
 
                     <td className="py-4 px-4 text-right">
                       <div className="inline-flex items-center justify-end gap-1.5">
+                        <Link
+                          to={`/dashboard?inv=${inv.id}`}
+                          className="w-8 h-8 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-lg inline-flex items-center justify-center transition-colors"
+                          title="Edit Undangan & Ganti Tema"
+                        >
+                          <Edit3 className="w-4 h-4" />
+                        </Link>
+
                         <a
                           href={`/dashboard/preview/${inv.id}`}
                           target="_blank"

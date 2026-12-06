@@ -33,7 +33,7 @@ function App() {
       <Route
         path="/dashboard"
         element={
-          <RequireRole roles={['user']}>
+          <RequireRole roles={['user', 'admin', 'superadmin']}>
             <CustomerDashboardPage />
           </RequireRole>
         }

@@ -18,13 +18,13 @@ export default function Hero({ invitation, onScrollToNext }) {
   const texts = getInvitationTexts(invitation);
   const heroPhotoCfg = getPhotoSlotConfig(invitation, 'hero');
 
-  const groomName = invitation?.groom_name || 'M Yusuf Effendi';
-  const brideName = invitation?.bride_name || 'Nor Nabilla';
-  const groomShort = invitation?.groom_nickname || groomName.split(' ')[0] || 'Yusuf';
-  const brideShort = invitation?.bride_nickname || brideName.split(' ')[0] || 'Nabilla';
+  const groomName = invitation?.groom_name || 'Arjuna Pratama';
+  const brideName = invitation?.bride_name || 'Kirana Larasati';
+  const groomShort = invitation?.groom_nickname || groomName.split(' ')[0] || 'Arjuna';
+  const brideShort = invitation?.bride_nickname || brideName.split(' ')[0] || 'Kirana';
   const monogram = `${brideShort.charAt(0)} & ${groomShort.charAt(0)}`;
 
-  const eventDateRaw = invitation?.akad_date || invitation?.resepsi_date || '2027-01-18';
+  const eventDateRaw = invitation?.akad_date || invitation?.resepsi_date || '2027-02-14';
   const formattedDate = new Date(eventDateRaw).toLocaleDateString('id-ID', {
     weekday: 'long',
     day: 'numeric',
@@ -32,11 +32,11 @@ export default function Hero({ invitation, onScrollToNext }) {
     year: 'numeric',
   });
 
-  const locationName = invitation?.akad_location || invitation?.resepsi_location || 'Surabaya, Jawa Timur';
+  const locationName = invitation?.akad_location || invitation?.resepsi_location || 'Jakarta Pusat';
   const heroPhotoSrc =
     invitation?.hero_image_url ||
     invitation?.cover_photo_url ||
-    '/templates/minimal-monochrome/couple_real.png';
+    '/templates/minimal-monochrome/couple-dummy-lineart.jpg';
 
   return (
     <section
@@ -49,7 +49,7 @@ export default function Hero({ invitation, onScrollToNext }) {
         className="absolute inset-0 flex items-center justify-center pointer-events-none select-none z-0"
       >
         <span className="font-editorial-serif text-[28vw] font-bold text-zinc-900/[0.025] tracking-widest leading-none">
-          N&amp;Y
+          {monogram.replace(/\s+/g, '')}
         </span>
       </motion.div>
 
@@ -118,7 +118,7 @@ export default function Hero({ invitation, onScrollToNext }) {
                 style={heroPhotoCfg.style}
                 className={`w-full h-full transition-transform duration-500 ${heroPhotoCfg.filterClass}`}
                 onError={(e) => {
-                  e.currentTarget.src = "/templates/minimal-monochrome/couple_real.png";
+                  e.currentTarget.src = "/templates/minimal-monochrome/couple-dummy-lineart.jpg";
                 }}
               />
             </div>

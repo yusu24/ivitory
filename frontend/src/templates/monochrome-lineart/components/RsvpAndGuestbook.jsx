@@ -18,13 +18,16 @@ export default function RsvpAndGuestbook({ invitation, slug, guestName: initialG
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
+  const brideShort = invitation?.bride_nickname || invitation?.bride_name?.split(' ')[0] || 'Kirana';
+  const groomShort = invitation?.groom_nickname || invitation?.groom_name?.split(' ')[0] || 'Arjuna';
+
   const defaultWishes = [
     {
       id: 'sample-1',
-      name: 'Dimas Kurniawan & Keluarga',
+      name: 'Bima Pratama & Keluarga',
       attendance: 'hadir',
       pax: 2,
-      message: 'Barakallahu lakuma wa baraka alaikuma wa jama’a bainakuma fii khoir. Selamat menempuh hidup baru Yusuf & Nabilla! Semoga menjadi keluarga yang sakinah, mawaddah, warahmah.',
+      message: `Barakallahu lakuma wa baraka alaikuma wa jama’a bainakuma fii khoir. Selamat menempuh hidup baru ${brideShort} & ${groomShort}! Semoga menjadi keluarga yang sakinah, mawaddah, warahmah.`,
       date: '10 menit yang lalu',
       likes: 6,
       reactions: { heart: 4, pray: 7 },
@@ -44,14 +47,14 @@ export default function RsvpAndGuestbook({ invitation, slug, guestName: initialG
       name: 'Rizki Pratama & Partner',
       attendance: 'hadir',
       pax: 2,
-      message: 'Selamat bro Yusuf & Nabilla! Doa terbaik untuk kalian berdua. Pasti hadir memeriahkan momen bahagia kalian. Sehat & sukses selalu!',
+      message: `Selamat ${groomShort} & ${brideShort}! Doa terbaik untuk kalian berdua. Pasti hadir memeriahkan momen bahagia kalian. Sehat & sukses selalu!`,
       date: '2 jam yang lalu',
       likes: 5,
       reactions: { heart: 3, pray: 5 },
     },
     {
       id: 'sample-4',
-      name: 'Keluarga Besar Sidoarjo',
+      name: 'Keluarga Besar Menteng',
       attendance: 'hadir',
       pax: 4,
       message: 'Alhamdulillah selamat menempuh bahtera rumah tangga. Semoga senantiasa dilimpahi rezeki yang berkah dan keturunan yang sholeh/sholehah.',
@@ -251,7 +254,7 @@ export default function RsvpAndGuestbook({ invitation, slug, guestName: initialG
                     Kartu Konfirmasi
                   </h3>
                   <span className="text-[10px] font-clean-sans uppercase tracking-[0.2em] text-zinc-400">
-                    Wedding of Yusuf &amp; Nabilla
+                    Wedding of {brideShort} &amp; {groomShort}
                   </span>
                 </div>
                 <div className="w-8 h-8 rounded-full border border-zinc-900 flex items-center justify-center text-zinc-900 text-xs font-editorial-serif">
@@ -284,7 +287,7 @@ export default function RsvpAndGuestbook({ invitation, slug, guestName: initialG
                     required
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="Contoh: Muhammad Yusuf Effendi"
+                    placeholder="Contoh: Ahmad Firdaus"
                     className="w-full px-3.5 py-2.5 text-xs font-clean-sans bg-zinc-50 border border-zinc-300 rounded-sm focus:border-zinc-900 focus:bg-white focus:outline-none transition-all"
                   />
                 </div>

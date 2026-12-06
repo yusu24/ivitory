@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Sparkles,
   Edit3,
@@ -18,7 +18,7 @@ import {
   Check,
   Printer,
   ChevronDown,
-  User,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -47,14 +47,18 @@ export default function CustomerDashboardPage() {
   const { user, logout } = useAuth();
   const { data: brandData } = useLandingContent();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { data: invitations } = useInvitationsList();
   const quickUpdate = useQuickUpdateInvitation();
+  const isAdminUser = user?.role === 'admin' || user?.role === 'superadmin';
 
   const [activeTab, setActiveTab] = useState('editor');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
   const [selectedInvId, setSelectedInvId] = useState(null);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(
+    () => searchParams.get('create') === '1'
+  );
   const [copied, setCopied] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const profileDropdownRef = useRef(null);
@@ -73,13 +77,23 @@ export default function CustomerDashboardPage() {
   }, []);
 
   useEffect(() => {
+    const requestedId = Number(searchParams.get('inv'));
+    if (requestedId && invitations?.some((i) => i.id === requestedId)) {
+      setSelectedInvId(requestedId);
+      setActiveTab('editor');
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('inv');
+      setSearchParams(nextParams, { replace: true });
+      return;
+    }
+
     if (!selectedInvId && invitations?.length > 0) {
       const yusufInv = invitations.find(
         (i) => i.slug === 'yusuf-cahya' || i.slug === 'yusuf-nabilla'
       );
       setSelectedInvId(yusufInv ? yusufInv.id : invitations[0].id);
     }
-  }, [invitations, selectedInvId]);
+  }, [invitations, selectedInvId, searchParams, setSearchParams]);
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -203,7 +217,16 @@ export default function CustomerDashboardPage() {
   );
 
   const backLink = (
-    <div className="pt-3 border-t border-slate-100">
+    <div className="pt-3 border-t border-slate-100 space-y-2">
+      {isAdminUser && (
+        <Link
+          to="/admin"
+          className="w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 text-purple-700 bg-purple-50 hover:bg-purple-100 transition-all border border-purple-200 shadow-2xs"
+        >
+          <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+          <span>Panel Admin</span>
+        </Link>
+      )}
       <a
         href="/"
         className="w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50/70 transition-all border border-slate-200/70 hover:border-purple-200 shadow-2xs"
@@ -255,7 +278,11 @@ export default function CustomerDashboardPage() {
       <div className="inline-flex items-center gap-2 px-3 py-1 bg-gradient-to-r from-purple-50/90 via-pink-50/50 to-slate-50 border border-purple-100/90 rounded-full text-[11px] shadow-2xs">
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
         <span className="font-bold text-[10px] text-purple-800">
-          Client
+          {user?.role === 'superadmin'
+            ? 'Super Admin'
+            : user?.role === 'admin'
+            ? 'Admin'
+            : 'Client'}
         </span>
       </div>
     </div>
@@ -370,12 +397,28 @@ export default function CustomerDashboardPage() {
                       {user?.email || 'user@invitory.com'}
                     </p>
                     <div className="mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200/70">
-                      <span>Akun Client</span>
+                      <span>
+                        {user?.role === 'superadmin'
+                          ? 'Akun Super Admin'
+                          : user?.role === 'admin'
+                          ? 'Akun Admin'
+                          : 'Akun Client'}
+                      </span>
                     </div>
                   </div>
 
                   {/* Actions */}
                   <div className="py-1">
+                    {isAdminUser && (
+                      <Link
+                        to="/admin"
+                        onClick={() => setProfileDropdownOpen(false)}
+                        className="w-full px-4 py-2 text-xs font-medium text-purple-700 hover:bg-purple-50 flex items-center gap-2.5 transition-colors"
+                      >
+                        <ShieldCheck className="w-4 h-4 text-purple-500" />
+                        <span>Panel Admin</span>
+                      </Link>
+                    )}
                     <button
                       onClick={() => {
                         selectTab('editor');
@@ -559,7 +602,14 @@ export default function CustomerDashboardPage() {
 
       {isCreateModalOpen && (
         <CreateInvitationModal
-          onClose={() => setIsCreateModalOpen(false)}
+          onClose={() => {
+            setIsCreateModalOpen(false);
+            if (searchParams.has('create')) {
+              const nextParams = new URLSearchParams(searchParams);
+              nextParams.delete('create');
+              setSearchParams(nextParams, { replace: true });
+            }
+          }}
           onCreated={(inv) => {
             setSelectedInvId(inv.id);
             setActiveTab('editor');

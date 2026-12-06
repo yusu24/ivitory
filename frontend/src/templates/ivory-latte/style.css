@@ -1,0 +1,146 @@
+/* Scoped typography, cosine-eased gradients, and audio animations for Ivory & Latte Editorial Template */
+
+.ivory-latte-template {
+  --il-font-script: "Alex Brush", cursive;
+  --il-font-serif-display: "Cormorant Garamond", Georgia, serif;
+  --il-font-sans-body: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --il-font-arabic: "Amiri", "Traditional Arabic", serif;
+
+  font-family: var(--il-font-sans-body);
+  background-color: #faf7f2;
+  color: #2f241e;
+}
+
+.ivory-latte-template h1,
+.ivory-latte-template h2,
+.ivory-latte-template h3,
+.ivory-latte-template h4 {
+  font-family: inherit;
+}
+
+.ivory-latte-template .font-script {
+  font-family: var(--il-font-script) !important;
+}
+
+.ivory-latte-template .font-serif-display {
+  font-family: var(--il-font-serif-display) !important;
+}
+
+.ivory-latte-template .font-sans-body {
+  font-family: var(--il-font-sans-body) !important;
+}
+
+.ivory-latte-template .font-arabic {
+  font-family: var(--il-font-arabic) !important;
+}
+
+.ivory-latte-template .bg-ease-ivory-to-latte {
+  background: linear-gradient(
+    to bottom,
+    #faf7f2 0%,
+    #faf6f1 18%,
+    #f8f4ee 35%,
+    #f7f2ea 50%,
+    #f6efe6 65%,
+    #f4ede3 82%,
+    #f4ece2 100%
+  );
+}
+
+.ivory-latte-template .bg-ease-latte-to-ivory {
+  background: linear-gradient(
+    to bottom,
+    #f4ece2 0%,
+    #f4ede3 18%,
+    #f6efe6 35%,
+    #f7f2ea 50%,
+    #f8f4ee 65%,
+    #faf6f1 82%,
+    #faf7f2 100%
+  );
+}
+
+.ivory-latte-template .bg-ease-hero-dissolve {
+  background: linear-gradient(
+    to top,
+    rgba(250, 247, 242, 1) 0%,
+    rgba(250, 247, 242, 0.92) 18%,
+    rgba(250, 247, 242, 0.73) 35%,
+    rgba(250, 247, 242, 0.5) 50%,
+    rgba(250, 247, 242, 0.27) 65%,
+    rgba(250, 247, 242, 0.08) 82%,
+    rgba(250, 247, 242, 0) 100%
+  );
+}
+
+.ivory-latte-template .bg-ease-latte-fade-down {
+  background: linear-gradient(
+    to bottom,
+    rgba(244, 236, 226, 1) 0%,
+    rgba(244, 236, 226, 0.92) 18%,
+    rgba(244, 236, 226, 0.73) 35%,
+    rgba(244, 236, 226, 0.5) 50%,
+    rgba(244, 236, 226, 0.27) 65%,
+    rgba(244, 236, 226, 0.08) 82%,
+    rgba(244, 236, 226, 0) 100%
+  );
+}
+
+.ivory-latte-template .bg-ease-latte-fade-up {
+  background: linear-gradient(
+    to top,
+    rgba(244, 236, 226, 1) 0%,
+    rgba(244, 236, 226, 0.92) 18%,
+    rgba(244, 236, 226, 0.73) 35%,
+    rgba(244, 236, 226, 0.5) 50%,
+    rgba(244, 236, 226, 0.27) 65%,
+    rgba(244, 236, 226, 0.08) 82%,
+    rgba(244, 236, 226, 0) 100%
+  );
+}
+
+.ivory-latte-template .bg-ease-gift-wash {
+  background: linear-gradient(
+    to bottom,
+    #f4ece2 0%,
+    #f1e8dc 25%,
+    #ede3d6 50%,
+    #f1e8dc 75%,
+    #f4ece2 100%
+  );
+}
+
+@keyframes ilVinylSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ivory-latte-template .il-vinyl-spin {
+  animation: ilVinylSpin 8s linear infinite;
+}
+
+@keyframes ilSoundwaveBar {
+  0%, 100% {
+    height: 4px;
+  }
+  50% {
+    height: 15px;
+  }
+}
+
+.ivory-latte-template .il-soundwave-bar-1 {
+  animation: ilSoundwaveBar 1.2s ease-in-out infinite;
+}
+.ivory-latte-template .il-soundwave-bar-2 {
+  animation: ilSoundwaveBar 1s ease-in-out infinite 0.2s;
+}
+.ivory-latte-template .il-soundwave-bar-3 {
+  animation: ilSoundwaveBar 1.4s ease-in-out infinite 0.4s;
+}
+.ivory-latte-template .il-soundwave-bar-4 {
+  animation: ilSoundwaveBar 0.9s ease-in-out infinite 0.1s;
+}

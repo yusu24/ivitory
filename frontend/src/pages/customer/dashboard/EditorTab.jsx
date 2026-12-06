@@ -36,7 +36,7 @@ export default function EditorTab({ invitationId, showToast, onOpenPrintTab }) {
             </p>
           </div>
           <span className="px-3 py-1 bg-slate-100 border border-slate-200 rounded-full text-[11px] font-semibold text-slate-700 truncate max-w-full">
-            Tema: {invitation.template?.name || 'Monochrome Line-Art (Nor & Yusuf)'}
+            Tema: {invitation.template?.name || 'Atelier Line-Art'}
           </span>
         </div>
 

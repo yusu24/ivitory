@@ -159,7 +159,7 @@ export function DiamondDivider({ className = "", text = "", dark = false }) {
  * Rotating Circular Editorial Seal (SVG Text Path)
  */
 export function CircularTextSeal({
-  text = "NOR NABILLA & M YUSUF EFFENDI • WALIMATUL 'URS • ",
+  text = "KIRANA LARASATI & ARJUNA PRATAMA • WALIMATUL 'URS • ",
   size = "w-full h-full",
   className = "",
   dark = false,
@@ -192,10 +192,10 @@ export function CircularTextSeal({
  */
 export function EditorialMarquee({
   items = [
-    "NOR NABILLA & M YUSUF EFFENDI",
+    "KIRANA LARASATI & ARJUNA PRATAMA",
     "THE WEDDING CELEBRATION",
     "TWO HEARTS • ONE SACRED JOURNEY",
-    "18 JANUARI 2027 • SURABAYA",
+    "14 FEBRUARI 2027 • JAKARTA",
     "HAUTE ATELIER MONOCHROME EDITION",
   ],
   dark = true,

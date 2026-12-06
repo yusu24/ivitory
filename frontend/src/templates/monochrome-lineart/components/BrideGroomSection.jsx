@@ -73,7 +73,7 @@ function InteractiveCoupleCard({
               style={photoConfig.style}
               className={`w-full h-full transition-transform duration-700 ${photoConfig.filterClass}`}
               onError={(e) => {
-                e.currentTarget.src = "/templates/minimal-monochrome/couple_real.png";
+                e.currentTarget.src = "/templates/minimal-monochrome/couple-dummy-lineart.jpg";
               }}
             />
           </div>
@@ -134,19 +134,19 @@ export default function BrideGroomSection({ invitation }) {
   const bridePhotoCfg = getPhotoSlotConfig(invitation, 'bride');
   const groomPhotoCfg = getPhotoSlotConfig(invitation, 'groom');
 
-  const brideName = invitation?.bride_name || 'Nor Nabilla';
-  const brideShort = invitation?.bride_nickname || brideName.split(' ')[0] || 'Nabilla';
-  const brideParents = invitation?.bride_parents || 'Bapak H. Bambang Sutrisno & Ibu Hj. Endang Lestari';
+  const brideName = invitation?.bride_name || 'Kirana Larasati';
+  const brideShort = invitation?.bride_nickname || brideName.split(' ')[0] || 'Kirana';
+  const brideParents = invitation?.bride_parents || 'Bapak Suryo Kusumo & Ibu Dewi Anggraini';
 
-  const groomName = invitation?.groom_name || 'M Yusuf Effendi';
-  const groomShort = invitation?.groom_nickname || groomName.split(' ')[0] || 'Yusuf';
-  const groomParents = invitation?.groom_parents || 'Bapak H. Slamet Widodo & Ibu Hj. Sri Wahyuni';
+  const groomName = invitation?.groom_name || 'Arjuna Pratama';
+  const groomShort = invitation?.groom_nickname || groomName.split(' ')[0] || 'Arjuna';
+  const groomParents = invitation?.groom_parents || 'Bapak Hendra Wijaya & Ibu Ratna Sari';
 
   return (
     <section id="couple" className="py-24 sm:py-32 px-4 bg-paper-texture text-zinc-900 border-b border-zinc-200 relative overflow-hidden perspective-1200">
       {/* Background ambient subtle watermark */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 select-none pointer-events-none opacity-[0.025] text-[18vw] font-editorial-serif font-black tracking-widest text-zinc-900 whitespace-nowrap">
-        N &amp; Y
+        {brideShort.charAt(0).toUpperCase()} &amp; {groomShort.charAt(0).toUpperCase()}
       </div>
 
       <div className="max-w-5xl mx-auto relative z-10">
@@ -184,9 +184,9 @@ export default function BrideGroomSection({ invitation }) {
             parentsName={brideParents}
             quote={texts.bride_quote}
             instagramHandle={texts.bride_instagram}
-            photoUrl={invitation?.bride_photo_url || invitation?.cover_photo_url || "/templates/minimal-monochrome/couple_real.png"}
+            photoUrl={invitation?.bride_photo_url || invitation?.cover_photo_url || "/templates/minimal-monochrome/couple-dummy-lineart.jpg"}
             photoConfig={bridePhotoCfg}
-            monogramChar={brideShort.charAt(0).toUpperCase() || 'N'}
+            monogramChar={brideShort.charAt(0).toUpperCase() || 'K'}
             cornerTop="top-left"
             cornerBottom="bottom-right"
             direction={-1}
@@ -212,9 +212,9 @@ export default function BrideGroomSection({ invitation }) {
             parentsName={groomParents}
             quote={texts.groom_quote}
             instagramHandle={texts.groom_instagram}
-            photoUrl={invitation?.groom_photo_url || invitation?.cover_photo_url || "/templates/minimal-monochrome/couple_real.png"}
+            photoUrl={invitation?.groom_photo_url || invitation?.cover_photo_url || "/templates/minimal-monochrome/couple-dummy-lineart.jpg"}
             photoConfig={groomPhotoCfg}
-            monogramChar={groomShort.charAt(0).toUpperCase() || 'Y'}
+            monogramChar={groomShort.charAt(0).toUpperCase() || 'A'}
             cornerTop="top-right"
             cornerBottom="bottom-left"
             direction={1}

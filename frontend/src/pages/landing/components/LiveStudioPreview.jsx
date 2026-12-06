@@ -18,40 +18,16 @@ import { useTemplatesList } from '../../../hooks/useTemplates';
 
 const STUDIO_TEMPLATES = [
   {
-    slug: 'floral-3d',
-    name: 'Rosé Jardin 3D',
-    badge: '3D Floral Interaktif',
-    accent: '#f43f5e',
+    slug: 'ivory-latte',
+    name: 'Ivory & Latte Editorial',
+    badge: 'Ivory & Latte Editorial',
+    accent: '#8B644B',
   },
   {
     slug: 'monochrome-lineart',
     name: 'Atelier Line-Art',
-    badge: 'Minimalis Monokrom',
+    badge: 'Putih Line-Art Monokrom',
     accent: '#18181b',
-  },
-  {
-    slug: 'boho-terracotta',
-    name: 'Terra Botanica',
-    badge: 'Boho & Hangat',
-    accent: '#c26d53',
-  },
-  {
-    slug: 'dewanakl-ulems',
-    name: 'Lumina Glass',
-    badge: 'Modern Interaktif',
-    accent: '#6366f1',
-  },
-  {
-    slug: 'elegant-brown',
-    name: 'Royal Mocha',
-    badge: 'Klasik & Mewah',
-    accent: '#78553a',
-  },
-  {
-    slug: 'classic',
-    name: 'Ivory Garden',
-    badge: 'Floral & Hijau Segar',
-    accent: '#15803d',
   },
 ];
 
@@ -74,10 +50,10 @@ export default function LiveStudioPreview() {
           };
         });
     }
-    return STUDIO_TEMPLATES.slice(0, 6);
+    return STUDIO_TEMPLATES.slice(0, 7);
   })();
 
-  const initialSlug = availableThemes[0]?.slug || 'floral-3d';
+  const initialSlug = availableThemes[0]?.slug || 'monochrome-lineart';
   const initialDummy = getDummyInvitationForTemplate(initialSlug);
 
   const [selectedSlug, setSelectedSlug] = useState(initialSlug);
@@ -121,10 +97,14 @@ export default function LiveStudioPreview() {
           overrides: {
             groom_name: groomName,
             groom_nickname:
-              groomName.trim().split(' ')[0] || baseInvitation.groom_nickname,
+              groomName.trim() === baseInvitation.groom_name
+                ? baseInvitation.groom_nickname
+                : groomName.trim().split(' ')[0] || baseInvitation.groom_nickname,
             bride_name: brideName,
             bride_nickname:
-              brideName.trim().split(' ')[0] || baseInvitation.bride_nickname,
+              brideName.trim() === baseInvitation.bride_name
+                ? baseInvitation.bride_nickname
+                : brideName.trim().split(' ')[0] || baseInvitation.bride_nickname,
             akad_date: eventDate,
             resepsi_date: eventDate,
             akad_location: eventLocation,
@@ -163,7 +143,7 @@ export default function LiveStudioPreview() {
   };
 
   const handleReset = () => {
-    handleSelectTheme(availableThemes[0]?.slug || 'floral-3d');
+    handleSelectTheme(availableThemes[0]?.slug || 'monochrome-lineart');
     setGuestTarget('Bapak/Ibu Tamu Kehormatan');
     setIsCoverOpen(false);
   };

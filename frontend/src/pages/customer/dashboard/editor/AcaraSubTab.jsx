@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Check, Heart, Calendar, Lock, Globe } from 'lucide-react';
+import { Check, Heart, Calendar, Sparkles, Globe } from 'lucide-react';
 import { useUpdateInvitation } from '../../../../hooks/useAdminInvitations';
+import { useTemplatesList } from '../../../../hooks/useTemplates';
 import { DEFAULT_CUSTOM_TEXTS } from '../../../../templates/monochrome-lineart/utils/templateConfig';
 
 export default function AcaraSubTab({ invitation, showToast }) {
   const updateInvitation = useUpdateInvitation(invitation.id);
+  const { data: templates = [] } = useTemplatesList();
 
   const [form, setForm] = useState(() => toForm(invitation));
 
@@ -50,12 +52,28 @@ export default function AcaraSubTab({ invitation, showToast }) {
 
           <div>
             <label className="font-semibold text-slate-600 mb-1 flex items-center gap-1">
-              <Lock className="w-3 h-3 text-slate-400" />
-              <span>Tema Aktif (Terkunci)</span>
+              <Sparkles className="w-3 h-3 text-purple-500" />
+              <span>Tema Desain Undangan</span>
             </label>
-            <div className="px-3.5 py-2 bg-slate-100 border border-slate-200 rounded-xl text-slate-700 font-semibold">
-              {invitation.template?.name || 'Monochrome Line-Art (Nor & Yusuf)'}
-            </div>
+            <select
+              value={form.template_id}
+              onChange={(e) =>
+                setForm({ ...form, template_id: Number(e.target.value) || 1 })
+              }
+              className="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-semibold focus:outline-none focus:border-purple-500 cursor-pointer"
+            >
+              {templates.length > 0 ? (
+                templates.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))
+              ) : (
+                <option value={form.template_id}>
+                  {invitation.template?.name || 'Atelier Line-Art'}
+                </option>
+              )}
+            </select>
           </div>
 
           <div>

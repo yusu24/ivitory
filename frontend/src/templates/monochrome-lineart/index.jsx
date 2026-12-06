@@ -39,8 +39,8 @@ export default function MonochromeLineartTemplate({
     restDelta: 0.001,
   });
 
-  const brideName = invitation?.bride_name || 'Nor Nabilla';
-  const groomName = invitation?.groom_name || 'M Yusuf Effendi';
+  const brideName = invitation?.bride_name || 'Kirana Larasati';
+  const groomName = invitation?.groom_name || 'Arjuna Pratama';
 
   // Section visibility flags
   const vis = getSectionVisibility(invitation);

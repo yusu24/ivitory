@@ -5,8 +5,8 @@ import { DiamondDivider, BotanicalCorner } from './MonochromeOrnaments';
 
 export default function CountdownSection({
   weddingDateISO,
-  brideName = 'Nor Nabilla',
-  groomName = 'M Yusuf Effendi',
+  brideName = 'Kirana Larasati',
+  groomName = 'Arjuna Pratama',
 }) {
   const [timeLeft, setTimeLeft] = useState({
     days: 0,
@@ -67,13 +67,13 @@ export default function CountdownSection({
     const icsContent = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
-      'PRODID:-//Yusuf & Nabilla Wedding//ID',
+      'PRODID:-//Wedding Invitation//ID',
       'BEGIN:VEVENT',
       `SUMMARY:The Wedding of ${brideName} & ${groomName}`,
       `DESCRIPTION:Pernikahan ${brideName} & ${groomName}`,
       `DTSTART:${startIso}`,
       `DTEND:${endIso}`,
-      'LOCATION:Surabaya, Jawa Timur',
+      'LOCATION:Jakarta Pusat',
       'STATUS:CONFIRMED',
       'END:VEVENT',
       'END:VCALENDAR',
@@ -82,7 +82,7 @@ export default function CountdownSection({
     const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
     const link = document.createElement('a');
     link.href = window.URL.createObjectURL(blob);
-    link.setAttribute('download', 'wedding-yusuf-nabilla.ics');
+    link.setAttribute('download', 'wedding-invitation.ics');
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

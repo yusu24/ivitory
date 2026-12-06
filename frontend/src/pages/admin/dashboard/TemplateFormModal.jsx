@@ -106,7 +106,7 @@ export default function TemplateFormModal({ template, onClose, showToast }) {
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                placeholder="misal: Monochrome Line-Art (Nor & Yusuf)"
+                placeholder="misal: Atelier Line-Art"
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-purple-500"
               />
             </div>

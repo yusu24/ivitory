@@ -13,15 +13,15 @@ export default function DigitalEnvelope({ invitation, accounts = [] }) {
     {
       id: 1,
       bank_name: 'BCA (Bank Central Asia)',
-      account_number: '1234567890',
-      account_holder: invitation?.groom_name || 'M Yusuf Effendi',
+      account_number: '0123456789',
+      account_holder: invitation?.groom_name || 'Arjuna Pratama',
       tier: 'Platinum Account',
     },
     {
       id: 2,
       bank_name: 'Bank Syariah Indonesia (BSI)',
-      account_number: '7192837465',
-      account_holder: invitation?.bride_name || 'Nor Nabilla',
+      account_number: '0987654321',
+      account_holder: invitation?.bride_name || 'Kirana Larasati',
       tier: 'Syariah Priority',
     },
   ];

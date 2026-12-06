@@ -10,13 +10,6 @@ export default function TemplateGallery({ onSelectTemplate }) {
 
   const fallbackTemplates = [
     {
-      id: 7,
-      name: 'Rosé Jardin 3D',
-      slug: 'floral-3d',
-      description: TEMPLATE_SHOWCASE_META['floral-3d'].description,
-      price: 0,
-    },
-    {
       id: 1,
       name: 'Atelier Line-Art',
       slug: 'monochrome-lineart',
@@ -25,30 +18,9 @@ export default function TemplateGallery({ onSelectTemplate }) {
     },
     {
       id: 2,
-      name: 'Terra Botanica',
-      slug: 'boho-terracotta',
-      description: TEMPLATE_SHOWCASE_META['boho-terracotta'].description,
-      price: 0,
-    },
-    {
-      id: 6,
-      name: 'Lumina Glass',
-      slug: 'dewanakl-ulems',
-      description: TEMPLATE_SHOWCASE_META['dewanakl-ulems'].description,
-      price: 0,
-    },
-    {
-      id: 3,
-      name: 'Royal Mocha',
-      slug: 'elegant-brown',
-      description: TEMPLATE_SHOWCASE_META['elegant-brown'].description,
-      price: 0,
-    },
-    {
-      id: 5,
-      name: 'Ivory Garden',
-      slug: 'classic',
-      description: TEMPLATE_SHOWCASE_META.classic.description,
+      name: 'Ivory & Latte Editorial',
+      slug: 'ivory-latte',
+      description: TEMPLATE_SHOWCASE_META['ivory-latte'].description,
       price: 0,
     },
   ];
@@ -57,7 +29,7 @@ export default function TemplateGallery({ onSelectTemplate }) {
   const rawTemplates =
     Array.isArray(dbTemplates) && dbTemplates.length > 0
       ? dbTemplates
-      : fallbackTemplates.slice(0, 6);
+      : fallbackTemplates.slice(0, 7);
 
   // Enrich each template with clean short name, style badge, and dummy couple label
   const activeTemplates = rawTemplates.map((tmpl) => {

@@ -59,7 +59,7 @@ export default function CreateInvitationModal({ onClose, onCreated }) {
                   <option key={t.id} value={t.id}>
                     {t.name}
                   </option>
-                )) || <option value={1}>Monochrome Line-Art (Nor &amp; Yusuf)</option>}
+                )) || <option value={1}>Atelier Line-Art</option>}
               </select>
             </div>
 
@@ -67,7 +67,7 @@ export default function CreateInvitationModal({ onClose, onCreated }) {
               <label className="block text-xs font-semibold text-slate-600 mb-1">Alamat Link (slug)</label>
               <input
                 {...register('slug')}
-                placeholder="misal: yusuf-nabilla"
+                placeholder="misal: nadia-dimas"
                 className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-purple-500"
               />
               {errors.slug && <p className="mt-1 text-xs text-rose-600">{errors.slug.message}</p>}

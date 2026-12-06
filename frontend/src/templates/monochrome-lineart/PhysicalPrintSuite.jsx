@@ -344,16 +344,16 @@ export default function PhysicalPrintSuite({ invitation, embeddedInDashboard = f
   const [exportProgress, setExportProgress] = useState('');
 
   // Bride & Groom Info
-  const brideName = invitation?.bride_name || 'Nor Nabilla';
-  const groomName = invitation?.groom_name || 'M Yusuf Effendi';
-  const brideShort = invitation?.bride_nickname || brideName.split(' ')[0] || 'Nabilla';
-  const groomShort = invitation?.groom_nickname || groomName.split(' ')[0] || 'Yusuf';
+  const brideName = invitation?.bride_name || 'Kirana Larasati';
+  const groomName = invitation?.groom_name || 'Arjuna Pratama';
+  const brideShort = invitation?.bride_nickname || brideName.split(' ')[0] || 'Kirana';
+  const groomShort = invitation?.groom_nickname || groomName.split(' ')[0] || 'Arjuna';
   const monogram = `${brideShort.charAt(0).toUpperCase()} & ${groomShort.charAt(0).toUpperCase()}`;
 
   const brideParents =
-    invitation?.bride_parents || 'Bapak H. Bambang Sutrisno & Ibu Hj. Endang Lestari';
+    invitation?.bride_parents || 'Bapak Suryo Kusumo & Ibu Dewi Anggraini';
   const groomParents =
-    invitation?.groom_parents || 'Bapak H. Slamet Widodo & Ibu Hj. Sri Wahyuni';
+    invitation?.groom_parents || 'Bapak Hendra Wijaya & Ibu Ratna Sari';
 
   const eventDateRaw = invitation?.akad_date || invitation?.resepsi_date || '2026-10-21';
   const dateObj = new Date(eventDateRaw);
@@ -416,7 +416,7 @@ export default function PhysicalPrintSuite({ invitation, embeddedInDashboard = f
   const coverPhotoSrc =
     invitation?.cover_photo_url ||
     invitation?.hero_image_url ||
-    '/templates/minimal-monochrome/couple_real.png';
+    '/templates/minimal-monochrome/couple-dummy-lineart.jpg';
 
   // --- INK MODE & PAPER STYLING LOGIC ---
   const isNoirCoverEffective = inkMode === 'eco' ? false : paperTheme === 'noir-cover';
@@ -603,7 +603,7 @@ export default function PhysicalPrintSuite({ invitation, embeddedInDashboard = f
                   style={coverPhotoCfg.style}
                   className={`w-full h-full ${coverPhotoCfg.filterClass}`}
                   onError={(e) => {
-                    e.currentTarget.src = '/templates/minimal-monochrome/couple_real.png';
+                    e.currentTarget.src = '/templates/minimal-monochrome/couple-dummy-lineart.jpg';
                   }}
                 />
               </div>
@@ -1363,7 +1363,7 @@ export default function PhysicalPrintSuite({ invitation, embeddedInDashboard = f
                               style={coverPhotoCfg.style}
                               className={`w-full h-full object-cover ${coverPhotoCfg.filterClass}`}
                               onError={(e) => {
-                                e.currentTarget.src = '/templates/minimal-monochrome/couple_real.png';
+                                e.currentTarget.src = '/templates/minimal-monochrome/couple-dummy-lineart.jpg';
                               }}
                             />
                           </div>
@@ -1597,7 +1597,7 @@ export default function PhysicalPrintSuite({ invitation, embeddedInDashboard = f
                           style={coverPhotoCfg.style}
                           className={`w-full h-full object-cover ${coverPhotoCfg.filterClass}`}
                           onError={(e) => {
-                            e.currentTarget.src = '/templates/minimal-monochrome/couple_real.png';
+                            e.currentTarget.src = '/templates/minimal-monochrome/couple-dummy-lineart.jpg';
                           }}
                         />
                       </div>

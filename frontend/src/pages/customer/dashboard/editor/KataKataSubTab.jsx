@@ -238,7 +238,7 @@ export default function KataKataSubTab({ invitation, showToast }) {
             label="Username Instagram Mempelai Wanita (tanpa @)"
             value={texts.bride_instagram}
             onChange={(v) => handleChange('bride_instagram', v)}
-            placeholder="misal: nabilla"
+            placeholder="misal: kirana.larasati"
           />
           <div className="md:col-span-2">
             <label className="text-slate-500 block mb-1">Kutipan / Doa Kartu Mempelai Wanita</label>
@@ -259,7 +259,7 @@ export default function KataKataSubTab({ invitation, showToast }) {
             label="Username Instagram Mempelai Pria (tanpa @)"
             value={texts.groom_instagram}
             onChange={(v) => handleChange('groom_instagram', v)}
-            placeholder="misal: yusuf"
+            placeholder="misal: arjuna.pratama"
           />
           <div className="md:col-span-2">
             <label className="text-slate-500 block mb-1">Kutipan / Doa Kartu Mempelai Pria</label>
