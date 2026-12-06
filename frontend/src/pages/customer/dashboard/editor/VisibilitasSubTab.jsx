@@ -2,29 +2,24 @@ import { useEffect, useState } from 'react';
 import { Check, Eye, EyeOff, LayoutDashboard } from 'lucide-react';
 import { useUpdateInvitation } from '../../../../hooks/useAdminInvitations';
 import {
-  DEFAULT_CUSTOM_TEXTS,
-  getInvitationTexts,
-} from '../../../../templates/monochrome-lineart/utils/templateConfig';
+  getTemplateTexts,
+  isIvoryLatteInvitation,
+} from '../../../../templates/editorConfig';
 
-/**
- * Daftar section undangan yang bisa di-enable / disable oleh customer.
- * key     = nama key di custom_texts.section_visibility
- * label   = label yang ditampilkan
- * desc    = deskripsi singkat
- * emoji   = ikon emoji
- */
-const SECTIONS = [
+const ALL_SECTIONS = [
   {
     key: 'show_dresscode',
     label: 'Panduan Busana (Dress Code)',
     desc: 'Box palet warna busana di seksi Rangkaian Acara.',
     emoji: '👔',
+    templates: ['monochrome-lineart'],
   },
   {
     key: 'show_story',
     label: 'Linimasa Kisah Cinta (Love Story)',
     desc: 'Timeline perjalanan cinta kedua mempelai.',
     emoji: '📖',
+    templates: ['monochrome-lineart'],
   },
   {
     key: 'show_gallery',
@@ -40,8 +35,8 @@ const SECTIONS = [
   },
   {
     key: 'show_rsvp',
-    label: 'RSVP & Buku Tamu',
-    desc: 'Formulir konfirmasi kehadiran dan buku tamu digital.',
+    label: 'Konfirmasi Kehadiran (RSVP)',
+    desc: 'Formulir / tombol konfirmasi kehadiran tamu.',
     emoji: '📝',
   },
   {
@@ -52,25 +47,31 @@ const SECTIONS = [
   },
 ];
 
-/**
- * Ambil nilai visibility dari custom_texts; default semua true.
- */
-function getVisibility(invitation) {
+function getAvailableSections(isIvoryLatte) {
+  return ALL_SECTIONS.filter(
+    (s) => !s.templates || (!isIvoryLatte && s.templates.includes('monochrome-lineart'))
+  );
+}
+
+function getVisibility(invitation, sections) {
   const custom = invitation?.custom_texts ?? {};
   const visibility = custom.section_visibility ?? {};
   const result = {};
-  for (const s of SECTIONS) {
-    result[s.key] = visibility[s.key] !== false; // default: true
+  for (const s of sections) {
+    result[s.key] = visibility[s.key] !== false;
   }
   return result;
 }
 
 export default function VisibilitasSubTab({ invitation, showToast }) {
   const updateInvitation = useUpdateInvitation(invitation.id);
-  const [visibility, setVisibility] = useState(() => getVisibility(invitation));
+  const isIvoryLatte = isIvoryLatteInvitation(invitation);
+  const sections = getAvailableSections(isIvoryLatte);
+
+  const [visibility, setVisibility] = useState(() => getVisibility(invitation, sections));
 
   useEffect(() => {
-    setVisibility(getVisibility(invitation));
+    setVisibility(getVisibility(invitation, getAvailableSections(isIvoryLatteInvitation(invitation))));
   }, [invitation]);
 
   const handleToggle = (key) => {
@@ -78,10 +79,10 @@ export default function VisibilitasSubTab({ invitation, showToast }) {
   };
 
   const handleSave = async () => {
-    const existingTexts = getInvitationTexts(invitation);
-    const updatedTexts = {
-      ...existingTexts,
-      section_visibility: visibility,
+    const existingTexts = getTemplateTexts(invitation);
+    const mergedVisibility = {
+      ...(invitation?.custom_texts?.section_visibility ?? {}),
+      ...visibility,
     };
 
     await updateInvitation.mutateAsync({
@@ -94,7 +95,9 @@ export default function VisibilitasSubTab({ invitation, showToast }) {
       bride_nickname: invitation.bride_nickname ?? '',
       bride_parents: invitation.bride_parents ?? '',
       opening_text: invitation.opening_text ?? existingTexts.opening_text,
-      custom_texts: updatedTexts,
+      custom_texts: {
+        section_visibility: mergedVisibility,
+      },
       akad_date: invitation.akad_date,
       akad_time: invitation.akad_time?.slice(0, 5) || '08:00',
       akad_location: invitation.akad_location,
@@ -112,12 +115,12 @@ export default function VisibilitasSubTab({ invitation, showToast }) {
     showToast('Pengaturan visibilitas seksi berhasil disimpan!');
   };
 
-  const allEnabled = SECTIONS.every((s) => visibility[s.key]);
+  const allEnabled = sections.every((s) => visibility[s.key]);
 
   const handleToggleAll = () => {
     const next = !allEnabled;
     const updated = {};
-    for (const s of SECTIONS) updated[s.key] = next;
+    for (const s of sections) updated[s.key] = next;
     setVisibility(updated);
   };
 
@@ -128,11 +131,10 @@ export default function VisibilitasSubTab({ invitation, showToast }) {
         <div>
           <h4 className="text-sm font-semibold text-slate-800 flex items-center gap-2">
             <LayoutDashboard className="w-4 h-4 text-purple-500" />
-            Visibilitas Seksi Undangan
+            Visibilitas Seksi Undangan ({isIvoryLatte ? 'Ivory & Latte Editorial' : 'Atelier Line-Art'})
           </h4>
           <p className="text-[11px] text-slate-500 mt-0.5">
-            Aktifkan atau nonaktifkan seksi yang ingin ditampilkan di undangan Anda.
-            Seksi yang dinonaktifkan tidak akan muncul bagi tamu.
+            Aktifkan atau nonaktifkan seksi yang tersedia pada tema ini. Seksi yang dinonaktifkan tidak akan muncul bagi tamu.
           </p>
         </div>
 
@@ -160,7 +162,7 @@ export default function VisibilitasSubTab({ invitation, showToast }) {
 
       {/* Toggle Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        {SECTIONS.map((section) => {
+        {sections.map((section) => {
           const isOn = visibility[section.key];
           return (
             <div
@@ -212,9 +214,9 @@ export default function VisibilitasSubTab({ invitation, showToast }) {
       <div className="bg-blue-50 border border-blue-200 rounded-2xl px-4 py-3 flex items-start gap-3">
         <span className="text-blue-500 text-base shrink-0">💡</span>
         <p className="text-[11px] text-blue-700 leading-relaxed">
-          Perubahan visibilitas hanya mempengaruhi tampilan undangan online. Data yang sudah
-          dimasukkan (rekening, foto galeri, dll.) tetap tersimpan dan akan muncul kembali
-          saat seksi diaktifkan lagi.
+          {isIvoryLatte
+            ? 'Pada tema Ivory & Latte Editorial, kolom Ucapan & Doa tetap tampil di bagian bawah undangan sementara tombol modal RSVP dikontrol melalui sakelar Konfirmasi Kehadiran.'
+            : 'Perubahan visibilitas hanya mempengaruhi tampilan undangan online. Data yang sudah dimasukkan (rekening, foto galeri, dll.) tetap tersimpan dan akan muncul kembali saat seksi diaktifkan lagi.'}
         </p>
       </div>
 

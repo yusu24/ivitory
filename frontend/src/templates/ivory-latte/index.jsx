@@ -248,7 +248,8 @@ export default function IvoryLatteTemplate({
               src={weddingData.assets.heroPhoto}
               alt=""
               referrerPolicy="no-referrer"
-              className="h-full w-full object-cover object-center opacity-45 scale-105"
+              style={weddingData.assets.heroPhotoStyle}
+              className={`h-full w-full object-cover opacity-45 scale-105 ${weddingData.assets.heroPhotoFilterClass || ''}`}
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[#19120E] via-[#231A15]/70 to-[#231A15]/80" />
           </div>
@@ -383,7 +384,8 @@ export default function IvoryLatteTemplate({
                       : { scale: 1, opacity: 1 }
                 }
                 transition={{ duration: 1.35, ease: [0.16, 1, 0.3, 1] }}
-                className="h-full w-full object-cover object-center will-change-transform"
+                style={weddingData.assets.heroPhotoStyle}
+                className={`h-full w-full object-cover will-change-transform ${weddingData.assets.heroPhotoFilterClass || ''}`}
               />
             </motion.div>
 

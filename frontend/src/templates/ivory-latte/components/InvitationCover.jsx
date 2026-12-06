@@ -44,7 +44,8 @@ export function InvitationCover({ visible, guestName, onOpen, weddingData }) {
               initial={prefersReducedMotion ? undefined : { scale: 1.04 }}
               animate={prefersReducedMotion ? undefined : { scale: 1.1 }}
               transition={{ duration: 14, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
-              className="h-full w-full object-cover object-center opacity-50 will-change-transform"
+              style={weddingData.assets.heroPhotoStyle}
+              className={`h-full w-full object-cover opacity-50 will-change-transform ${weddingData.assets.heroPhotoFilterClass || ''}`}
             />
             <div className="absolute inset-0 bg-gradient-to-b from-[#19120E]/80 via-[#231A15]/60 to-[#19120E]/92" />
           </div>

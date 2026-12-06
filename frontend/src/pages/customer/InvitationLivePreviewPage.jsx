@@ -3,7 +3,7 @@ import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Smartphone, Printer } from 'lucide-react';
 import { useInvitation } from '../../hooks/useAdminInvitations';
 import { TEMPLATE_REGISTRY, DEFAULT_TEMPLATE_KEY } from '../../templates/registry';
-import PhysicalPrintSuite from '../../templates/monochrome-lineart/PhysicalPrintSuite';
+import { getPrintSuiteForTemplate } from '../../templates/printSuiteRegistry';
 
 export default function InvitationLivePreviewPage() {
   const { id } = useParams();
@@ -52,6 +52,7 @@ export default function InvitationLivePreviewPage() {
 
   const TemplateComponent =
     TEMPLATE_REGISTRY[invitation.template?.slug] ?? TEMPLATE_REGISTRY[DEFAULT_TEMPLATE_KEY];
+  const PrintSuiteComponent = getPrintSuiteForTemplate(invitation.template?.slug);
 
   return (
     <div>
@@ -94,10 +95,10 @@ export default function InvitationLivePreviewPage() {
         </>
       )}
 
-      {!isEmbed && previewMode === 'print' ? (
+      {!isEmbed && previewMode === 'print' && PrintSuiteComponent ? (
         <div className="min-h-screen bg-slate-100 pt-20 pb-16 px-4 sm:px-8">
           <div className="max-w-6xl mx-auto">
-            <PhysicalPrintSuite invitation={invitation} />
+            <PrintSuiteComponent invitation={invitation} />
           </div>
         </div>
       ) : (

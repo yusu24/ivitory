@@ -2,11 +2,15 @@ import { useEffect, useState } from 'react';
 import { Check, Heart, Calendar, Sparkles, Globe } from 'lucide-react';
 import { useUpdateInvitation } from '../../../../hooks/useAdminInvitations';
 import { useTemplatesList } from '../../../../hooks/useTemplates';
-import { DEFAULT_CUSTOM_TEXTS } from '../../../../templates/monochrome-lineart/utils/templateConfig';
+import {
+  getDefaultOpeningText,
+  isIvoryLatteInvitation,
+} from '../../../../templates/editorConfig';
 
 export default function AcaraSubTab({ invitation, showToast }) {
   const updateInvitation = useUpdateInvitation(invitation.id);
   const { data: templates = [] } = useTemplatesList();
+  const isIvoryLatte = isIvoryLatteInvitation(invitation);
 
   const [form, setForm] = useState(() => toForm(invitation));
 
@@ -237,6 +241,11 @@ export default function AcaraSubTab({ invitation, showToast }) {
           <Calendar className="w-3.5 h-3.5 text-emerald-500" />
           Resepsi Pernikahan (Opsional)
         </h4>
+        {isIvoryLatte && (
+          <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+            Pada tema <strong>Ivory &amp; Latte Editorial</strong>, Akad &amp; Resepsi ditampilkan dalam satu seksi perayaan (The Celebration). Jika Nama Tempat / Alamat Resepsi diisi, lokasi tersebut akan diprioritaskan sebagai lokasi acara utama.
+          </p>
+        )}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <Field label="Tanggal Resepsi">
             <input
@@ -330,7 +339,7 @@ function toForm(invitation) {
     bride_name: invitation.bride_name ?? '',
     bride_nickname: invitation.bride_nickname ?? '',
     bride_parents: invitation.bride_parents ?? '',
-    opening_text: invitation.opening_text || DEFAULT_CUSTOM_TEXTS.opening_text,
+    opening_text: invitation.opening_text || getDefaultOpeningText(invitation),
     akad_date: invitation.akad_date ?? '',
     akad_time: invitation.akad_time?.slice(0, 5) ?? '',
     akad_location: invitation.akad_location ?? '',

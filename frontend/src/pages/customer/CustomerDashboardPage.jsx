@@ -56,9 +56,14 @@ export default function CustomerDashboardPage() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
   const [selectedInvId, setSelectedInvId] = useState(null);
-  const [isCreateModalOpen, setIsCreateModalOpen] = useState(
-    () => searchParams.get('create') === '1'
-  );
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(() => {
+    if (searchParams.get('create') === '1') return true;
+    try {
+      return Boolean(localStorage.getItem('invitory_pending_order_draft'));
+    } catch {
+      return false;
+    }
+  });
   const [copied, setCopied] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const profileDropdownRef = useRef(null);
@@ -88,10 +93,7 @@ export default function CustomerDashboardPage() {
     }
 
     if (!selectedInvId && invitations?.length > 0) {
-      const yusufInv = invitations.find(
-        (i) => i.slug === 'yusuf-cahya' || i.slug === 'yusuf-nabilla'
-      );
-      setSelectedInvId(yusufInv ? yusufInv.id : invitations[0].id);
+      setSelectedInvId(invitations[0].id);
     }
   }, [invitations, selectedInvId, searchParams, setSearchParams]);
 

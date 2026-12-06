@@ -17,11 +17,12 @@ import {
 } from '../../../../hooks/useAdminInvitations';
 import { useAddGalleryPhoto, useDeleteGalleryPhoto } from '../../../../hooks/useAdminChildResources';
 import {
-  DEFAULT_PHOTO_SETTINGS,
-  getPhotoSlotConfig,
-} from '../../../../templates/monochrome-lineart/utils/templateConfig';
+  getTemplatePhotoSettingsDefaults,
+  getTemplatePhotoSlotConfig,
+  isIvoryLatteInvitation,
+} from '../../../../templates/editorConfig';
 
-const PHOTO_SLOTS = [
+const MONOCHROME_PHOTO_SLOTS = [
   {
     id: 'cover',
     label: '1. Foto Sampul & Footer',
@@ -52,6 +53,42 @@ const PHOTO_SLOTS = [
   },
 ];
 
+const IVORY_LATTE_PHOTO_SLOTS = [
+  {
+    id: 'hero',
+    label: '1. Foto Utama (Hero & Sampul)',
+    desc: 'Tampil penuh layar di Sampul Pembuka (Cover), sisi kiri Desktop Stage, dan Hero Utama. Jika kosong, memakai Foto Sampul.',
+    urlKey: 'hero_image_url',
+    frameShape: 'rounded-2xl w-32 h-48',
+  },
+  {
+    id: 'cover',
+    label: '2. Foto Sampul & Kartu Dashboard',
+    desc: 'Tampil di kartu daftar undangan dashboard & otomatis menjadi Foto Hero jika Foto Utama di sebelah kiri belum diisi.',
+    urlKey: 'cover_photo_url',
+    frameShape: 'rounded-2xl w-32 h-48',
+  },
+];
+
+const MONOCHROME_FALLBACK_IMG = '/templates/minimal-monochrome/couple-dummy-lineart.jpg';
+const IVORY_LATTE_FALLBACK_IMG = '/templates/ivory-latte/assets/hero-hands.jpg';
+
+function buildPhotoSettingsState(invitation) {
+  const isIvoryLatte = isIvoryLatteInvitation(invitation);
+  if (isIvoryLatte) {
+    return {
+      hero: getTemplatePhotoSlotConfig(invitation, 'hero'),
+      cover: getTemplatePhotoSlotConfig(invitation, 'cover'),
+    };
+  }
+  return {
+    cover: getTemplatePhotoSlotConfig(invitation, 'cover'),
+    hero: getTemplatePhotoSlotConfig(invitation, 'hero'),
+    bride: getTemplatePhotoSlotConfig(invitation, 'bride'),
+    groom: getTemplatePhotoSlotConfig(invitation, 'groom'),
+  };
+}
+
 export default function GaleriSubTab({ invitation, showToast }) {
   const updateInvitation = useUpdateInvitation(invitation.id);
   const uploadSlotPhoto = useUploadSlotPhoto(invitation.id);
@@ -60,81 +97,81 @@ export default function GaleriSubTab({ invitation, showToast }) {
   const addGalleryPhoto = useAddGalleryPhoto(invitation.id);
   const deleteGalleryPhoto = useDeleteGalleryPhoto(invitation.id);
 
-  const [activeSlot, setActiveSlot] = useState('cover');
-  const [caption, setCaption] = useState('');
+  const isIvoryLatte = isIvoryLatteInvitation(invitation);
+  const photoSlots = isIvoryLatte ? IVORY_LATTE_PHOTO_SLOTS : MONOCHROME_PHOTO_SLOTS;
 
-  const [photoSettings, setPhotoSettings] = useState(() => ({
-    cover: getPhotoSlotConfig(invitation, 'cover'),
-    hero: getPhotoSlotConfig(invitation, 'hero'),
-    bride: getPhotoSlotConfig(invitation, 'bride'),
-    groom: getPhotoSlotConfig(invitation, 'groom'),
-  }));
+  const [activeSlot, setActiveSlot] = useState(isIvoryLatte ? 'hero' : 'cover');
+  const [caption, setCaption] = useState('');
+  const [photoSettings, setPhotoSettings] = useState(() => buildPhotoSettingsState(invitation));
 
   useEffect(() => {
-    setPhotoSettings({
-      cover: getPhotoSlotConfig(invitation, 'cover'),
-      hero: getPhotoSlotConfig(invitation, 'hero'),
-      bride: getPhotoSlotConfig(invitation, 'bride'),
-      groom: getPhotoSlotConfig(invitation, 'groom'),
+    setPhotoSettings(buildPhotoSettingsState(invitation));
+    setActiveSlot((prev) => {
+      const validIds = (isIvoryLatte ? IVORY_LATTE_PHOTO_SLOTS : MONOCHROME_PHOTO_SLOTS).map((s) => s.id);
+      return validIds.includes(prev) ? prev : validIds[0];
     });
-  }, [invitation]);
+  }, [invitation, isIvoryLatte]);
 
-  const currentSlotMeta = PHOTO_SLOTS.find((s) => s.id === activeSlot) || PHOTO_SLOTS[0];
-  const currentCfg = photoSettings[activeSlot] || DEFAULT_PHOTO_SETTINGS[activeSlot];
+  const defaultsMap = getTemplatePhotoSettingsDefaults(invitation);
+  const currentSlotMeta = photoSlots.find((s) => s.id === activeSlot) || photoSlots[0];
+  const currentCfg = photoSettings[currentSlotMeta.id] || defaultsMap[currentSlotMeta.id] || defaultsMap.cover;
 
   const getSlotPreviewUrl = (slotId) => {
+    if (isIvoryLatte) {
+      if (slotId === 'hero') {
+        return invitation.hero_image_url || invitation.cover_photo_url || IVORY_LATTE_FALLBACK_IMG;
+      }
+      return invitation.cover_photo_url || IVORY_LATTE_FALLBACK_IMG;
+    }
+
     if (slotId === 'cover') {
-      return invitation.cover_photo_url || '/templates/minimal-monochrome/couple-dummy-lineart.jpg';
+      return invitation.cover_photo_url || MONOCHROME_FALLBACK_IMG;
     }
     if (slotId === 'hero') {
-      return (
-        invitation.hero_image_url ||
-        invitation.cover_photo_url ||
-        '/templates/minimal-monochrome/couple-dummy-lineart.jpg'
-      );
+      return invitation.hero_image_url || invitation.cover_photo_url || MONOCHROME_FALLBACK_IMG;
     }
     if (slotId === 'bride') {
-      return (
-        invitation.bride_photo_url ||
-        invitation.cover_photo_url ||
-        '/templates/minimal-monochrome/couple-dummy-lineart.jpg'
-      );
+      return invitation.bride_photo_url || invitation.cover_photo_url || MONOCHROME_FALLBACK_IMG;
     }
-    return (
-      invitation.groom_photo_url ||
-      invitation.cover_photo_url ||
-      '/templates/minimal-monochrome/couple-dummy-lineart.jpg'
-    );
+    return invitation.groom_photo_url || invitation.cover_photo_url || MONOCHROME_FALLBACK_IMG;
   };
 
   const updateSlotField = (field, value) => {
+    const slotKey = currentSlotMeta.id;
     setPhotoSettings((prev) => ({
       ...prev,
-      [activeSlot]: {
-        ...prev[activeSlot],
+      [slotKey]: {
+        ...prev[slotKey],
         [field]: value,
       },
     }));
   };
 
   const handleResetSlot = () => {
-    const def = DEFAULT_PHOTO_SETTINGS[activeSlot];
+    const slotKey = currentSlotMeta.id;
+    const def = defaultsMap[slotKey] || defaultsMap.hero || defaultsMap.cover;
     setPhotoSettings((prev) => ({
       ...prev,
-      [activeSlot]: { ...def },
+      [slotKey]: { ...def },
     }));
-    showToast('Posisi & zoom dikembalikan ke default. Klik Simpan untuk menerapkan.');
+    showToast('Posisi & tampilan dikembalikan ke default. Klik Simpan untuk menerapkan.');
   };
 
   const handleSavePhotoSettings = async () => {
-    const cleanSettings = {};
-    for (const slot of ['cover', 'hero', 'bride', 'groom']) {
+    const cleanSettings = {
+      ...(invitation.photo_settings && typeof invitation.photo_settings === 'object'
+        ? invitation.photo_settings
+        : {}),
+    };
+    const slotKeys = isIvoryLatte ? ['hero', 'cover'] : ['cover', 'hero', 'bride', 'groom'];
+    for (const slot of slotKeys) {
       const s = photoSettings[slot];
+      if (!s) continue;
       cleanSettings[slot] = {
-        scale: Number(s.scale),
-        x: Number(s.x),
-        y: Number(s.y),
-        fit: s.fit,
+        scale: Number(s.scale ?? 100),
+        x: Number(s.x ?? 50),
+        y: Number(s.y ?? 50),
+        fit: s.fit || 'cover',
         grayscale: Boolean(s.grayscale),
       };
     }
@@ -162,21 +199,21 @@ export default function GaleriSubTab({ invitation, showToast }) {
       resepsi_map_url: invitation.resepsi_map_url ?? '',
       is_published: invitation.is_published ?? false,
     });
-    showToast('Pengaturan posisi & zoom seluruh foto berhasil disimpan!');
+    showToast('Pengaturan posisi & tampilan foto berhasil disimpan!');
   };
 
   const handleSlotFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    await uploadSlotPhoto.mutateAsync({ slot: activeSlot, file });
+    await uploadSlotPhoto.mutateAsync({ slot: currentSlotMeta.id, file });
     showToast(`${currentSlotMeta.label} berhasil diunggah!`);
     e.target.value = '';
   };
 
   const handleSlotDelete = async () => {
-    if (confirm(`Kembalikan ${currentSlotMeta.label} ke ilustrasi default?`)) {
-      await deleteSlotPhoto.mutateAsync(activeSlot);
-      showToast('Foto dikembalikan ke ilustrasi default.');
+    if (confirm(`Kembalikan ${currentSlotMeta.label} ke foto bawaan tema?`)) {
+      await deleteSlotPhoto.mutateAsync(currentSlotMeta.id);
+      showToast('Foto dikembalikan ke bawaan tema.');
     }
   };
 
@@ -207,16 +244,22 @@ export default function GaleriSubTab({ invitation, showToast }) {
 
   return (
     <div className="space-y-6 text-xs">
-      {/* ================= 1. UPLOAD & ADJUST SEMUA FOTO UTAMA ================= */}
+      {/* ================= 1. UPLOAD & ADJUST FOTO UTAMA ================= */}
       <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
           <div>
             <h4 className="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
               <SlidersHorizontal className="w-4 h-4 text-purple-600" />
-              <span>Upload &amp; Adjust Posisi / Zoom Foto Utama</span>
+              <span>
+                {isIvoryLatte
+                  ? 'Upload & Adjust Fokus Foto Utama (Ivory & Latte)'
+                  : 'Upload & Adjust Posisi / Zoom Foto Utama'}
+              </span>
             </h4>
             <p className="text-[11px] text-slate-500 mt-0.5">
-              Pilih bagian foto di bawah ini untuk mengganti gambar dan mengatur Zoom, Geser Kiri-Kanan (X), serta Atas-Bawah (Y).
+              {isIvoryLatte
+                ? 'Tema Ivory & Latte menampilkan profil mempelai tanpa foto (Stationery Editorial). Kelola Foto Sampul & Hero utama di sini.'
+                : 'Pilih bagian foto di bawah ini untuk mengganti gambar dan mengatur Zoom, Geser Kiri-Kanan (X), serta Atas-Bawah (Y).'}
             </p>
           </div>
 
@@ -227,19 +270,19 @@ export default function GaleriSubTab({ invitation, showToast }) {
             className="px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white rounded-xl font-semibold shadow-md shadow-emerald-600/20 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             <Check className="w-4 h-4" />
-            <span>{updateInvitation.isPending ? 'Menyimpan...' : 'Simpan Posisi & Zoom Foto'}</span>
+            <span>{updateInvitation.isPending ? 'Menyimpan...' : 'Simpan Pengaturan Foto'}</span>
           </button>
         </div>
 
         {/* Slot Selector Tabs */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-          {PHOTO_SLOTS.map((slot) => (
+        <div className={`grid grid-cols-2 ${isIvoryLatte ? 'sm:grid-cols-2' : 'sm:grid-cols-4'} gap-2`}>
+          {photoSlots.map((slot) => (
             <button
               key={slot.id}
               type="button"
               onClick={() => setActiveSlot(slot.id)}
               className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                activeSlot === slot.id
+                currentSlotMeta.id === slot.id
                   ? 'bg-purple-600 text-white border-purple-600 shadow-sm'
                   : 'bg-white text-slate-700 border-slate-200 hover:border-purple-300'
               }`}
@@ -247,10 +290,10 @@ export default function GaleriSubTab({ invitation, showToast }) {
               <span className="block font-semibold text-[11px] truncate">{slot.label}</span>
               <span
                 className={`block text-[10px] mt-0.5 ${
-                  activeSlot === slot.id ? 'text-purple-100' : 'text-slate-400'
+                  currentSlotMeta.id === slot.id ? 'text-purple-100' : 'text-slate-400'
                 }`}
               >
-                {invitation[slot.urlKey] ? '✓ Foto Kustom' : 'Ilustrasi Default'}
+                {invitation[slot.urlKey] ? '✓ Foto Kustom' : 'Foto Bawaan Tema'}
               </span>
             </button>
           ))}
@@ -265,24 +308,33 @@ export default function GaleriSubTab({ invitation, showToast }) {
             </span>
 
             <div
-              className={`relative overflow-hidden border-2 border-zinc-900 bg-white shadow-lg ${currentSlotMeta.frameShape}`}
+              className={`relative overflow-hidden border-2 ${
+                isIvoryLatte ? 'border-[#B69378]' : 'border-zinc-900'
+              } bg-white shadow-lg ${currentSlotMeta.frameShape}`}
             >
               <img
-                src={getSlotPreviewUrl(activeSlot)}
+                src={getSlotPreviewUrl(currentSlotMeta.id)}
                 alt={currentSlotMeta.label}
-                style={{
-                  objectFit: currentCfg.fit,
-                  objectPosition: `${currentCfg.x}% ${currentCfg.y}%`,
-                  transform: `scale(${currentCfg.scale / 100})`,
-                  transformOrigin: `${currentCfg.x}% ${currentCfg.y}%`,
-                }}
+                style={
+                  isIvoryLatte
+                    ? {
+                        objectFit: 'cover',
+                        objectPosition: `${currentCfg.x}% ${currentCfg.y}%`,
+                      }
+                    : {
+                        objectFit: currentCfg.fit,
+                        objectPosition: `${currentCfg.x}% ${currentCfg.y}%`,
+                        transform: `scale(${currentCfg.scale / 100})`,
+                        transformOrigin: `${currentCfg.x}% ${currentCfg.y}%`,
+                      }
+                }
                 className={`w-full h-full transition-all duration-150 ${
                   currentCfg.grayscale ? 'filter grayscale contrast-115' : ''
                 }`}
               />
             </div>
 
-            <p className="text-[10px] text-slate-500 text-center mt-3 max-w-[220px]">
+            <p className="text-[10px] text-slate-500 text-center mt-3 max-w-[240px]">
               {currentSlotMeta.desc}
             </p>
 
@@ -305,7 +357,7 @@ export default function GaleriSubTab({ invitation, showToast }) {
                   onClick={handleSlotDelete}
                   className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl font-semibold cursor-pointer"
                 >
-                  Pakai Ilustrasi Default
+                  Pakai Bawaan Tema
                 </button>
               )}
             </div>
@@ -315,7 +367,7 @@ export default function GaleriSubTab({ invitation, showToast }) {
           <div className="md:col-span-7 space-y-4">
             <div className="flex items-center justify-between">
               <span className="font-semibold text-slate-700">
-                Pengaturan Posisi &amp; Skala ({currentSlotMeta.label})
+                Pengaturan Fokus &amp; Warna ({currentSlotMeta.label})
               </span>
               <button
                 type="button"
@@ -327,27 +379,28 @@ export default function GaleriSubTab({ invitation, showToast }) {
               </button>
             </div>
 
-            {/* Zoom / Scale Slider */}
-            <div>
-              <div className="flex justify-between text-[11px] mb-1">
-                <span className="text-slate-600 font-medium">Perbesar / Perkecil (Zoom)</span>
-                <span className="font-semibold text-purple-600">{currentCfg.scale}%</span>
+            {!isIvoryLatte && (
+              <div>
+                <div className="flex justify-between text-[11px] mb-1">
+                  <span className="text-slate-600 font-medium">Perbesar / Perkecil (Zoom)</span>
+                  <span className="font-semibold text-purple-600">{currentCfg.scale}%</span>
+                </div>
+                <input
+                  type="range"
+                  min="50"
+                  max="220"
+                  step="1"
+                  value={currentCfg.scale}
+                  onChange={(e) => updateSlotField('scale', Number(e.target.value))}
+                  className="w-full accent-purple-600 cursor-pointer"
+                />
               </div>
-              <input
-                type="range"
-                min="50"
-                max="220"
-                step="1"
-                value={currentCfg.scale}
-                onChange={(e) => updateSlotField('scale', Number(e.target.value))}
-                className="w-full accent-purple-600 cursor-pointer"
-              />
-            </div>
+            )}
 
             {/* Horizontal X Slider */}
             <div>
               <div className="flex justify-between text-[11px] mb-1">
-                <span className="text-slate-600 font-medium">Geser Kiri ↔ Kanan (Posisi X)</span>
+                <span className="text-slate-600 font-medium">Geser Kiri ↔ Kanan (Fokus X)</span>
                 <span className="font-semibold text-purple-600">{currentCfg.x}%</span>
               </div>
               <input
@@ -364,7 +417,7 @@ export default function GaleriSubTab({ invitation, showToast }) {
             {/* Vertical Y Slider */}
             <div>
               <div className="flex justify-between text-[11px] mb-1">
-                <span className="text-slate-600 font-medium">Geser Atas ↕ Bawah (Posisi Y)</span>
+                <span className="text-slate-600 font-medium">Geser Atas ↕ Bawah (Fokus Y)</span>
                 <span className="font-semibold text-purple-600">{currentCfg.y}%</span>
               </div>
               <input
@@ -379,29 +432,31 @@ export default function GaleriSubTab({ invitation, showToast }) {
             </div>
 
             {/* Fit Mode & Grayscale Filter */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-              <div>
-                <label className="block text-[11px] text-slate-500 mb-1">Mode Pas Bingkai</label>
-                <div className="grid grid-cols-2 gap-1.5">
-                  {[
-                    { key: 'cover', label: 'Penuh (Cover)' },
-                    { key: 'contain', label: 'Utuh (Contain)' },
-                  ].map((opt) => (
-                    <button
-                      key={opt.key}
-                      type="button"
-                      onClick={() => updateSlotField('fit', opt.key)}
-                      className={`py-1.5 px-2 rounded-lg border font-semibold text-[11px] cursor-pointer ${
-                        currentCfg.fit === opt.key
-                          ? 'bg-slate-900 text-white border-slate-900'
-                          : 'bg-slate-50 text-slate-600 border-slate-200'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
+            <div className={`grid grid-cols-1 ${!isIvoryLatte ? 'sm:grid-cols-2' : ''} gap-3 pt-1`}>
+              {!isIvoryLatte && (
+                <div>
+                  <label className="block text-[11px] text-slate-500 mb-1">Mode Pas Bingkai</label>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {[
+                      { key: 'cover', label: 'Penuh (Cover)' },
+                      { key: 'contain', label: 'Utuh (Contain)' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        onClick={() => updateSlotField('fit', opt.key)}
+                        className={`py-1.5 px-2 rounded-lg border font-semibold text-[11px] cursor-pointer ${
+                          currentCfg.fit === opt.key
+                            ? 'bg-slate-900 text-white border-slate-900'
+                            : 'bg-slate-50 text-slate-600 border-slate-200'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div>
                 <label className="block text-[11px] text-slate-500 mb-1">Efek Warna Foto</label>
@@ -449,10 +504,17 @@ export default function GaleriSubTab({ invitation, showToast }) {
 
       {/* ================= 3. GALERI FOTO KENANGAN ================= */}
       <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
-        <label className="font-semibold text-slate-700 flex items-center gap-1.5">
-          <ImageIcon className="w-3.5 h-3.5 text-purple-500" />
-          Album Galeri Foto Kenangan ({invitation.gallery_photos?.length || 0} Foto)
-        </label>
+        <div>
+          <label className="font-semibold text-slate-700 flex items-center gap-1.5">
+            <ImageIcon className="w-3.5 h-3.5 text-purple-500" />
+            Album Galeri Foto Kenangan ({invitation.gallery_photos?.length || 0} Foto)
+          </label>
+          {isIvoryLatte && (
+            <p className="text-[11px] text-slate-500 mt-1">
+              Pada tema Ivory &amp; Latte, foto pertama tampil sebagai foto lebar utama (Moment) dan foto berikutnya disusun dalam kolase editorial 2 kolom. Jika masih kosong, tema menampilkan foto galeri demo bawaan.
+            </p>
+          )}
+        </div>
 
         {invitation.gallery_photos?.length > 0 && (
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mb-3">

@@ -362,6 +362,19 @@ export function buildWeddingData(invitation) {
     invitation.cover_photo_url ||
     WEDDING_DATA.assets.heroPhoto;
 
+  const photoSettings =
+    invitation.photo_settings && typeof invitation.photo_settings === 'object'
+      ? invitation.photo_settings
+      : {};
+  const activeHeroSlot = invitation.hero_image_url
+    ? photoSettings.hero || photoSettings.cover
+    : photoSettings.hero || photoSettings.cover;
+  const heroX = Number(activeHeroSlot?.x ?? 50);
+  const heroY = Number(activeHeroSlot?.y ?? 50);
+  const heroGrayscale = Boolean(activeHeroSlot?.grayscale);
+  const heroPhotoStyle = { objectPosition: `${heroX}% ${heroY}%` };
+  const heroPhotoFilterClass = heroGrayscale ? 'filter grayscale contrast-115' : '';
+
   return {
     monogram,
     heroKicker: custom.hero_subtitle || WEDDING_DATA.heroKicker,
@@ -420,6 +433,8 @@ export function buildWeddingData(invitation) {
     },
     assets: {
       heroPhoto,
+      heroPhotoStyle,
+      heroPhotoFilterClass,
       floralOrnament: WEDDING_DATA.assets.floralOrnament,
       venueBuilding: WEDDING_DATA.assets.venueBuilding,
       momentBgPhoto: WEDDING_DATA.assets.momentBgPhoto,

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Smartphone, ExternalLink, RefreshCw, Printer } from 'lucide-react';
 import { useInvitation } from '../../../hooks/useAdminInvitations';
+import { isIvoryLatteInvitation } from '../../../templates/editorConfig';
 import AcaraSubTab from './editor/AcaraSubTab';
 import KataKataSubTab from './editor/KataKataSubTab';
 import GaleriSubTab from './editor/GaleriSubTab';
@@ -8,11 +9,11 @@ import StorySubTab from './editor/StorySubTab';
 import AmplopSubTab from './editor/AmplopSubTab';
 import VisibilitasSubTab from './editor/VisibilitasSubTab';
 
-const SUB_TABS = [
+const ALL_SUB_TABS = [
   { id: 'acara', label: '💍 Acara & Mempelai' },
   { id: 'katakata', label: '✍️ Kata-Kata & Teks' },
   { id: 'galeri', label: '🖼️ Foto, Adjust & Musik' },
-  { id: 'story', label: '📖 Story' },
+  { id: 'story', label: '📖 Story', templates: ['monochrome-lineart'] },
   { id: 'amplop', label: '💳 Amplop Digital' },
   { id: 'visibilitas', label: '👁️ Visibilitas Seksi' },
 ];
@@ -25,6 +26,12 @@ export default function EditorTab({ invitationId, showToast, onOpenPrintTab }) {
   if (isLoading) return <p className="text-sm text-slate-400 py-8 text-center">Memuat...</p>;
   if (!invitation) return null;
 
+  const isIvoryLatte = isIvoryLatteInvitation(invitation);
+  const visibleSubTabs = ALL_SUB_TABS.filter(
+    (t) => !t.templates || (!isIvoryLatte && t.templates.includes('monochrome-lineart'))
+  );
+  const activeSubTab = visibleSubTabs.some((t) => t.id === subTab) ? subTab : 'acara';
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <div className="lg:col-span-8 min-w-0 bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 space-y-6 shadow-sm overflow-hidden">
@@ -32,21 +39,29 @@ export default function EditorTab({ invitationId, showToast, onOpenPrintTab }) {
           <div>
             <h3 className="text-lg font-semibold text-slate-800">Edit Konten Undangan</h3>
             <p className="text-xs text-slate-500">
-              Atur rincian mempelai, kata-kata fleksibel, adjust posisi foto, cerita cinta, dan amplop digital.
+              {isIvoryLatte
+                ? 'Menyesuaikan konten tema Ivory & Latte Editorial: mempelai, kata-kata, foto hero, galeri, dan amplop digital.'
+                : 'Atur rincian mempelai, kata-kata fleksibel, adjust posisi foto, cerita cinta, dan amplop digital.'}
             </p>
           </div>
-          <span className="px-3 py-1 bg-slate-100 border border-slate-200 rounded-full text-[11px] font-semibold text-slate-700 truncate max-w-full">
+          <span
+            className={`px-3 py-1 border rounded-full text-[11px] font-semibold truncate max-w-full ${
+              isIvoryLatte
+                ? 'bg-[#FAF7F2] border-[#B69378]/50 text-[#5C3D28]'
+                : 'bg-slate-100 border-slate-200 text-slate-700'
+            }`}
+          >
             Tema: {invitation.template?.name || 'Atelier Line-Art'}
           </span>
         </div>
 
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 bg-slate-50 p-1.5 rounded-2xl border border-slate-200">
-          {SUB_TABS.map((t) => (
+          {visibleSubTabs.map((t) => (
             <button
               key={t.id}
               onClick={() => setSubTab(t.id)}
               className={`sm:flex-1 py-2 rounded-xl text-xs font-semibold transition-all truncate px-2.5 cursor-pointer ${
-                subTab === t.id ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                activeSubTab === t.id ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-500 hover:text-slate-800'
               }`}
             >
               {t.label}
@@ -54,7 +69,7 @@ export default function EditorTab({ invitationId, showToast, onOpenPrintTab }) {
           ))}
         </div>
 
-        {subTab === 'acara' && (
+        {activeSubTab === 'acara' && (
           <AcaraSubTab
             invitation={invitation}
             showToast={(msg) => {
@@ -63,7 +78,7 @@ export default function EditorTab({ invitationId, showToast, onOpenPrintTab }) {
             }}
           />
         )}
-        {subTab === 'katakata' && (
+        {activeSubTab === 'katakata' && (
           <KataKataSubTab
             invitation={invitation}
             showToast={(msg) => {
@@ -72,7 +87,7 @@ export default function EditorTab({ invitationId, showToast, onOpenPrintTab }) {
             }}
           />
         )}
-        {subTab === 'galeri' && (
+        {activeSubTab === 'galeri' && (
           <GaleriSubTab
             invitation={invitation}
             showToast={(msg) => {
@@ -81,7 +96,7 @@ export default function EditorTab({ invitationId, showToast, onOpenPrintTab }) {
             }}
           />
         )}
-        {subTab === 'story' && (
+        {activeSubTab === 'story' && !isIvoryLatte && (
           <StorySubTab
             invitation={invitation}
             showToast={(msg) => {
@@ -90,7 +105,7 @@ export default function EditorTab({ invitationId, showToast, onOpenPrintTab }) {
             }}
           />
         )}
-        {subTab === 'amplop' && (
+        {activeSubTab === 'amplop' && (
           <AmplopSubTab
             invitation={invitation}
             showToast={(msg) => {
@@ -99,7 +114,7 @@ export default function EditorTab({ invitationId, showToast, onOpenPrintTab }) {
             }}
           />
         )}
-        {subTab === 'visibilitas' && (
+        {activeSubTab === 'visibilitas' && (
           <VisibilitasSubTab
             invitation={invitation}
             showToast={(msg) => {
