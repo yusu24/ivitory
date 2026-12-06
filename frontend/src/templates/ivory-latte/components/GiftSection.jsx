@@ -2,8 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronDown, Copy, CreditCard, Gift, Package } from 'lucide-react';
 import { copyToClipboard } from '../utils/copyToClipboard';
+import { buildGiftWashGradient } from '../themeConfig';
 
-export function GiftSection({ weddingData, isPreview = true }) {
+export function GiftSection({
+  weddingData,
+  isPreview = true,
+  aboveBg,
+  aboveIsMoment = false,
+}) {
+  const giftTheme = weddingData.theme.sections.gift;
+  const topWashBg = aboveIsMoment ? giftTheme.bg : aboveBg || giftTheme.bg;
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('transfer');
   const [copiedId, setCopiedId] = useState(null);
@@ -35,16 +43,24 @@ export function GiftSection({ weddingData, isPreview = true }) {
   return (
     <section
       id="gift"
-      className="relative bg-ease-gift-wash px-6 pt-8 pb-10 text-center"
+      style={{
+        background: buildGiftWashGradient(topWashBg, giftTheme.midBg, giftTheme.bg),
+      }}
+      className="relative px-6 pt-8 pb-10 text-center"
     >
-      <div className="h-px w-24 bg-[#B69378]/50 mx-auto mb-8" aria-hidden="true" />
+      <div
+        className="h-px w-24 mx-auto mb-8"
+        style={{ backgroundColor: giftTheme.divider }}
+        aria-hidden="true"
+      />
 
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-        className="inline-flex items-center justify-center text-[#825122]"
+        style={{ color: giftTheme.accent }}
+        className="inline-flex items-center justify-center"
       >
         <Gift className="w-6 h-6 stroke-[1.5]" />
       </motion.div>
@@ -54,7 +70,8 @@ export function GiftSection({ weddingData, isPreview = true }) {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 0.65, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-        className="mt-2 font-serif-display text-[23px] tracking-[0.2em] text-[#231A15] font-normal uppercase"
+        style={{ color: giftTheme.heading }}
+        className="mt-2 font-serif-display text-[23px] tracking-[0.2em] font-normal uppercase"
       >
         {weddingData.gift.title}
       </motion.h2>
@@ -64,7 +81,8 @@ export function GiftSection({ weddingData, isPreview = true }) {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 0.65, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-        className="mt-1 font-script text-[24px] text-[#4A3B32]"
+        style={{ color: giftTheme.secondary }}
+        className="mt-1 font-script text-[24px]"
       >
         {weddingData.gift.subtitle}
       </motion.p>
@@ -74,7 +92,8 @@ export function GiftSection({ weddingData, isPreview = true }) {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 0.65, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-        className="mt-3 text-[11.5px] leading-[1.65] text-[#4A3B32] max-w-[350px] mx-auto"
+        style={{ color: giftTheme.secondary }}
+        className="mt-3 text-[11.5px] leading-[1.65] max-w-[350px] mx-auto"
       >
         {weddingData.gift.description}
       </motion.p>
@@ -90,7 +109,11 @@ export function GiftSection({ weddingData, isPreview = true }) {
           type="button"
           aria-expanded={isOpen}
           onClick={() => setIsOpen((prev) => !prev)}
-          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full bg-[#8B644B] hover:bg-[#75523C] active:scale-[0.98] px-7 py-2.5 text-[11px] font-medium tracking-[0.16em] uppercase text-white shadow-[0_4px_14px_rgba(62,38,24,0.18)] transition-all cursor-pointer"
+          style={{
+            backgroundColor: giftTheme.buttonBg,
+            color: giftTheme.buttonText,
+          }}
+          className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full hover:brightness-95 active:scale-[0.98] px-7 py-2.5 text-[11px] font-medium tracking-[0.16em] uppercase shadow-[0_4px_14px_rgba(62,38,24,0.18)] transition-all cursor-pointer"
         >
           <span>{isOpen ? 'Tutup Tanda Kasih' : 'Kirim Tanda Kasih'}</span>
           <ChevronDown
@@ -113,18 +136,23 @@ export function GiftSection({ weddingData, isPreview = true }) {
             <div
               role="tablist"
               aria-label="Pilih metode tanda kasih"
-              className="inline-grid grid-cols-2 gap-1.5 rounded-full bg-white/85 p-1.5 border border-[#B69378]/45 shadow-xs"
+              style={{
+                backgroundColor: giftTheme.cardBg,
+                borderColor: giftTheme.cardBorder,
+              }}
+              className="inline-grid grid-cols-2 gap-1.5 rounded-full p-1.5 border shadow-xs"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={activeTab === 'transfer'}
                 onClick={() => setActiveTab('transfer')}
-                className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-medium tracking-[0.08em] uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                style={
                   activeTab === 'transfer'
-                    ? 'bg-[#8B644B] text-white shadow-xs'
-                    : 'text-[#3E2618] hover:bg-[#F4ECE2]'
-                }`}
+                    ? { backgroundColor: giftTheme.buttonBg, color: giftTheme.buttonText }
+                    : { color: giftTheme.heading }
+                }
+                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-medium tracking-[0.08em] uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <CreditCard className="w-3.5 h-3.5 shrink-0" />
                 <span>Transfer Bank</span>
@@ -134,11 +162,12 @@ export function GiftSection({ weddingData, isPreview = true }) {
                 role="tab"
                 aria-selected={activeTab === 'kado'}
                 onClick={() => setActiveTab('kado')}
-                className={`min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-medium tracking-[0.08em] uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                style={
                   activeTab === 'kado'
-                    ? 'bg-[#8B644B] text-white shadow-xs'
-                    : 'text-[#3E2618] hover:bg-[#F4ECE2]'
-                }`}
+                    ? { backgroundColor: giftTheme.buttonBg, color: giftTheme.buttonText }
+                    : { color: giftTheme.heading }
+                }
+                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-medium tracking-[0.08em] uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Package className="w-3.5 h-3.5 shrink-0" />
                 <span>Kirim Kado</span>
@@ -162,23 +191,33 @@ export function GiftSection({ weddingData, isPreview = true }) {
                       return (
                         <div
                           key={account.id}
-                          className="rounded-2xl bg-[#FAF7F2]/95 border border-[#B69378]/45 p-5 text-left shadow-[0_6px_18px_rgba(47,36,30,0.07)]"
+                          style={{
+                            backgroundColor: giftTheme.cardSolidBg,
+                            borderColor: giftTheme.cardBorder,
+                          }}
+                          className="rounded-2xl border p-5 text-left shadow-[0_6px_18px_rgba(47,36,30,0.09)]"
                         >
                           <div className="flex items-center justify-between gap-3">
-                            <span className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#825122]">
+                            <span
+                              style={{ color: giftTheme.accent }}
+                              className="text-[11px] font-semibold tracking-[0.18em] uppercase"
+                            >
                               {account.bankName}
                             </span>
-                            <span className="text-[11px] text-[#736156]">
+                            <span style={{ color: giftTheme.muted }} className="text-[11px]">
                               {isPreview ? 'Rekening Contoh' : 'Rekening Tujuan'}
                             </span>
                           </div>
 
-                          <p className="mt-2.5 font-serif-display text-[26px] font-medium tracking-[0.06em] text-[#231A15] tabular-nums">
+                          <p
+                            style={{ color: giftTheme.heading }}
+                            className="mt-2.5 font-serif-display text-[26px] font-medium tracking-[0.06em] tabular-nums"
+                          >
                             {account.displayNumber}
                           </p>
-                          <p className="mt-0.5 text-[12px] text-[#4A3B32]">
+                          <p style={{ color: giftTheme.secondary }} className="mt-0.5 text-[12px]">
                             a.n.{' '}
-                            <span className="font-semibold text-[#231A15]">
+                            <span style={{ color: giftTheme.heading }} className="font-semibold">
                               {account.accountHolder}
                             </span>
                           </p>
@@ -186,11 +225,16 @@ export function GiftSection({ weddingData, isPreview = true }) {
                           <button
                             type="button"
                             onClick={() => handleCopy(account.id, account.accountNumber)}
-                            className="mt-4 w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-[#B69378]/75 bg-white hover:bg-[#F4ECE2] active:scale-[0.99] px-5 py-2 text-[11px] font-medium tracking-[0.14em] uppercase text-[#3E2618] transition-all cursor-pointer"
+                            style={{
+                              borderColor: giftTheme.secondaryBtnBorder,
+                              backgroundColor: giftTheme.secondaryBtnBg,
+                              color: giftTheme.secondaryBtnText,
+                            }}
+                            className="mt-4 w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border hover:opacity-90 active:scale-[0.99] px-5 py-2 text-[11px] font-medium tracking-[0.14em] uppercase transition-all cursor-pointer"
                           >
                             {isCopied ? (
                               <>
-                                <Check className="w-4 h-4 text-[#2A4D38]" />
+                                <Check className="w-4 h-4" style={{ color: giftTheme.successText }} />
                                 <span>Nomor Rekening Tersalin</span>
                               </>
                             ) : (
@@ -211,24 +255,37 @@ export function GiftSection({ weddingData, isPreview = true }) {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
                     transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                    className="rounded-2xl bg-[#FAF7F2]/95 border border-[#B69378]/45 p-5 text-left shadow-[0_6px_18px_rgba(47,36,30,0.07)]"
+                    style={{
+                      backgroundColor: giftTheme.cardSolidBg,
+                      borderColor: giftTheme.cardBorder,
+                    }}
+                    className="rounded-2xl border p-5 text-left shadow-[0_6px_18px_rgba(47,36,30,0.09)]"
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-[11px] font-semibold tracking-[0.18em] uppercase text-[#825122]">
+                      <span
+                        style={{ color: giftTheme.accent }}
+                        className="text-[11px] font-semibold tracking-[0.18em] uppercase"
+                      >
                         Alamat Pengiriman Kado
                       </span>
-                      <span className="text-[11px] text-[#736156]">
+                      <span style={{ color: giftTheme.muted }} className="text-[11px]">
                         {isPreview ? 'Alamat Contoh' : 'Alamat Tujuan'}
                       </span>
                     </div>
 
-                    <p className="mt-3 text-[13px] font-semibold text-[#231A15]">
+                    <p style={{ color: giftTheme.heading }} className="mt-3 text-[13px] font-semibold">
                       {weddingData.gift.physicalGift.recipient}
                     </p>
-                    <p className="mt-0.5 text-[12px] text-[#736156] tabular-nums">
+                    <p
+                      style={{ color: giftTheme.muted }}
+                      className="mt-0.5 text-[12px] tabular-nums"
+                    >
                       {weddingData.gift.physicalGift.phone}
                     </p>
-                    <p className="mt-2 text-[12px] leading-[1.6] text-[#4A3B32]">
+                    <p
+                      style={{ color: giftTheme.secondary }}
+                      className="mt-2 text-[12px] leading-[1.6]"
+                    >
                       {weddingData.gift.physicalGift.address}
                     </p>
 
@@ -240,11 +297,16 @@ export function GiftSection({ weddingData, isPreview = true }) {
                           `${weddingData.gift.physicalGift.recipient} (${weddingData.gift.physicalGift.phone}) — ${weddingData.gift.physicalGift.address}`
                         )
                       }
-                      className="mt-4 w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-[#B69378]/75 bg-white hover:bg-[#F4ECE2] active:scale-[0.99] px-5 py-2 text-[11px] font-medium tracking-[0.14em] uppercase text-[#3E2618] transition-all cursor-pointer"
+                      style={{
+                        borderColor: giftTheme.secondaryBtnBorder,
+                        backgroundColor: giftTheme.secondaryBtnBg,
+                        color: giftTheme.secondaryBtnText,
+                      }}
+                      className="mt-4 w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border hover:opacity-90 active:scale-[0.99] px-5 py-2 text-[11px] font-medium tracking-[0.14em] uppercase transition-all cursor-pointer"
                     >
                       {copiedId === 'physical-address' ? (
                         <>
-                          <Check className="w-4 h-4 text-[#2A4D38]" />
+                          <Check className="w-4 h-4" style={{ color: giftTheme.successText }} />
                           <span>Alamat Tersalin</span>
                         </>
                       ) : (

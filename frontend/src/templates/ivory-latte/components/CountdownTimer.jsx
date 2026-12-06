@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
+import { hexWithAlpha, mixHex } from '../themeConfig';
 
 function computeTimeLeft(targetIso) {
   const targetMs = new Date(targetIso).getTime();
@@ -19,7 +20,18 @@ export function CountdownTimer({
   targetIso,
   compact = false,
   expiredDateLabel = 'Minggu, 21 Maret 2027',
+  theme,
 }) {
+  const countdownTheme = theme?.sections?.countdown;
+  const isDarkCountdown = Boolean(countdownTheme?.isDark);
+  const circleBg = isDarkCountdown
+    ? `linear-gradient(to bottom, ${mixHex(countdownTheme.bg, '#FFFFFF', 0.14)}, ${mixHex(countdownTheme.bg, '#000000', 0.12)})`
+    : 'linear-gradient(to bottom, #FFFFFF, #F4ECE2)';
+  const circleBorder = isDarkCountdown
+    ? hexWithAlpha(theme.palette.champagne, 0.45)
+    : hexWithAlpha(theme?.palette?.border || '#B69378', 0.65);
+  const circleText = countdownTheme?.heading || '#2F241E';
+  const labelText = countdownTheme?.muted || '#736156';
   const [timeLeft, setTimeLeft] = useState(() => computeTimeLeft(targetIso));
 
   useEffect(() => {
@@ -79,19 +91,36 @@ export function CountdownTimer({
             transition={{ duration: 0.55, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="flex flex-col items-center"
           >
-            <div className="w-[74px] h-[74px] sm:w-[78px] sm:h-[78px] rounded-full bg-gradient-to-b from-white to-[#F4ECE2] border border-[#B69378]/65 ring-1 ring-inset ring-white/90 flex items-center justify-center shadow-[0_8px_22px_rgba(130,81,34,0.09)]">
-              <span className="font-serif-display text-[32px] font-medium text-[#2F241E] tabular-nums leading-none">
+            <div
+              style={{
+                background: circleBg,
+                borderColor: circleBorder,
+              }}
+              className={`w-[74px] h-[74px] sm:w-[78px] sm:h-[78px] rounded-full border flex items-center justify-center shadow-[0_8px_22px_rgba(130,81,34,0.12)] ${
+                isDarkCountdown ? '' : 'ring-1 ring-inset ring-white/90'
+              }`}
+            >
+              <span
+                style={{ color: circleText }}
+                className="font-serif-display text-[32px] font-medium tabular-nums leading-none"
+              >
                 {unit.value}
               </span>
             </div>
-            <span className="mt-3 text-[10.5px] tracking-[0.24em] text-[#736156] font-medium">
+            <span
+              style={{ color: labelText }}
+              className="mt-3 text-[10.5px] tracking-[0.24em] font-medium"
+            >
               {unit.label}
             </span>
           </motion.div>
         ))}
       </div>
       {timeLeft.expired && (
-        <p className="mt-4 text-xs text-[#736156] font-serif-display italic">
+        <p
+          style={{ color: labelText }}
+          className="mt-4 text-xs font-serif-display italic"
+        >
           Hari bahagia telah tiba — {expiredDateLabel}
         </p>
       )}

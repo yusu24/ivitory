@@ -9,7 +9,9 @@ export function RsvpModal({
   onAddEntry,
   coupleShortName = 'Nadia & Dimas',
   defaultName = '',
+  theme,
 }) {
+  const accent = theme?.palette?.accent || '#8B644B';
   const [name, setName] = useState(defaultName);
   const [status, setStatus] = useState('Hadir');
   const [guests, setGuests] = useState(1);
@@ -138,7 +140,8 @@ export function RsvpModal({
                 <button
                   type="button"
                   onClick={() => setSubmittedEntry(null)}
-                  className="mt-4 min-h-[44px] rounded-full bg-[#8B644B] px-6 py-2 text-xs font-medium tracking-[0.14em] uppercase text-white hover:bg-[#75523C] transition-colors cursor-pointer"
+                  style={{ backgroundColor: accent }}
+                  className="mt-4 min-h-[44px] rounded-full px-6 py-2 text-xs font-medium tracking-[0.14em] uppercase text-white hover:brightness-90 transition-all cursor-pointer"
                 >
                   Kirim Konfirmasi Lain
                 </button>
@@ -176,9 +179,14 @@ export function RsvpModal({
                         key={option}
                         type="button"
                         onClick={() => setStatus(option)}
+                        style={
+                          status === option
+                            ? { backgroundColor: accent, borderColor: accent, color: '#FFFFFF' }
+                            : undefined
+                        }
                         className={`min-h-[44px] rounded-xl px-2 py-2 text-xs font-medium transition-colors border cursor-pointer ${
                           status === option
-                            ? 'bg-[#8B644B] text-white border-[#8B644B]'
+                            ? ''
                             : 'bg-white text-[#4A3B32] border-[#B69378]/45 hover:bg-[#F4ECE2]'
                         }`}
                       >
@@ -231,7 +239,8 @@ export function RsvpModal({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full min-h-[48px] rounded-full bg-[#8B644B] px-6 py-3 text-xs font-medium tracking-[0.18em] uppercase text-white hover:bg-[#75523C] active:scale-[0.99] transition-all disabled:opacity-60 cursor-pointer"
+                  style={{ backgroundColor: accent }}
+                  className="w-full min-h-[48px] rounded-full px-6 py-3 text-xs font-medium tracking-[0.18em] uppercase text-white hover:brightness-90 active:scale-[0.99] transition-all disabled:opacity-60 cursor-pointer"
                 >
                   {submitting ? 'Mengirim...' : 'Kirim Konfirmasi'}
                 </button>
@@ -264,7 +273,7 @@ export function RsvpModal({
                         </p>
                       )}
                       <div className="mt-1.5 flex items-center gap-1 text-[10px] text-[#736156]">
-                        <Heart className="w-3 h-3 text-[#8B644B]" />
+                        <Heart className="w-3 h-3" style={{ color: accent }} />
                         <span>{item.createdAt}</span>
                       </div>
                     </div>

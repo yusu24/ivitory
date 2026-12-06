@@ -1,9 +1,15 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { MailOpen } from 'lucide-react';
+import { hexWithAlpha } from '../themeConfig';
 
 export function InvitationCover({ visible, guestName, onOpen, weddingData }) {
   const prefersReducedMotion = useReducedMotion();
+  const palette = weddingData.theme?.palette || {
+    coverBg: '#231A15',
+    coverDeep: '#19120E',
+    champagne: '#E8D7C3',
+  };
 
   useEffect(() => {
     if (!visible) return;
@@ -30,7 +36,8 @@ export function InvitationCover({ visible, guestName, onOpen, weddingData }) {
                   transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] },
                 }
           }
-          className="fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden bg-[#231A15] text-white px-6 py-10 sm:py-14 text-center"
+          style={{ backgroundColor: palette.coverBg }}
+          className="fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden text-white px-6 py-10 sm:py-14 text-center"
           role="dialog"
           aria-modal="true"
           aria-labelledby="cover-couple-title"
@@ -47,13 +54,19 @@ export function InvitationCover({ visible, guestName, onOpen, weddingData }) {
               style={weddingData.assets.heroPhotoStyle}
               className={`h-full w-full object-cover opacity-50 will-change-transform ${weddingData.assets.heroPhotoFilterClass || ''}`}
             />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#19120E]/80 via-[#231A15]/60 to-[#19120E]/92" />
+            <div
+              style={{
+                background: `linear-gradient(to bottom, ${hexWithAlpha(palette.coverDeep, 0.8)}, ${hexWithAlpha(palette.coverBg, 0.6)}, ${hexWithAlpha(palette.coverDeep, 0.92)})`,
+              }}
+              className="absolute inset-0"
+            />
           </div>
 
           {/* Subtle editorial inner frame */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-4 sm:inset-8 rounded-[28px] border border-[#E8D7C3]/20"
+            style={{ borderColor: hexWithAlpha(palette.champagne, 0.2) }}
+            className="pointer-events-none absolute inset-4 sm:inset-8 rounded-[28px] border"
           />
 
           {/* Top kicker */}
@@ -63,7 +76,10 @@ export function InvitationCover({ visible, guestName, onOpen, weddingData }) {
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-10 pt-2"
           >
-            <p className="text-[11px] sm:text-xs tracking-[0.28em] uppercase text-[#E8D7C3]/90">
+            <p
+              style={{ color: hexWithAlpha(palette.champagne, 0.9) }}
+              className="text-[11px] sm:text-xs tracking-[0.28em] uppercase"
+            >
               {weddingData.heroKicker}
             </p>
           </motion.div>
@@ -75,7 +91,10 @@ export function InvitationCover({ visible, guestName, onOpen, weddingData }) {
             transition={{ duration: 0.85, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-10 max-w-md my-auto py-6"
           >
-            <span className="inline-block font-serif-display italic text-sm tracking-[0.2em] text-[#E8D7C3]/80 uppercase">
+            <span
+              style={{ color: hexWithAlpha(palette.champagne, 0.8) }}
+              className="inline-block font-serif-display italic text-sm tracking-[0.2em] uppercase"
+            >
               {weddingData.monogram}
             </span>
 
@@ -88,10 +107,16 @@ export function InvitationCover({ visible, guestName, onOpen, weddingData }) {
 
             <div
               aria-hidden="true"
-              className="mx-auto mt-5 h-px w-20 bg-gradient-to-r from-transparent via-[#E8D7C3]/60 to-transparent"
+              style={{
+                background: `linear-gradient(to right, transparent, ${hexWithAlpha(palette.champagne, 0.6)}, transparent)`,
+              }}
+              className="mx-auto mt-5 h-px w-20"
             />
 
-            <p className="mt-4 font-serif-display italic text-lg sm:text-xl text-[#E8D7C3]">
+            <p
+              style={{ color: palette.champagne }}
+              className="mt-4 font-serif-display italic text-lg sm:text-xl"
+            >
               {weddingData.heroDateDisplay}
             </p>
           </motion.div>
@@ -103,8 +128,14 @@ export function InvitationCover({ visible, guestName, onOpen, weddingData }) {
             transition={{ duration: 0.8, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-10 w-full max-w-sm pb-2"
           >
-            <div className="mb-5 rounded-2xl border border-[#E8D7C3]/25 bg-white/10 backdrop-blur-sm px-5 py-3.5 shadow-inner">
-              <p className="text-[10.5px] tracking-[0.2em] uppercase text-[#E8D7C3]/85">
+            <div
+              style={{ borderColor: hexWithAlpha(palette.champagne, 0.25) }}
+              className="mb-5 rounded-2xl border bg-white/10 backdrop-blur-sm px-5 py-3.5 shadow-inner"
+            >
+              <p
+                style={{ color: hexWithAlpha(palette.champagne, 0.85) }}
+                className="text-[10.5px] tracking-[0.2em] uppercase"
+              >
                 {weddingData.coverGuestLabel}
               </p>
               <p className="mt-1 font-serif-display text-2xl sm:text-[26px] font-medium text-white leading-snug break-words">
@@ -117,7 +148,11 @@ export function InvitationCover({ visible, guestName, onOpen, weddingData }) {
             <button
               type="button"
               onClick={onOpen}
-              className="min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-full bg-[#E8D7C3] hover:bg-white active:scale-[0.98] px-8 py-3 text-[11px] font-semibold tracking-[0.2em] uppercase text-[#231A15] shadow-[0_10px_28px_rgba(0,0,0,0.35)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              style={{
+                backgroundColor: palette.champagne,
+                color: palette.coverBg,
+              }}
+              className="min-h-[48px] inline-flex items-center justify-center gap-2.5 rounded-full hover:bg-white active:scale-[0.98] px-8 py-3 text-[11px] font-semibold tracking-[0.2em] uppercase shadow-[0_10px_28px_rgba(0,0,0,0.35)] transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               <MailOpen className="w-4 h-4 shrink-0" />
               <span>{weddingData.coverButtonText}</span>

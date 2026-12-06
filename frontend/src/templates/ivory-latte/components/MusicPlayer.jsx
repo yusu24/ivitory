@@ -1,8 +1,11 @@
 import { motion } from 'framer-motion';
 import { VolumeX } from 'lucide-react';
 
-export function MusicPlayer({ isPlaying, onToggleMusic, hasMusic = true }) {
+export function MusicPlayer({ isPlaying, onToggleMusic, hasMusic = true, theme }) {
   if (!hasMusic) return null;
+  const accent = theme?.palette?.accent || '#8B644B';
+  const coverBg = theme?.palette?.coverBg || '#231A15';
+  const champagne = theme?.palette?.champagne || '#E8D7C3';
 
   return (
     <div className="fixed bottom-5 left-4 z-40 sm:bottom-6 sm:left-6">
@@ -17,13 +20,17 @@ export function MusicPlayer({ isPlaying, onToggleMusic, hasMusic = true }) {
       >
         {/* Mini Vinyl Record */}
         <div
-          className={`relative w-7 h-7 rounded-full bg-[#231A15] border border-[#8B644B] flex items-center justify-center shrink-0 shadow-xs ${
+          style={{ backgroundColor: coverBg, borderColor: accent }}
+          className={`relative w-7 h-7 rounded-full border flex items-center justify-center shrink-0 shadow-xs ${
             isPlaying ? 'il-vinyl-spin' : ''
           }`}
         >
           <div className="w-5 h-5 rounded-full border border-[#B69378]/40" />
-          <div className="absolute w-2.5 h-2.5 rounded-full bg-[#E8D7C3] border border-[#8B644B] flex items-center justify-center">
-            <span className="w-0.5 h-0.5 rounded-full bg-[#231A15]" />
+          <div
+            style={{ backgroundColor: champagne, borderColor: accent }}
+            className="absolute w-2.5 h-2.5 rounded-full border flex items-center justify-center"
+          >
+            <span style={{ backgroundColor: coverBg }} className="w-0.5 h-0.5 rounded-full" />
           </div>
         </div>
 
@@ -41,10 +48,10 @@ export function MusicPlayer({ isPlaying, onToggleMusic, hasMusic = true }) {
         <div className="flex items-end gap-0.5 h-4 px-1">
           {isPlaying ? (
             <>
-              <div className="w-0.5 bg-[#8B644B] rounded-full il-soundwave-bar-1" />
-              <div className="w-0.5 bg-[#8B644B] rounded-full il-soundwave-bar-2" />
-              <div className="w-0.5 bg-[#8B644B] rounded-full il-soundwave-bar-3" />
-              <div className="w-0.5 bg-[#8B644B] rounded-full il-soundwave-bar-4" />
+              <div style={{ backgroundColor: accent }} className="w-0.5 rounded-full il-soundwave-bar-1" />
+              <div style={{ backgroundColor: accent }} className="w-0.5 rounded-full il-soundwave-bar-2" />
+              <div style={{ backgroundColor: accent }} className="w-0.5 rounded-full il-soundwave-bar-3" />
+              <div style={{ backgroundColor: accent }} className="w-0.5 rounded-full il-soundwave-bar-4" />
             </>
           ) : (
             <div className="flex items-center text-[#736156]">

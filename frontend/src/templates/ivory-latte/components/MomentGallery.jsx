@@ -7,6 +7,7 @@ import {
   useTransform,
 } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { buildCosineFade } from '../themeConfig';
 
 const EASE_EDITORIAL = [0.16, 1, 0.3, 1];
 
@@ -46,7 +47,11 @@ const RIGHT_COL_VARIANTS = [
   },
 ];
 
-export function MomentGallery({ weddingData }) {
+export function MomentGallery({ weddingData, aboveBg, belowBg }) {
+  const theme = weddingData.theme;
+  const momentTheme = theme.sections.moment;
+  const topFadeBg = aboveBg || momentTheme.bg;
+  const bottomFadeBg = belowBg || momentTheme.bg;
   const prefersReducedMotion = useReducedMotion();
   const isCustomGallery = Boolean(weddingData.gallery?.isCustom);
   const sectionRef = useRef(null);
@@ -116,9 +121,10 @@ export function MomentGallery({ weddingData }) {
     <section
       id="moment"
       ref={sectionRef}
-      className="relative overflow-hidden bg-[#F4ECE2] pt-16 pb-20"
+      style={{ backgroundColor: momentTheme.bg }}
+      className="relative overflow-hidden pt-16 pb-20"
     >
-      {/* Parallax atmospheric beach background behind gallery photos */}
+      {/* Parallax atmospheric background behind gallery photos */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -132,11 +138,19 @@ export function MomentGallery({ weddingData }) {
             alt=""
             referrerPolicy="no-referrer"
             style={weddingData.assets.momentBgPhotoStyle}
-            className={`h-full w-full object-cover opacity-50 ${weddingData.assets.momentBgPhotoFilterClass || ''}`}
+            className={`h-full w-full object-cover ${
+              momentTheme.isDark ? 'opacity-35' : 'opacity-50'
+            } ${weddingData.assets.momentBgPhotoFilterClass || ''}`}
           />
         </motion.div>
-        <div className="absolute inset-x-0 top-0 h-44 bg-ease-latte-fade-down" />
-        <div className="absolute inset-x-0 bottom-0 h-44 bg-ease-latte-fade-up" />
+        <div
+          style={{ background: buildCosineFade(topFadeBg, 'to bottom') }}
+          className="absolute inset-x-0 top-0 h-44"
+        />
+        <div
+          style={{ background: buildCosineFade(bottomFadeBg, 'to top') }}
+          className="absolute inset-x-0 bottom-0 h-44"
+        />
       </div>
 
       <div className="relative z-10 px-6">
@@ -145,7 +159,8 @@ export function MomentGallery({ weddingData }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.4 }}
           transition={{ duration: 0.65, ease: EASE_EDITORIAL }}
-          className="text-center font-serif-display text-[28px] tracking-[0.28em] text-[#231A15] font-normal mb-7"
+          style={{ color: momentTheme.heading }}
+          className="text-center font-serif-display text-[28px] tracking-[0.28em] font-normal mb-7"
         >
           MOMENT
         </motion.h2>

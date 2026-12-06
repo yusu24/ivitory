@@ -1,3 +1,5 @@
+import { resolveIvoryLatteTheme } from '../themeConfig';
+
 export const WEDDING_DATA = {
   monogram: 'N & D',
   heroKicker: 'THE WEDDING CELEBRATION OF',
@@ -224,9 +226,11 @@ function formatDisplayNumber(num) {
 }
 
 export function buildWeddingData(invitation) {
+  const theme = resolveIvoryLatteTheme(invitation);
   if (!invitation) {
     return {
       ...WEDDING_DATA,
+      theme,
       calendarDates: '20270321T010000Z/20270321T050000Z',
       desktopSlides: [
         { src: WEDDING_DATA.assets.heroPhoto, style: undefined, filterClass: '' },
@@ -423,6 +427,7 @@ export function buildWeddingData(invitation) {
   }
 
   return {
+    theme,
     monogram,
     heroKicker: custom.hero_subtitle || WEDDING_DATA.heroKicker,
     coupleShortName,

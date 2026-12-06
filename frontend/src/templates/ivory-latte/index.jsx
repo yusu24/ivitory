@@ -16,6 +16,11 @@ import {
 } from 'lucide-react';
 import api from '../../lib/axios';
 import { buildWeddingData } from './data/weddingData';
+import {
+  buildCosineFade,
+  buildCosineTransition,
+  hexWithAlpha,
+} from './themeConfig';
 import { TornPaperWave } from './components/TornPaperWave';
 import { CountdownTimer } from './components/CountdownTimer';
 import { MomentGallery } from './components/MomentGallery';
@@ -82,9 +87,40 @@ export default function IvoryLatteTemplate({
   audioRef,
 }) {
   const weddingData = useMemo(() => buildWeddingData(invitation), [invitation]);
+  const theme = weddingData.theme;
+  const vis = weddingData.visibility;
   const coverOpen = !isOpen;
   const isLiveApi = Boolean(slug && slug !== 'preview');
   const isPreview = !isLiveApi;
+
+  const aboveCelebrationBg = vis.show_countdown
+    ? theme.sections.countdown.bg
+    : theme.sections.couple.bg;
+  const belowMomentBg = vis.show_rsvp
+    ? theme.sections.attendance.bg
+    : vis.show_amplop
+      ? theme.sections.gift.bg
+      : theme.sections.wishes.bg;
+  const aboveGiftBg = vis.show_rsvp
+    ? theme.sections.attendance.bg
+    : vis.show_gallery
+      ? theme.sections.moment.bg
+      : theme.sections.celebration.bg;
+  const aboveGiftIsMoment = !vis.show_rsvp && vis.show_gallery;
+  const aboveWishesBg = vis.show_amplop
+    ? theme.sections.gift.bg
+    : vis.show_rsvp
+      ? theme.sections.attendance.bg
+      : vis.show_gallery
+        ? theme.sections.moment.bg
+        : theme.sections.celebration.bg;
+  const aboveWishesIsMoment = !vis.show_amplop && !vis.show_rsvp && vis.show_gallery;
+  const hasOpeningToCoupleTransition =
+    theme.sections.opening.bg !== theme.sections.couple.bg;
+  const hasCoupleToCountdownTransition =
+    theme.sections.couple.bg !== theme.sections.countdown.bg;
+  const hasCelebrationToAttendanceTransition =
+    !vis.show_gallery && theme.sections.celebration.bg !== theme.sections.attendance.bg;
 
   const defaultMusic = '/templates/ivory-latte/audio/wedding-song.mp3';
   const musicSource = invitation?.music_url || defaultMusic;
@@ -274,7 +310,13 @@ export default function IvoryLatteTemplate({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="ivory-latte-template min-h-screen bg-[#FAF7F2] text-[#2F241E] selection:bg-[#8B644B]/25 lg:grid lg:grid-cols-[1fr_430px] xl:grid-cols-[1fr_440px]">
+      <div
+        style={{
+          backgroundColor: theme.sections.opening.bg,
+          color: theme.sections.opening.text,
+        }}
+        className="ivory-latte-template min-h-screen lg:grid lg:grid-cols-[1fr_430px] xl:grid-cols-[1fr_440px]"
+      >
         {/* Background audio element */}
         {!disableMusic && <audio ref={audioRef} src={musicSource} loop />}
 
@@ -284,19 +326,29 @@ export default function IvoryLatteTemplate({
             isPlaying={isPlaying}
             onToggleMusic={onToggleMusic}
             hasMusic={Boolean(musicSource)}
+            theme={theme}
           />
         )}
 
         {!prefersReducedMotion && (
           <motion.div
             aria-hidden="true"
-            style={{ scaleX: scrollBarScaleX }}
-            className="fixed inset-x-0 top-0 z-40 h-[2px] origin-left bg-gradient-to-r from-[#8B644B] via-[#825122] to-[#B69378] pointer-events-none"
+            style={{
+              scaleX: scrollBarScaleX,
+              background: `linear-gradient(to right, ${theme.palette.accent}, ${theme.palette.accentDeep}, ${theme.palette.border})`,
+            }}
+            className="fixed inset-x-0 top-0 z-40 h-[2px] origin-left pointer-events-none"
           />
         )}
 
         {/* Desktop Editorial Stage (prevents narrow strip void on large screens) */}
-        <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-screen flex-col justify-between overflow-hidden bg-[#231A15] text-white p-10 xl:p-14 border-r border-[#B69378]/25">
+        <aside
+          style={{
+            backgroundColor: theme.palette.coverBg,
+            borderColor: hexWithAlpha(theme.palette.border, 0.25),
+          }}
+          className="hidden lg:flex lg:sticky lg:top-0 lg:h-screen flex-col justify-between overflow-hidden text-white p-10 xl:p-14 border-r"
+        >
           {isDesktopViewport && (
             <div aria-hidden="true" className="absolute inset-0">
               <AnimatePresence mode="sync" initial={false}>
@@ -313,12 +365,20 @@ export default function IvoryLatteTemplate({
                   className={`absolute inset-0 h-full w-full object-cover scale-105 will-change-[opacity] ${activeDesktopSlide?.filterClass || ''}`}
                 />
               </AnimatePresence>
-              <div className="absolute inset-0 bg-gradient-to-t from-[#19120E] via-[#231A15]/70 to-[#231A15]/80" />
+              <div
+                style={{
+                  background: `linear-gradient(to top, ${theme.palette.coverDeep}, ${hexWithAlpha(theme.palette.coverBg, 0.7)}, ${hexWithAlpha(theme.palette.coverBg, 0.8)})`,
+                }}
+                className="absolute inset-0"
+              />
             </div>
           )}
 
           <div className="relative z-10 flex items-center justify-between gap-6">
-            <span className="font-script text-3xl text-[#E8D7C3] whitespace-nowrap shrink-0">
+            <span
+              style={{ color: theme.palette.champagne }}
+              className="font-script text-3xl whitespace-nowrap shrink-0"
+            >
               {weddingData.monogram}
             </span>
             <nav
@@ -329,7 +389,8 @@ export default function IvoryLatteTemplate({
                 <a
                   key={link.href}
                   href={link.href}
-                  className="hover:text-[#E8D7C3] transition-colors whitespace-nowrap shrink-0 py-1"
+                  className="hover:opacity-100 opacity-85 transition-opacity whitespace-nowrap shrink-0 py-1"
+                  style={{ color: theme.palette.champagne }}
                 >
                   {link.label}
                 </a>
@@ -342,7 +403,8 @@ export default function IvoryLatteTemplate({
               initial={{ opacity: 0, y: 14 }}
               animate={coverOpen ? { opacity: 0, y: 14 } : { opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: coverOpen ? 0 : 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="text-xs tracking-[0.28em] uppercase text-[#E8D7C3]/90"
+              style={{ color: hexWithAlpha(theme.palette.champagne, 0.9) }}
+              className="text-xs tracking-[0.28em] uppercase"
             >
               {weddingData.heroKicker}
             </motion.p>
@@ -391,6 +453,7 @@ export default function IvoryLatteTemplate({
                   targetIso={weddingData.targetDateIsoWib}
                   compact
                   expiredDateLabel={weddingData.heroDateDisplay}
+                  theme={theme}
                 />
               </motion.div>
             )}
@@ -406,7 +469,8 @@ export default function IvoryLatteTemplate({
               <button
                 type="button"
                 onClick={() => setRsvpOpen(true)}
-                className="min-h-[44px] rounded-full bg-[#8B644B] px-7 py-2.5 text-xs font-medium tracking-[0.18em] uppercase text-white hover:bg-[#75523C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                style={{ backgroundColor: theme.palette.accent }}
+                className="min-h-[44px] rounded-full px-7 py-2.5 text-xs font-medium tracking-[0.18em] uppercase text-white hover:brightness-90 transition-all whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {weddingData.rsvp.buttonLabel}
               </button>
@@ -431,9 +495,14 @@ export default function IvoryLatteTemplate({
                     type="button"
                     onClick={() => setDesktopSlideIdx(idx)}
                     aria-label={`Tampilkan foto slide ${idx + 1}`}
+                    style={
+                      idx === desktopSlideIdx % desktopSlides.length
+                        ? { backgroundColor: theme.palette.champagne }
+                        : undefined
+                    }
                     className={`h-1.5 rounded-full transition-all cursor-pointer ${
                       idx === desktopSlideIdx % desktopSlides.length
-                        ? 'w-5 bg-[#E8D7C3]'
+                        ? 'w-5'
                         : 'w-1.5 bg-white/35 hover:bg-white/60'
                     }`}
                   />
@@ -444,12 +513,16 @@ export default function IvoryLatteTemplate({
         </aside>
 
         {/* Primary 430px Mobile-First Invitation Canvas */}
-        <main className="w-full max-w-[430px] lg:max-w-none mx-auto bg-[#FAF7F2] shadow-[0_0_40px_rgba(47,36,30,0.09)] lg:shadow-none overflow-x-clip">
+        <main
+          style={{ backgroundColor: theme.sections.opening.bg }}
+          className="w-full max-w-[430px] lg:max-w-none mx-auto shadow-[0_0_40px_rgba(47,36,30,0.09)] lg:shadow-none overflow-x-clip"
+        >
           {/* Hero Section with Full-Screen Viewport Height & Multi-Layer Parallax */}
           <section
             id="opening"
             ref={heroRef}
-            className="relative h-[100svh] min-h-[540px] max-h-[920px] w-full overflow-hidden bg-[#FAF7F2]"
+            style={{ backgroundColor: theme.sections.opening.bg }}
+            className="relative h-[100svh] min-h-[540px] max-h-[920px] w-full overflow-hidden"
           >
             <motion.div
               style={{ y: heroImageY, scale: heroImageScale }}
@@ -473,14 +546,15 @@ export default function IvoryLatteTemplate({
               />
             </motion.div>
 
-            {/* Measured contrast scrim + soft bottom cream gradient dissolve */}
+            {/* Measured contrast scrim + soft bottom theme-aware gradient dissolve */}
             <div
               aria-hidden="true"
               className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/30 to-black/55"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-ease-hero-dissolve z-10"
+              style={{ background: buildCosineFade(theme.sections.opening.bg, 'to top') }}
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-10"
             />
 
             <motion.div
@@ -498,7 +572,8 @@ export default function IvoryLatteTemplate({
                       : { opacity: 1, y: 0 }
                   }
                   transition={{ duration: 0.75, delay: coverOpen ? 0 : 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  className="text-[11.5px] tracking-[0.28em] uppercase font-normal text-[#E8D7C3] drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
+                  style={{ color: theme.palette.champagne }}
+                  className="text-[11.5px] tracking-[0.28em] uppercase font-normal drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
                 >
                   {weddingData.heroKicker}
                 </motion.p>
@@ -539,7 +614,10 @@ export default function IvoryLatteTemplate({
                       : { scaleX: 1, opacity: 1 }
                   }
                   transition={{ duration: 0.75, delay: coverOpen ? 0 : 0.56, ease: [0.16, 1, 0.3, 1] }}
-                  className="mt-5 h-px w-16 origin-center bg-gradient-to-r from-transparent via-[#E8D7C3]/80 to-transparent"
+                  style={{
+                    background: `linear-gradient(to right, transparent, ${hexWithAlpha(theme.palette.champagne, 0.8)}, transparent)`,
+                  }}
+                  className="mt-5 h-px w-16 origin-center"
                 />
 
                 <motion.p
@@ -578,12 +656,16 @@ export default function IvoryLatteTemplate({
             </motion.div>
 
             <div className="absolute inset-x-0 -bottom-[1px] z-20">
-              <TornPaperWave fill="#FAF7F2" />
+              <TornPaperWave fill={theme.sections.opening.bg} />
             </div>
           </section>
 
           {/* Opening Greeting & Verse */}
-          <section id="opening-greeting" className="bg-[#FAF7F2] px-7 pt-7 pb-9 text-center">
+          <section
+            id="opening-greeting"
+            style={{ backgroundColor: theme.sections.opening.bg }}
+            className="px-7 pt-7 pb-9 text-center"
+          >
             <motion.p
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -591,7 +673,8 @@ export default function IvoryLatteTemplate({
               transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
               dir="rtl"
               lang="ar"
-              className="font-arabic text-[24px] leading-relaxed text-[#231A15]"
+              style={{ color: theme.sections.opening.heading }}
+              className="font-arabic text-[24px] leading-relaxed"
             >
               {weddingData.basmalahArabic}
             </motion.p>
@@ -601,7 +684,8 @@ export default function IvoryLatteTemplate({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.35 }}
               transition={{ duration: 0.75, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-5 font-serif-display italic text-[14.5px] leading-[1.65] text-[#2F241E] whitespace-pre-line"
+              style={{ color: theme.sections.opening.text }}
+              className="mt-5 font-serif-display italic text-[14.5px] leading-[1.65] whitespace-pre-line"
             >
               {weddingData.openingGreeting}
             </motion.p>
@@ -611,21 +695,40 @@ export default function IvoryLatteTemplate({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.45 }}
               transition={{ duration: 0.65, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-5 text-[11.5px] tracking-[0.06em] text-[#4A3B32]"
+              style={{ color: theme.sections.opening.secondary }}
+              className="mt-5 text-[11.5px] tracking-[0.06em]"
             >
               {weddingData.verseRef}
             </motion.p>
           </section>
 
           {/* The Happy Couple (Photo-less Editorial Stationery Showcase) */}
-          <section id="couple" ref={coupleRef} className="bg-[#FAF7F2] px-6 pt-2 pb-14 overflow-x-clip">
-            <div className="text-center px-2">
+          <section
+            id="couple"
+            ref={coupleRef}
+            style={{ backgroundColor: theme.sections.couple.bg }}
+            className={`relative px-6 pb-14 overflow-x-clip ${hasOpeningToCoupleTransition ? 'pt-20' : 'pt-2'}`}
+          >
+            {hasOpeningToCoupleTransition && (
+              <div
+                aria-hidden="true"
+                style={{
+                  background: buildCosineTransition(
+                    theme.sections.opening.bg,
+                    theme.sections.couple.bg
+                  ),
+                }}
+                className="pointer-events-none absolute inset-x-0 top-0 h-20"
+              />
+            )}
+            <div className="relative z-10 text-center px-2">
               <motion.h2
                 initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.35 }}
                 transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                className="font-serif-display text-[25px] text-[#231A15] font-normal"
+                style={{ color: theme.sections.couple.heading }}
+                className="font-serif-display text-[25px] font-normal"
               >
                 {weddingData.coupleSectionTitle}
               </motion.h2>
@@ -634,7 +737,8 @@ export default function IvoryLatteTemplate({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.35 }}
                 transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-                className="mt-2.5 text-[11.5px] leading-[1.65] text-[#4A3B32] max-w-[340px] mx-auto"
+                style={{ color: theme.sections.couple.secondary }}
+                className="mt-2.5 text-[11.5px] leading-[1.65] max-w-[340px] mx-auto"
               >
                 {weddingData.coupleSectionLead}
               </motion.p>
@@ -646,41 +750,74 @@ export default function IvoryLatteTemplate({
               whileInView={{ opacity: 1, x: 0, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-              className="relative mt-9 mx-auto max-w-[350px]"
+              className="relative z-10 mt-9 mx-auto max-w-[350px]"
             >
               {/* Layer 1: Offset architectural hairline frame */}
               <motion.div
                 aria-hidden="true"
-                style={prefersReducedMotion ? undefined : { y: coupleFrameY }}
-                className="pointer-events-none absolute -top-2 -left-2 right-2 bottom-2 rounded-t-[48px] rounded-b-2xl border border-[#B69378]/50 will-change-transform"
+                style={{
+                  ...(prefersReducedMotion ? undefined : { y: coupleFrameY }),
+                  borderColor: theme.coupleCard.frameBorder,
+                }}
+                className="pointer-events-none absolute -top-2 -left-2 right-2 bottom-2 rounded-t-[48px] rounded-b-2xl border will-change-transform"
               />
 
-              {/* Layer 2: Primary ivory stationery card */}
+              {/* Layer 2: Primary stationery card */}
               <motion.div
-                style={prefersReducedMotion ? undefined : { y: coupleCardY }}
-                className="relative rounded-t-[44px] rounded-b-2xl bg-gradient-to-b from-white/95 to-[#F4ECE2]/55 border border-[#B69378]/45 px-6 pt-8 pb-6 text-center shadow-[0_12px_30px_rgba(47,36,30,0.07)] will-change-transform"
+                style={{
+                  ...(prefersReducedMotion ? undefined : { y: coupleCardY }),
+                  background: `linear-gradient(to bottom, ${theme.coupleCard.from}, ${theme.coupleCard.to})`,
+                  borderColor: theme.coupleCard.border,
+                  boxShadow: theme.coupleCard.shadow,
+                }}
+                className="relative rounded-t-[44px] rounded-b-2xl border px-6 pt-8 pb-6 text-center will-change-transform"
               >
-                <p className="text-[10px] tracking-[0.28em] uppercase text-[#825122] font-medium">
+                <p
+                  style={{
+                    color: theme.coupleCard.badgeText,
+                    backgroundColor: theme.coupleCard.isBadgePill
+                      ? theme.coupleCard.badgeBg
+                      : 'transparent',
+                    borderColor: theme.coupleCard.isBadgePill
+                      ? theme.coupleCard.badgeBorder
+                      : 'transparent',
+                  }}
+                  className={
+                    theme.coupleCard.isBadgePill
+                      ? 'inline-block rounded-full border px-3.5 py-1 text-[10px] tracking-[0.26em] uppercase font-medium shadow-xs'
+                      : 'text-[10px] tracking-[0.28em] uppercase font-medium'
+                  }
+                >
                   Mempelai Wanita
                 </p>
 
-                <h3 className="mt-2.5 font-script text-[35px] leading-[1.15] text-[#231A15]">
+                <h3
+                  style={{ color: theme.coupleCard.heading }}
+                  className="mt-2.5 font-script text-[35px] leading-[1.15]"
+                >
                   {weddingData.bride.name}
                 </h3>
 
-                <p className="mt-2 text-[11px] text-[#736156]">
+                <p style={{ color: theme.coupleCard.muted }} className="mt-2 text-[11px]">
                   {weddingData.bride.childLabel}
                 </p>
-                <p className="mt-0.5 text-[12px] font-semibold text-[#231A15]">
+                <p
+                  style={{ color: theme.coupleCard.heading }}
+                  className="mt-0.5 text-[12px] font-semibold"
+                >
                   {weddingData.bride.parents}
                 </p>
 
                 <div
                   aria-hidden="true"
-                  className="mx-auto my-3.5 h-px w-12 bg-[#B69378]/50"
+                  style={{ backgroundColor: theme.coupleCard.divider }}
+                  className="mx-auto my-3.5 h-px w-12"
                 />
 
-                <p className="font-serif-display italic text-[13px] leading-[1.55] text-[#4A3B32] max-w-[270px] mx-auto">
+                <p
+                  style={{ color: theme.coupleCard.text }}
+                  className="font-serif-display italic text-[13px] leading-[1.55] max-w-[270px] mx-auto"
+                >
                   {weddingData.bride.quote}
                 </p>
 
@@ -688,7 +825,8 @@ export default function IvoryLatteTemplate({
                   href={weddingData.bride.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 inline-flex min-h-[44px] items-center justify-center gap-1.5 text-[11.5px] font-medium text-[#231A15] hover:text-[#825122] transition-colors"
+                  style={{ color: theme.coupleCard.linkText }}
+                  className="mt-2 inline-flex min-h-[44px] items-center justify-center gap-1.5 text-[11.5px] font-medium hover:opacity-75 transition-opacity"
                 >
                   <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
                   <span>{weddingData.bride.instagramHandle}</span>
@@ -713,13 +851,26 @@ export default function IvoryLatteTemplate({
               viewport={{ once: true, amount: 0.4 }}
               transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
               aria-hidden="true"
-              className="my-6 flex items-center justify-center gap-4 max-w-[220px] mx-auto"
+              className="relative z-10 my-6 flex items-center justify-center gap-4 max-w-[220px] mx-auto"
             >
-              <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#B69378]/55" />
-              <span className="font-serif-display italic text-[34px] leading-none text-[#825122]">
+              <span
+                style={{
+                  background: `linear-gradient(to right, transparent, ${theme.sections.couple.divider})`,
+                }}
+                className="h-px flex-1"
+              />
+              <span
+                style={{ color: theme.sections.couple.accent }}
+                className="font-serif-display italic text-[34px] leading-none"
+              >
                 &amp;
               </span>
-              <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#B69378]/55" />
+              <span
+                style={{
+                  background: `linear-gradient(to left, transparent, ${theme.sections.couple.divider})`,
+                }}
+                className="h-px flex-1"
+              />
             </motion.div>
 
             {/* Groom Stationery Card */}
@@ -728,41 +879,74 @@ export default function IvoryLatteTemplate({
               whileInView={{ opacity: 1, x: 0, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
               transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-              className="relative mx-auto max-w-[350px]"
+              className="relative z-10 mx-auto max-w-[350px]"
             >
               {/* Layer 1: Offset architectural hairline frame (mirrored) */}
               <motion.div
                 aria-hidden="true"
-                style={prefersReducedMotion ? undefined : { y: coupleFrameY }}
-                className="pointer-events-none absolute -top-2 -right-2 left-2 bottom-2 rounded-t-[48px] rounded-b-2xl border border-[#B69378]/50 will-change-transform"
+                style={{
+                  ...(prefersReducedMotion ? undefined : { y: coupleFrameY }),
+                  borderColor: theme.coupleCard.frameBorder,
+                }}
+                className="pointer-events-none absolute -top-2 -right-2 left-2 bottom-2 rounded-t-[48px] rounded-b-2xl border will-change-transform"
               />
 
-              {/* Layer 2: Primary ivory stationery card */}
+              {/* Layer 2: Primary stationery card */}
               <motion.div
-                style={prefersReducedMotion ? undefined : { y: coupleCardY }}
-                className="relative rounded-t-[44px] rounded-b-2xl bg-gradient-to-b from-white/95 to-[#F4ECE2]/55 border border-[#B69378]/45 px-6 pt-8 pb-6 text-center shadow-[0_12px_30px_rgba(47,36,30,0.07)] will-change-transform"
+                style={{
+                  ...(prefersReducedMotion ? undefined : { y: coupleCardY }),
+                  background: `linear-gradient(to bottom, ${theme.coupleCard.from}, ${theme.coupleCard.to})`,
+                  borderColor: theme.coupleCard.border,
+                  boxShadow: theme.coupleCard.shadow,
+                }}
+                className="relative rounded-t-[44px] rounded-b-2xl border px-6 pt-8 pb-6 text-center will-change-transform"
               >
-                <p className="text-[10px] tracking-[0.28em] uppercase text-[#825122] font-medium">
+                <p
+                  style={{
+                    color: theme.coupleCard.badgeText,
+                    backgroundColor: theme.coupleCard.isBadgePill
+                      ? theme.coupleCard.badgeBg
+                      : 'transparent',
+                    borderColor: theme.coupleCard.isBadgePill
+                      ? theme.coupleCard.badgeBorder
+                      : 'transparent',
+                  }}
+                  className={
+                    theme.coupleCard.isBadgePill
+                      ? 'inline-block rounded-full border px-3.5 py-1 text-[10px] tracking-[0.26em] uppercase font-medium shadow-xs'
+                      : 'text-[10px] tracking-[0.28em] uppercase font-medium'
+                  }
+                >
                   Mempelai Pria
                 </p>
 
-                <h3 className="mt-2.5 font-script text-[36px] leading-[1.15] text-[#231A15]">
+                <h3
+                  style={{ color: theme.coupleCard.heading }}
+                  className="mt-2.5 font-script text-[36px] leading-[1.15]"
+                >
                   {weddingData.groom.name}
                 </h3>
 
-                <p className="mt-2 text-[11px] text-[#736156]">
+                <p style={{ color: theme.coupleCard.muted }} className="mt-2 text-[11px]">
                   {weddingData.groom.childLabel}
                 </p>
-                <p className="mt-0.5 text-[12px] font-semibold text-[#231A15]">
+                <p
+                  style={{ color: theme.coupleCard.heading }}
+                  className="mt-0.5 text-[12px] font-semibold"
+                >
                   {weddingData.groom.parents}
                 </p>
 
                 <div
                   aria-hidden="true"
-                  className="mx-auto my-3.5 h-px w-12 bg-[#B69378]/50"
+                  style={{ backgroundColor: theme.coupleCard.divider }}
+                  className="mx-auto my-3.5 h-px w-12"
                 />
 
-                <p className="font-serif-display italic text-[13px] leading-[1.55] text-[#4A3B32] max-w-[270px] mx-auto">
+                <p
+                  style={{ color: theme.coupleCard.text }}
+                  className="font-serif-display italic text-[13px] leading-[1.55] max-w-[270px] mx-auto"
+                >
                   {weddingData.groom.quote}
                 </p>
 
@@ -770,7 +954,8 @@ export default function IvoryLatteTemplate({
                   href={weddingData.groom.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 inline-flex min-h-[44px] items-center justify-center gap-1.5 text-[11.5px] font-medium text-[#231A15] hover:text-[#825122] transition-colors"
+                  style={{ color: theme.coupleCard.linkText }}
+                  className="mt-2 inline-flex min-h-[44px] items-center justify-center gap-1.5 text-[11.5px] font-medium hover:opacity-75 transition-opacity"
                 >
                   <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
                   <span>{weddingData.groom.instagramHandle}</span>
@@ -791,14 +976,31 @@ export default function IvoryLatteTemplate({
 
           {/* Save The Date / Live WIB Countdown */}
           {weddingData.visibility.show_countdown && (
-            <section id="save-the-date" className="bg-[#FAF7F2] px-5 pt-4 pb-12 text-center">
-              <div>
+            <section
+              id="save-the-date"
+              style={{ backgroundColor: theme.sections.countdown.bg }}
+              className={`relative px-5 pb-12 text-center ${hasCoupleToCountdownTransition ? 'pt-20' : 'pt-4'}`}
+            >
+              {hasCoupleToCountdownTransition && (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    background: buildCosineTransition(
+                      theme.sections.couple.bg,
+                      theme.sections.countdown.bg
+                    ),
+                  }}
+                  className="pointer-events-none absolute inset-x-0 top-0 h-20"
+                />
+              )}
+              <div className="relative z-10">
                 <motion.h2
                   initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.35 }}
                   transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                  className="font-serif-display text-[22px] text-[#231A15] font-normal"
+                  style={{ color: theme.sections.countdown.heading }}
+                  className="font-serif-display text-[22px] font-normal"
                 >
                   Save The Date
                 </motion.h2>
@@ -807,23 +1009,27 @@ export default function IvoryLatteTemplate({
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.35 }}
                   transition={{ duration: 0.65, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-                  className="mt-1.5 mb-7 text-[11px] tracking-[0.26em] uppercase text-[#4A3B32]"
+                  style={{ color: theme.sections.countdown.secondary }}
+                  className="mt-1.5 mb-7 text-[11px] tracking-[0.26em] uppercase"
                 >
                   {weddingData.saveTheDateDisplay}
                 </motion.p>
               </div>
 
-              <CountdownTimer
-                targetIso={weddingData.targetDateIsoWib}
-                expiredDateLabel={weddingData.heroDateDisplay}
-              />
+              <div className="relative z-10">
+                <CountdownTimer
+                  targetIso={weddingData.targetDateIsoWib}
+                  expiredDateLabel={weddingData.heroDateDisplay}
+                  theme={theme}
+                />
+              </div>
 
               <motion.div
                 initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.35 }}
                 transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="mt-7"
+                className="relative z-10 mt-7"
               >
                 <a
                   href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
@@ -833,31 +1039,47 @@ export default function IvoryLatteTemplate({
                   )}&location=${encodeURIComponent(weddingData.celebration.fullAddress)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-[#B69378]/75 bg-white/90 hover:bg-[#F4ECE2] active:scale-[0.98] px-6 py-2.5 text-[11px] font-medium tracking-[0.16em] uppercase text-[#3E2618] shadow-xs transition-all"
+                  style={{
+                    borderColor: theme.sections.countdown.secondaryBtnBorder,
+                    backgroundColor: theme.sections.countdown.secondaryBtnBg,
+                    color: theme.sections.countdown.secondaryBtnText,
+                  }}
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border hover:opacity-90 active:scale-[0.98] px-6 py-2.5 text-[11px] font-medium tracking-[0.16em] uppercase shadow-xs transition-all"
                 >
-                  <CalendarPlus className="w-3.5 h-3.5 text-[#825122]" />
+                  <CalendarPlus
+                    className="w-3.5 h-3.5"
+                    style={{ color: theme.sections.countdown.accent }}
+                  />
                   <span>Simpan ke Kalender</span>
                 </a>
               </motion.div>
             </section>
           )}
 
-          {/* The Celebration (Venue & Schedule) with smooth cosine-eased ivory-to-latte transition */}
+          {/* The Celebration (Venue & Schedule) with smooth cosine-eased theme transition */}
           <section
             id="celebration"
             ref={celebrationRef}
-            className="relative bg-[#F4ECE2] pt-24 pb-12 text-center overflow-x-clip"
+            style={{ backgroundColor: theme.sections.celebration.bg }}
+            className="relative pt-24 pb-12 text-center overflow-x-clip"
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-ease-ivory-to-latte"
+              style={{
+                background: buildCosineTransition(
+                  aboveCelebrationBg,
+                  theme.sections.celebration.bg
+                ),
+              }}
+              className="pointer-events-none absolute inset-x-0 top-0 h-44"
             />
             <motion.h2
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.4 }}
               transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 font-serif-display text-[23px] text-[#231A15] font-normal px-6"
+              style={{ color: theme.sections.celebration.heading }}
+              className="relative z-10 font-serif-display text-[23px] font-normal px-6"
             >
               {weddingData.celebration.title}
             </motion.h2>
@@ -874,24 +1096,37 @@ export default function IvoryLatteTemplate({
                 src={weddingData.assets.venueBuilding}
                 alt={`Ilustrasi gedung ${weddingData.celebration.venueName}`}
                 referrerPolicy="no-referrer"
-                className="w-full h-auto object-contain mx-auto mix-blend-multiply opacity-85 [mask-image:linear-gradient(to_bottom,black_82%,transparent_100%)] will-change-transform"
+                className={`w-full h-auto object-contain mx-auto [mask-image:linear-gradient(to_bottom,black_82%,transparent_100%)] will-change-transform ${
+                  theme.sections.celebration.isDark
+                    ? 'opacity-90 drop-shadow-[0_12px_28px_rgba(0,0,0,0.4)]'
+                    : 'mix-blend-multiply opacity-85'
+                }`}
               />
             </motion.div>
 
-            <div className="mt-5 px-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+            <div className="relative z-10 mt-5 px-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
               <motion.div
                 initial={{ opacity: 0, x: -34 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
               >
-                <p className="text-[11px] tracking-[0.22em] uppercase text-[#4A3B32]">
+                <p
+                  style={{ color: theme.sections.celebration.secondary }}
+                  className="text-[11px] tracking-[0.22em] uppercase"
+                >
                   {weddingData.celebration.akad.label}
                 </p>
-                <p className="mt-0.5 font-serif-display italic text-[16px] text-[#231A15]">
+                <p
+                  style={{ color: theme.sections.celebration.heading }}
+                  className="mt-0.5 font-serif-display italic text-[16px]"
+                >
                   {weddingData.celebration.akad.date}
                 </p>
-                <p className="mt-0.5 text-[10.5px] text-[#4A3B32] tabular-nums">
+                <p
+                  style={{ color: theme.sections.celebration.secondary }}
+                  className="mt-0.5 text-[10.5px] tabular-nums"
+                >
                   {weddingData.celebration.akad.time}
                 </p>
               </motion.div>
@@ -902,7 +1137,8 @@ export default function IvoryLatteTemplate({
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
                 aria-hidden="true"
-                className="font-serif-display text-[42px] leading-none text-[#231A15] px-2"
+                style={{ color: theme.sections.celebration.heading }}
+                className="font-serif-display text-[42px] leading-none px-2"
               >
                 &amp;
               </motion.span>
@@ -913,13 +1149,22 @@ export default function IvoryLatteTemplate({
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
               >
-                <p className="text-[11px] tracking-[0.22em] uppercase text-[#4A3B32]">
+                <p
+                  style={{ color: theme.sections.celebration.secondary }}
+                  className="text-[11px] tracking-[0.22em] uppercase"
+                >
                   {weddingData.celebration.resepsi.label}
                 </p>
-                <p className="mt-0.5 font-serif-display italic text-[16px] text-[#231A15]">
+                <p
+                  style={{ color: theme.sections.celebration.heading }}
+                  className="mt-0.5 font-serif-display italic text-[16px]"
+                >
                   {weddingData.celebration.resepsi.date}
                 </p>
-                <p className="mt-0.5 text-[10.5px] text-[#4A3B32] tabular-nums">
+                <p
+                  style={{ color: theme.sections.celebration.secondary }}
+                  className="mt-0.5 text-[10.5px] tabular-nums"
+                >
                   {weddingData.celebration.resepsi.time}
                 </p>
               </motion.div>
@@ -930,10 +1175,14 @@ export default function IvoryLatteTemplate({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.35 }}
               transition={{ duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-6 px-6 text-[#231A15]"
+              style={{ color: theme.sections.celebration.heading }}
+              className="relative z-10 mt-6 px-6"
             >
               <p className="text-[12px] font-semibold">{weddingData.celebration.venueName}</p>
-              <p className="mt-1 text-[11px] leading-[1.55] text-[#4A3B32]">
+              <p
+                style={{ color: theme.sections.celebration.secondary }}
+                className="mt-1 text-[11px] leading-[1.55]"
+              >
                 {weddingData.celebration.venueAddressLine1}
                 {weddingData.celebration.venueAddressLine2 && (
                   <>
@@ -949,12 +1198,16 @@ export default function IvoryLatteTemplate({
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.35 }}
               transition={{ duration: 0.6, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-5"
+              className="relative z-10 mt-5"
             >
               <button
                 type="button"
                 onClick={() => setLocationOpen(true)}
-                className="min-h-[44px] inline-flex items-center justify-center rounded-full bg-[#E8D7C3] hover:bg-[#DEC7AE] active:scale-[0.98] px-10 py-2.5 text-[11px] font-medium tracking-[0.22em] uppercase text-[#3E2618] shadow-[0_2px_8px_rgba(62,38,24,0.1)] transition-all cursor-pointer"
+                style={{
+                  backgroundColor: theme.palette.champagne,
+                  color: '#231A15',
+                }}
+                className="min-h-[44px] inline-flex items-center justify-center rounded-full hover:brightness-95 active:scale-[0.98] px-10 py-2.5 text-[11px] font-medium tracking-[0.22em] uppercase shadow-[0_2px_8px_rgba(62,38,24,0.14)] transition-all cursor-pointer"
               >
                 LOKASI
               </button>
@@ -962,18 +1215,43 @@ export default function IvoryLatteTemplate({
           </section>
 
           {/* MOMENT Photo Gallery */}
-          {weddingData.visibility.show_gallery && <MomentGallery weddingData={weddingData} />}
+          {weddingData.visibility.show_gallery && (
+            <MomentGallery
+              weddingData={weddingData}
+              aboveBg={theme.sections.celebration.bg}
+              belowBg={belowMomentBg}
+            />
+          )}
 
           {/* ATTENDANCE / RSVP */}
           {weddingData.visibility.show_rsvp && (
-            <section id="attendance" className="bg-[#F4ECE2] px-6 pt-8 pb-12 text-center">
-              <div className="flex flex-col items-center">
+            <section
+              id="attendance"
+              style={{ backgroundColor: theme.sections.attendance.bg }}
+              className={`relative px-6 pb-12 text-center ${
+                hasCelebrationToAttendanceTransition ? 'pt-24' : 'pt-8'
+              }`}
+            >
+              {hasCelebrationToAttendanceTransition && (
+                <div
+                  aria-hidden="true"
+                  style={{
+                    background: buildCosineTransition(
+                      theme.sections.celebration.bg,
+                      theme.sections.attendance.bg
+                    ),
+                  }}
+                  className="pointer-events-none absolute inset-x-0 top-0 h-28"
+                />
+              )}
+              <div className="relative z-10 flex flex-col items-center">
                 <motion.div
                   initial={{ opacity: 0, y: 16 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.3 }}
                   transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                  className="inline-flex items-center justify-center text-[#825122]"
+                  style={{ color: theme.sections.attendance.accent }}
+                  className="inline-flex items-center justify-center"
                 >
                   <CalendarCheck2 className="w-7 h-7 stroke-[1.5]" />
                 </motion.div>
@@ -983,7 +1261,8 @@ export default function IvoryLatteTemplate({
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.3 }}
                   transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-                  className="mt-2 font-serif-display text-[24px] tracking-[0.24em] text-[#231A15] font-normal"
+                  style={{ color: theme.sections.attendance.heading }}
+                  className="mt-2 font-serif-display text-[24px] tracking-[0.24em] font-normal"
                 >
                   {weddingData.rsvp.title}
                 </motion.h2>
@@ -993,7 +1272,8 @@ export default function IvoryLatteTemplate({
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.3 }}
                   transition={{ duration: 0.65, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-                  className="mt-3 text-[12px] text-[#4A3B32]"
+                  style={{ color: theme.sections.attendance.secondary }}
+                  className="mt-3 text-[12px]"
                 >
                   {weddingData.rsvp.lead}
                 </motion.p>
@@ -1002,7 +1282,8 @@ export default function IvoryLatteTemplate({
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.3 }}
                   transition={{ duration: 0.65, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  className="mt-0.5 font-serif-display italic text-[17px] text-[#231A15]"
+                  style={{ color: theme.sections.attendance.heading }}
+                  className="mt-0.5 font-serif-display italic text-[17px]"
                 >
                   {weddingData.rsvp.deadline}
                 </motion.p>
@@ -1014,7 +1295,11 @@ export default function IvoryLatteTemplate({
                   transition={{ duration: 0.65, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
                   type="button"
                   onClick={() => setRsvpOpen(true)}
-                  className="mt-5 min-h-[44px] inline-flex items-center justify-center rounded-full bg-[#8B644B] hover:bg-[#75523C] active:scale-[0.98] px-8 py-3 text-[11px] font-medium tracking-[0.16em] uppercase text-white shadow-[0_4px_14px_rgba(62,38,24,0.18)] transition-all cursor-pointer"
+                  style={{
+                    backgroundColor: theme.sections.attendance.buttonBg,
+                    color: theme.sections.attendance.buttonText,
+                  }}
+                  className="mt-5 min-h-[44px] inline-flex items-center justify-center rounded-full hover:brightness-95 active:scale-[0.98] px-8 py-3 text-[11px] font-medium tracking-[0.16em] uppercase shadow-[0_4px_14px_rgba(62,38,24,0.18)] transition-all cursor-pointer"
                 >
                   {weddingData.rsvp.buttonLabel}
                 </motion.button>
@@ -1024,7 +1309,12 @@ export default function IvoryLatteTemplate({
 
           {/* Wedding Gift / Tanda Kasih */}
           {weddingData.visibility.show_amplop && (
-            <GiftSection weddingData={weddingData} isPreview={isPreview} />
+            <GiftSection
+              weddingData={weddingData}
+              isPreview={isPreview}
+              aboveBg={aboveGiftBg}
+              aboveIsMoment={aboveGiftIsMoment}
+            />
           )}
 
           {/* Guest Comments & Prayers Section */}
@@ -1033,6 +1323,8 @@ export default function IvoryLatteTemplate({
             onAddEntry={handleAddGuestEntry}
             onToggleAmen={handleToggleAmen}
             weddingData={weddingData}
+            aboveBg={aboveWishesBg}
+            aboveIsMoment={aboveWishesIsMoment}
           />
         </main>
 
@@ -1054,6 +1346,7 @@ export default function IvoryLatteTemplate({
           onAddEntry={handleAddGuestEntry}
           coupleShortName={weddingData.coupleShortName}
           defaultName={guestName || ''}
+          theme={theme}
         />
       </div>
     </MotionConfig>

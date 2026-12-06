@@ -4,6 +4,8 @@ import { Check, Copy, ExternalLink, MapPin, X } from 'lucide-react';
 import { copyToClipboard } from '../utils/copyToClipboard';
 
 export function LocationModal({ open, onClose, weddingData }) {
+  const accent = weddingData?.theme?.palette?.accent || '#8B644B';
+  const accentDeep = weddingData?.theme?.palette?.accentDeep || '#825122';
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef(null);
   const onCloseRef = useRef(onClose);
@@ -92,7 +94,7 @@ export function LocationModal({ open, onClose, weddingData }) {
 
             <div className="mt-4 rounded-2xl bg-[#F4ECE2]/90 p-4 border border-[#E2D2C1]">
               <div className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-[#825122] shrink-0 mt-0.5" />
+                <MapPin className="w-5 h-5 shrink-0 mt-0.5" style={{ color: accentDeep }} />
                 <div className="text-sm leading-relaxed text-[#4A3B32]">
                   <p className="font-semibold text-[#231A15]">{weddingData.celebration.venueName}</p>
                   <p className="mt-1">{weddingData.celebration.venueAddressLine1}</p>
@@ -141,7 +143,8 @@ export function LocationModal({ open, onClose, weddingData }) {
                 href={weddingData.celebration.mapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[44px] flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#8B644B] px-4 py-2.5 text-xs font-medium tracking-[0.12em] uppercase text-white hover:bg-[#75523C] transition-colors"
+                style={{ backgroundColor: accent }}
+                className="min-h-[44px] flex-1 inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium tracking-[0.12em] uppercase text-white hover:brightness-90 transition-all"
               >
                 <span>Buka Google Maps</span>
                 <ExternalLink className="w-4 h-4" />

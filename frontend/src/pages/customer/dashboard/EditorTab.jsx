@@ -8,9 +8,11 @@ import GaleriSubTab from './editor/GaleriSubTab';
 import StorySubTab from './editor/StorySubTab';
 import AmplopSubTab from './editor/AmplopSubTab';
 import VisibilitasSubTab from './editor/VisibilitasSubTab';
+import TemaWarnaSubTab from './editor/TemaWarnaSubTab';
 
 const ALL_SUB_TABS = [
   { id: 'acara', label: '💍 Acara & Mempelai' },
+  { id: 'tema', label: '🎨 Tema Warna', templates: ['ivory-latte'] },
   { id: 'katakata', label: '✍️ Kata-Kata & Teks' },
   { id: 'galeri', label: '🖼️ Foto, Adjust & Musik' },
   { id: 'story', label: '📖 Story', templates: ['monochrome-lineart'] },
@@ -27,8 +29,9 @@ export default function EditorTab({ invitationId, showToast, onOpenPrintTab }) {
   if (!invitation) return null;
 
   const isIvoryLatte = isIvoryLatteInvitation(invitation);
+  const activeSlug = isIvoryLatte ? 'ivory-latte' : 'monochrome-lineart';
   const visibleSubTabs = ALL_SUB_TABS.filter(
-    (t) => !t.templates || (!isIvoryLatte && t.templates.includes('monochrome-lineart'))
+    (t) => !t.templates || t.templates.includes(activeSlug)
   );
   const activeSubTab = visibleSubTabs.some((t) => t.id === subTab) ? subTab : 'acara';
 
@@ -71,6 +74,15 @@ export default function EditorTab({ invitationId, showToast, onOpenPrintTab }) {
 
         {activeSubTab === 'acara' && (
           <AcaraSubTab
+            invitation={invitation}
+            showToast={(msg) => {
+              showToast(msg);
+              setPreviewKey((k) => k + 1);
+            }}
+          />
+        )}
+        {activeSubTab === 'tema' && isIvoryLatte && (
+          <TemaWarnaSubTab
             invitation={invitation}
             showToast={(msg) => {
               showToast(msg);
