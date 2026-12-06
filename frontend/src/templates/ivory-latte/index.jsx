@@ -314,6 +314,9 @@ export default function IvoryLatteTemplate({
         style={{
           backgroundColor: theme.sections.opening.bg,
           color: theme.sections.opening.text,
+          '--il-font-script': theme.fonts.script,
+          '--il-font-serif-display': theme.fonts.serif,
+          '--il-font-sans-body': theme.fonts.sans,
         }}
         className="ivory-latte-template min-h-screen lg:grid lg:grid-cols-[1fr_430px] xl:grid-cols-[1fr_440px]"
       >

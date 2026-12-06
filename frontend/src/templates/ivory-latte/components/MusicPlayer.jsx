@@ -1,64 +1,35 @@
 import { motion } from 'framer-motion';
-import { VolumeX } from 'lucide-react';
+import { Disc3, VolumeX } from 'lucide-react';
+import { hexWithAlpha } from '../themeConfig';
 
 export function MusicPlayer({ isPlaying, onToggleMusic, hasMusic = true, theme }) {
   if (!hasMusic) return null;
-  const accent = theme?.palette?.accent || '#8B644B';
+
   const coverBg = theme?.palette?.coverBg || '#231A15';
   const champagne = theme?.palette?.champagne || '#E8D7C3';
+  const accent = theme?.palette?.accent || '#8B644B';
 
   return (
-    <div className="fixed bottom-5 left-4 z-40 sm:bottom-6 sm:left-6">
+    <div className="fixed bottom-4 left-4 z-40 sm:bottom-5 sm:left-5">
       <motion.button
         type="button"
-        whileHover={{ scale: 1.03 }}
-        whileTap={{ scale: 0.96 }}
+        whileHover={{ scale: 1.06 }}
+        whileTap={{ scale: 0.94 }}
         onClick={onToggleMusic}
-        className="flex items-center gap-2.5 px-3.5 py-2 bg-[#FAF7F2]/95 backdrop-blur-md border border-[#B69378]/70 rounded-full shadow-[0_8px_24px_rgba(35,26,21,0.18)] text-[#231A15] hover:bg-white transition-all cursor-pointer"
+        style={{
+          backgroundColor: isPlaying ? hexWithAlpha(coverBg, 0.88) : 'rgba(250, 247, 242, 0.9)',
+          borderColor: isPlaying ? hexWithAlpha(champagne, 0.5) : hexWithAlpha(accent, 0.45),
+          color: isPlaying ? champagne : coverBg,
+        }}
+        className="w-11 h-11 rounded-full backdrop-blur-md border flex items-center justify-center shadow-[0_6px_18px_rgba(25,18,14,0.22)] transition-colors cursor-pointer"
         aria-label={isPlaying ? 'Jeda musik latar' : 'Putar musik latar'}
         title={isPlaying ? 'Jeda Musik' : 'Putar Musik'}
       >
-        {/* Mini Vinyl Record */}
-        <div
-          style={{ backgroundColor: coverBg, borderColor: accent }}
-          className={`relative w-7 h-7 rounded-full border flex items-center justify-center shrink-0 shadow-xs ${
-            isPlaying ? 'il-vinyl-spin' : ''
-          }`}
-        >
-          <div className="w-5 h-5 rounded-full border border-[#B69378]/40" />
-          <div
-            style={{ backgroundColor: champagne, borderColor: accent }}
-            className="absolute w-2.5 h-2.5 rounded-full border flex items-center justify-center"
-          >
-            <span style={{ backgroundColor: coverBg }} className="w-0.5 h-0.5 rounded-full" />
-          </div>
-        </div>
-
-        {/* Track Title & Status */}
-        <div className="flex flex-col text-left pr-0.5">
-          <span className="text-[10px] font-sans-body tracking-[0.16em] font-semibold uppercase text-[#231A15] leading-tight">
-            Wedding Sonata
-          </span>
-          <span className="text-[9.5px] font-sans-body text-[#736156] tracking-wide">
-            {isPlaying ? 'Sedang Diputar' : 'Musik Dijeda'}
-          </span>
-        </div>
-
-        {/* Dynamic Soundwave Equalizer Bars */}
-        <div className="flex items-end gap-0.5 h-4 px-1">
-          {isPlaying ? (
-            <>
-              <div style={{ backgroundColor: accent }} className="w-0.5 rounded-full il-soundwave-bar-1" />
-              <div style={{ backgroundColor: accent }} className="w-0.5 rounded-full il-soundwave-bar-2" />
-              <div style={{ backgroundColor: accent }} className="w-0.5 rounded-full il-soundwave-bar-3" />
-              <div style={{ backgroundColor: accent }} className="w-0.5 rounded-full il-soundwave-bar-4" />
-            </>
-          ) : (
-            <div className="flex items-center text-[#736156]">
-              <VolumeX className="w-3.5 h-3.5" />
-            </div>
-          )}
-        </div>
+        {isPlaying ? (
+          <Disc3 className="w-[18px] h-[18px] il-vinyl-spin" strokeWidth={1.75} />
+        ) : (
+          <VolumeX className="w-[17px] h-[17px] opacity-75" strokeWidth={1.75} />
+        )}
       </motion.button>
     </div>
   );

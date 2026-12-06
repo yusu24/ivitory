@@ -12,7 +12,7 @@ import TemaWarnaSubTab from './editor/TemaWarnaSubTab';
 
 const ALL_SUB_TABS = [
   { id: 'acara', label: '💍 Acara & Mempelai' },
-  { id: 'tema', label: '🎨 Tema Warna', templates: ['ivory-latte'] },
+  { id: 'tema', label: '🎨 Tema & Font', templates: ['ivory-latte'] },
   { id: 'katakata', label: '✍️ Kata-Kata & Teks' },
   { id: 'galeri', label: '🖼️ Foto, Adjust & Musik' },
   { id: 'story', label: '📖 Story', templates: ['monochrome-lineart'] },

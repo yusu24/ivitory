@@ -212,6 +212,12 @@ export const DEFAULT_THEME_SETTINGS = {
   preset: 'ivory_latte',
   couple_card_style: 'theme',
   section_bg_mode: 'theme',
+  font_pairing: 'classic_editorial',
+  fonts: {
+    script: '"Alex Brush", cursive',
+    serif: '"Cormorant Garamond", Georgia, serif',
+    sans: '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif',
+  },
   custom_colors: {
     primaryBg: '',
     secondaryBg: '',
@@ -220,6 +226,136 @@ export const DEFAULT_THEME_SETTINGS = {
     accent: '',
   },
 };
+
+export const FONT_SCRIPT_OPTIONS = [
+  {
+    id: 'alex_brush',
+    label: 'Alex Brush (Default)',
+    desc: 'Kaligrafi klasik halus & seimbang',
+    css: '"Alex Brush", cursive',
+  },
+  {
+    id: 'great_vibes',
+    label: 'Great Vibes',
+    desc: 'Kaligrafi mewah, populer untuk nama mempelai',
+    css: '"Great Vibes", cursive',
+  },
+  {
+    id: 'sacramento',
+    label: 'Sacramento',
+    desc: 'Tulisan tangan tipis modern & minimalis',
+    css: '"Sacramento", cursive',
+  },
+  {
+    id: 'pinyon_script',
+    label: 'Pinyon Script',
+    desc: 'Kaligrafi formal bergaya editorial klasik',
+    css: '"Pinyon Script", cursive',
+  },
+  {
+    id: 'dancing_script',
+    label: 'Dancing Script',
+    desc: 'Tulisan tangan hangat, jelas & mudah dibaca',
+    css: '"Dancing Script", cursive',
+  },
+];
+
+export const FONT_SERIF_OPTIONS = [
+  {
+    id: 'cormorant',
+    label: 'Cormorant Garamond (Default)',
+    desc: 'Serif editorial ramping & anggun',
+    css: '"Cormorant Garamond", Georgia, serif',
+  },
+  {
+    id: 'playfair',
+    label: 'Playfair Display',
+    desc: 'Serif klasik tegas & berkarakter',
+    css: '"Playfair Display", Georgia, serif',
+  },
+  {
+    id: 'cinzel',
+    label: 'Cinzel',
+    desc: 'Serif kapital bergaya royal & elegan',
+    css: '"Cinzel", Georgia, serif',
+  },
+  {
+    id: 'lora',
+    label: 'Lora',
+    desc: 'Serif lembut yang sangat nyaman dibaca',
+    css: '"Lora", Georgia, serif',
+  },
+];
+
+export const FONT_SANS_OPTIONS = [
+  {
+    id: 'jakarta',
+    label: 'Plus Jakarta Sans (Default)',
+    desc: 'Sans-serif modern, bersih & rapi',
+    css: '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif',
+  },
+  {
+    id: 'poppins',
+    label: 'Poppins',
+    desc: 'Bulat lembut, sangat populer & ramah dibaca',
+    css: '"Poppins", ui-sans-serif, system-ui, sans-serif',
+  },
+  {
+    id: 'montserrat',
+    label: 'Montserrat',
+    desc: 'Minimalis geometris dengan kesan mewah',
+    css: '"Montserrat", ui-sans-serif, system-ui, sans-serif',
+  },
+  {
+    id: 'inter',
+    label: 'Inter',
+    desc: 'Netral, jernih & tajam di semua layar HP',
+    css: '"Inter", ui-sans-serif, system-ui, sans-serif',
+  },
+];
+
+export const FONT_PAIRING_PRESETS = [
+  {
+    id: 'classic_editorial',
+    label: 'Editorial Klasik (Default)',
+    desc: 'Alex Brush + Cormorant Garamond + Plus Jakarta Sans',
+    fonts: {
+      script: '"Alex Brush", cursive',
+      serif: '"Cormorant Garamond", Georgia, serif',
+      sans: '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif',
+    },
+  },
+  {
+    id: 'royal_romantic',
+    label: 'Royal Romantic',
+    desc: 'Great Vibes + Playfair Display + Montserrat',
+    fonts: {
+      script: '"Great Vibes", cursive',
+      serif: '"Playfair Display", Georgia, serif',
+      sans: '"Montserrat", ui-sans-serif, system-ui, sans-serif',
+    },
+  },
+  {
+    id: 'modern_minimal',
+    label: 'Modern Minimalis',
+    desc: 'Sacramento + Cormorant Garamond + Poppins',
+    fonts: {
+      script: '"Sacramento", cursive',
+      serif: '"Cormorant Garamond", Georgia, serif',
+      sans: '"Poppins", ui-sans-serif, system-ui, sans-serif',
+    },
+  },
+  {
+    id: 'timeless_formal',
+    label: 'Timeless Formal',
+    desc: 'Pinyon Script + Cinzel + Plus Jakarta Sans',
+    fonts: {
+      script: '"Pinyon Script", cursive',
+      serif: '"Cinzel", Georgia, serif',
+      sans: '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif',
+    },
+  },
+];
 
 const HEX_RE = /^#([0-9a-fA-F]{6})$/;
 
@@ -356,6 +492,7 @@ export function getThemeSettings(invitation) {
   if (!saved || typeof saved !== 'object') {
     return {
       ...DEFAULT_THEME_SETTINGS,
+      fonts: { ...DEFAULT_THEME_SETTINGS.fonts },
       custom_colors: { ...DEFAULT_THEME_SETTINGS.custom_colors },
     };
   }
@@ -363,6 +500,11 @@ export function getThemeSettings(invitation) {
     preset: saved.preset || DEFAULT_THEME_SETTINGS.preset,
     couple_card_style: saved.couple_card_style || DEFAULT_THEME_SETTINGS.couple_card_style,
     section_bg_mode: saved.section_bg_mode || DEFAULT_THEME_SETTINGS.section_bg_mode,
+    font_pairing: saved.font_pairing || DEFAULT_THEME_SETTINGS.font_pairing,
+    fonts: {
+      ...DEFAULT_THEME_SETTINGS.fonts,
+      ...(saved.fonts && typeof saved.fonts === 'object' ? saved.fonts : {}),
+    },
     custom_colors: {
       ...DEFAULT_THEME_SETTINGS.custom_colors,
       ...(saved.custom_colors && typeof saved.custom_colors === 'object' ? saved.custom_colors : {}),
@@ -545,6 +687,11 @@ export function resolveIvoryLatteTheme(invitation) {
     settings,
     presetId: preset.id,
     presetName: preset.name,
+    fonts: {
+      script: settings.fonts?.script || DEFAULT_THEME_SETTINGS.fonts.script,
+      serif: settings.fonts?.serif || DEFAULT_THEME_SETTINGS.fonts.serif,
+      sans: settings.fonts?.sans || DEFAULT_THEME_SETTINGS.fonts.sans,
+    },
     palette: {
       primaryBg,
       secondaryBg,
