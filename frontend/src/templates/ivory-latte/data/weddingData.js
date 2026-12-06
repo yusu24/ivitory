@@ -351,6 +351,7 @@ export function buildWeddingData(invitation) {
         caption: p.caption || `Momen Bahagia ${coupleShortName}`,
       }));
       gallery = {
+        isCustom: true,
         heroWide: normalized[0],
         leftCol: normalized.slice(1).filter((_, i) => i % 2 === 0),
         rightCol: normalized.slice(1).filter((_, i) => i % 2 === 1),

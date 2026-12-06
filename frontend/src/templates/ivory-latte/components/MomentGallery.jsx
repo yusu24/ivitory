@@ -11,81 +11,44 @@ import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 const EASE_EDITORIAL = [0.16, 1, 0.3, 1];
 
 const LEFT_COL_VARIANTS = [
-  // moment-2: diagonal slide from left with gentle tilt
   {
-    initial: { opacity: 0, x: -34, y: 24, rotate: -2.4, scale: 0.94 },
-    visible: { opacity: 1, x: 0, y: 0, rotate: 0, scale: 1 },
-    transition: { duration: 0.85, ease: EASE_EDITORIAL },
+    initial: { opacity: 0, x: -24, y: 18, scale: 0.96 },
+    visible: { opacity: 1, x: 0, y: 0, scale: 1 },
+    transition: { duration: 0.75, ease: EASE_EDITORIAL },
   },
-  // moment-5: vertical shutter unfold
   {
-    initial: {
-      opacity: 0,
-      y: 20,
-      scale: 0.96,
-      clipPath: 'inset(0% 0% 100% 0% round 12px)',
-    },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      clipPath: 'inset(0% 0% 0% 0% round 12px)',
-    },
-    transition: { duration: 0.9, delay: 0.08, ease: EASE_EDITORIAL },
+    initial: { opacity: 0, y: 22, scale: 0.96 },
+    visible: { opacity: 1, y: 0, scale: 1 },
+    transition: { duration: 0.75, delay: 0.06, ease: EASE_EDITORIAL },
   },
-  // moment-7: sweep from bottom-left with counter tilt
   {
-    initial: { opacity: 0, x: -28, y: 36, rotate: 2.2, scale: 0.92 },
-    visible: { opacity: 1, x: 0, y: 0, rotate: 0, scale: 1 },
-    transition: { duration: 0.85, delay: 0.06, ease: EASE_EDITORIAL },
+    initial: { opacity: 0, x: -20, y: 24, scale: 0.95 },
+    visible: { opacity: 1, x: 0, y: 0, scale: 1 },
+    transition: { duration: 0.75, delay: 0.05, ease: EASE_EDITORIAL },
   },
 ];
 
 const RIGHT_COL_VARIANTS = [
-  // moment-3: horizontal curtain wipe from right
   {
-    initial: {
-      opacity: 0,
-      x: 24,
-      rotate: 1.6,
-      clipPath: 'inset(0% 0% 0% 100% round 12px)',
-    },
-    visible: {
-      opacity: 1,
-      x: 0,
-      rotate: 0,
-      clipPath: 'inset(0% 0% 0% 0% round 12px)',
-    },
-    transition: { duration: 0.88, delay: 0.08, ease: EASE_EDITORIAL },
+    initial: { opacity: 0, x: 24, y: 14, scale: 0.96 },
+    visible: { opacity: 1, x: 0, y: 0, scale: 1 },
+    transition: { duration: 0.75, delay: 0.06, ease: EASE_EDITORIAL },
   },
-  // moment-4: spring depth bloom
   {
-    initial: { opacity: 0, scale: 0.84, y: 28, rotate: -1.8 },
-    visible: { opacity: 1, scale: 1, y: 0, rotate: 0 },
-    transition: { type: 'spring', stiffness: 155, damping: 19, delay: 0.06 },
+    initial: { opacity: 0, scale: 0.92, y: 20 },
+    visible: { opacity: 1, scale: 1, y: 0 },
+    transition: { type: 'spring', stiffness: 155, damping: 20, delay: 0.05 },
   },
-  // moment-6: upward curtain sweep from bottom-right
   {
-    initial: {
-      opacity: 0,
-      x: 26,
-      y: 28,
-      rotate: -1.6,
-      clipPath: 'inset(22% 0% 0% 0% round 12px)',
-    },
-    visible: {
-      opacity: 1,
-      x: 0,
-      y: 0,
-      rotate: 0,
-      clipPath: 'inset(0% 0% 0% 0% round 12px)',
-    },
-    transition: { duration: 0.9, delay: 0.1, ease: EASE_EDITORIAL },
+    initial: { opacity: 0, x: 20, y: 22, scale: 0.95 },
+    visible: { opacity: 1, x: 0, y: 0, scale: 1 },
+    transition: { duration: 0.75, delay: 0.08, ease: EASE_EDITORIAL },
   },
 ];
 
 export function MomentGallery({ weddingData }) {
   const prefersReducedMotion = useReducedMotion();
+  const isCustomGallery = Boolean(weddingData.gallery?.isCustom);
   const sectionRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -187,46 +150,28 @@ export function MomentGallery({ weddingData }) {
           MOMENT
         </motion.h2>
 
-        {/* Top wide beach walk photo — curtain frame reveal + gentle zoom settle */}
+        {/* Top wide photo */}
         {weddingData.gallery.heroWide && (
           <motion.div style={prefersReducedMotion ? undefined : { y: heroParallaxY }}>
             <motion.button
               type="button"
               onClick={() => openPhoto(weddingData.gallery.heroWide.id)}
-              initial={
-                prefersReducedMotion
-                  ? { opacity: 0 }
-                  : {
-                      opacity: 0,
-                      scale: 0.97,
-                      clipPath: 'inset(10% 6% 10% 6% round 12px)',
-                    }
-              }
-              whileInView={
-                prefersReducedMotion
-                  ? { opacity: 1 }
-                  : {
-                      opacity: 1,
-                      scale: 1,
-                      clipPath: 'inset(0% 0% 0% 0% round 12px)',
-                    }
-              }
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.95, ease: EASE_EDITORIAL }}
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.97 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 'some' }}
+              transition={{ duration: 0.85, ease: EASE_EDITORIAL }}
               whileTap={{ scale: 0.985 }}
               className="group relative block w-full overflow-hidden rounded-xl shadow-[0_10px_28px_rgba(47,36,30,0.16)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#825122] will-change-transform cursor-pointer"
               aria-label={`Perbesar foto: ${weddingData.gallery.heroWide.alt}`}
             >
-              <motion.img
+              <img
                 src={weddingData.gallery.heroWide.src}
                 alt={weddingData.gallery.heroWide.alt}
                 referrerPolicy="no-referrer"
-                loading="lazy"
-                initial={prefersReducedMotion ? undefined : { scale: 1.12 }}
-                whileInView={prefersReducedMotion ? undefined : { scale: 1 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 1.15, ease: EASE_EDITORIAL }}
-                className="w-full aspect-[3/2] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                decoding="async"
+                className={`w-full transition-transform duration-500 ease-out group-hover:scale-[1.03] ${
+                  isCustomGallery ? 'h-auto max-h-[420px] object-cover' : 'aspect-[3/2] object-cover'
+                }`}
               />
             </motion.button>
           </motion.div>
@@ -234,7 +179,7 @@ export function MomentGallery({ weddingData }) {
 
         {/* Asymmetric 2-column collage with counter-drifting scroll parallax */}
         {(weddingData.gallery.leftCol.length > 0 || weddingData.gallery.rightCol.length > 0) && (
-          <div className="mt-3 grid grid-cols-2 gap-3 items-start">
+          <div className="mt-3 pb-6 grid grid-cols-2 gap-3 items-start">
             {/* Left column */}
             <motion.div
               style={prefersReducedMotion ? undefined : { y: leftColY }}
@@ -249,7 +194,7 @@ export function MomentGallery({ weddingData }) {
                     onClick={() => openPhoto(photo.id)}
                     initial={prefersReducedMotion ? { opacity: 0 } : preset.initial}
                     whileInView={prefersReducedMotion ? { opacity: 1 } : preset.visible}
-                    viewport={{ once: true, amount: 0.15 }}
+                    viewport={{ once: true, amount: 'some' }}
                     transition={prefersReducedMotion ? { duration: 0.35 } : preset.transition}
                     whileTap={{ scale: 0.975 }}
                     className="group block w-full overflow-hidden rounded-xl shadow-[0_8px_22px_rgba(47,36,30,0.14)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#825122] will-change-transform cursor-pointer"
@@ -259,9 +204,13 @@ export function MomentGallery({ weddingData }) {
                       src={photo.src}
                       alt={photo.alt}
                       referrerPolicy="no-referrer"
-                      loading="lazy"
+                      decoding="async"
                       className={`w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] ${
-                        idx === 0 ? 'aspect-[2/3]' : 'aspect-[3/2]'
+                        isCustomGallery
+                          ? 'h-auto'
+                          : idx === 0
+                            ? 'aspect-[2/3]'
+                            : 'aspect-[3/2]'
                       }`}
                     />
                   </motion.button>
@@ -283,7 +232,7 @@ export function MomentGallery({ weddingData }) {
                     onClick={() => openPhoto(photo.id)}
                     initial={prefersReducedMotion ? { opacity: 0 } : preset.initial}
                     whileInView={prefersReducedMotion ? { opacity: 1 } : preset.visible}
-                    viewport={{ once: true, amount: 0.15 }}
+                    viewport={{ once: true, amount: 'some' }}
                     transition={prefersReducedMotion ? { duration: 0.35 } : preset.transition}
                     whileTap={{ scale: 0.975 }}
                     className="group block w-full overflow-hidden rounded-xl shadow-[0_8px_22px_rgba(47,36,30,0.14)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#825122] will-change-transform cursor-pointer"
@@ -293,13 +242,15 @@ export function MomentGallery({ weddingData }) {
                       src={photo.src}
                       alt={photo.alt}
                       referrerPolicy="no-referrer"
-                      loading="lazy"
+                      decoding="async"
                       className={`w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] ${
-                        idx === 0
-                          ? 'aspect-[16/10]'
-                          : idx === 1
-                            ? 'aspect-[4/3]'
-                            : 'aspect-[2/3]'
+                        isCustomGallery
+                          ? 'h-auto'
+                          : idx === 0
+                            ? 'aspect-[16/10]'
+                            : idx === 1
+                              ? 'aspect-[4/3]'
+                              : 'aspect-[2/3]'
                       }`}
                     />
                   </motion.button>
