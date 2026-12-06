@@ -45,12 +45,18 @@ const ALL_SECTIONS = [
     desc: 'Penghitung hari menuju hari bahagia.',
     emoji: '⏳',
   },
+  {
+    key: 'show_desktop_slideshow',
+    label: 'Slide Foto Latar PC (Desktop)',
+    desc: 'Putar bergantian foto Hero & Album Galeri secara halus di panel kiri layar PC.',
+    emoji: '🎞️',
+    templates: ['ivory-latte'],
+  },
 ];
 
 function getAvailableSections(isIvoryLatte) {
-  return ALL_SECTIONS.filter(
-    (s) => !s.templates || (!isIvoryLatte && s.templates.includes('monochrome-lineart'))
-  );
+  const activeSlug = isIvoryLatte ? 'ivory-latte' : 'monochrome-lineart';
+  return ALL_SECTIONS.filter((s) => !s.templates || s.templates.includes(activeSlug));
 }
 
 function getVisibility(invitation, sections) {

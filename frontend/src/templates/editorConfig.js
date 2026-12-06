@@ -72,6 +72,7 @@ export const IVORY_LATTE_DEFAULT_TEXTS = {
     show_gallery: true,
     show_amplop: true,
     show_rsvp: true,
+    show_desktop_slideshow: true,
   },
 };
 
@@ -84,6 +85,13 @@ export const IVORY_LATTE_PHOTO_SETTINGS = {
     grayscale: false,
   },
   hero: {
+    scale: 100,
+    x: 50,
+    y: 50,
+    fit: 'cover',
+    grayscale: false,
+  },
+  moment_bg: {
     scale: 100,
     x: 50,
     y: 50,

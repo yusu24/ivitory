@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AnimatePresence,
   MotionConfig,
   motion,
   useReducedMotion,
@@ -91,7 +92,60 @@ export default function IvoryLatteTemplate({
   const [locationOpen, setLocationOpen] = useState(false);
   const [rsvpOpen, setRsvpOpen] = useState(false);
   const [guestEntries, setGuestEntries] = useState([]);
+  const [isDesktopViewport, setIsDesktopViewport] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false
+  );
+  const [desktopSlideIdx, setDesktopSlideIdx] = useState(0);
   const prefersReducedMotion = useReducedMotion();
+
+  const desktopSlides = useMemo(() => {
+    const base =
+      Array.isArray(weddingData.desktopSlides) && weddingData.desktopSlides.length > 0
+        ? weddingData.desktopSlides
+        : [
+            {
+              src: weddingData.assets.heroPhoto,
+              style: weddingData.assets.heroPhotoStyle,
+              filterClass: weddingData.assets.heroPhotoFilterClass || '',
+            },
+          ];
+    if (!weddingData.visibility?.show_desktop_slideshow) {
+      return [base[0]];
+    }
+    return base;
+  }, [weddingData]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return undefined;
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const onChange = () => setIsDesktopViewport(mq.matches);
+    onChange();
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    setDesktopSlideIdx(0);
+  }, [desktopSlides.length, weddingData.assets.heroPhoto]);
+
+  useEffect(() => {
+    if (!isDesktopViewport || desktopSlides.length <= 1 || prefersReducedMotion) {
+      return undefined;
+    }
+
+    const nextIdx = (desktopSlideIdx + 1) % desktopSlides.length;
+    const preloader = new window.Image();
+    preloader.src = desktopSlides[nextIdx].src;
+
+    const timer = window.setTimeout(() => {
+      setDesktopSlideIdx(nextIdx);
+    }, 5500);
+
+    return () => window.clearTimeout(timer);
+  }, [isDesktopViewport, desktopSlideIdx, desktopSlides, prefersReducedMotion]);
+
+  const activeDesktopSlide =
+    desktopSlides[desktopSlideIdx % desktopSlides.length] || desktopSlides[0];
 
   useEffect(() => {
     if (isLiveApi) {
@@ -243,16 +297,25 @@ export default function IvoryLatteTemplate({
 
         {/* Desktop Editorial Stage (prevents narrow strip void on large screens) */}
         <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-screen flex-col justify-between overflow-hidden bg-[#231A15] text-white p-10 xl:p-14 border-r border-[#B69378]/25">
-          <div aria-hidden="true" className="absolute inset-0">
-            <img
-              src={weddingData.assets.heroPhoto}
-              alt=""
-              referrerPolicy="no-referrer"
-              style={weddingData.assets.heroPhotoStyle}
-              className={`h-full w-full object-cover opacity-45 scale-105 ${weddingData.assets.heroPhotoFilterClass || ''}`}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#19120E] via-[#231A15]/70 to-[#231A15]/80" />
-          </div>
+          {isDesktopViewport && (
+            <div aria-hidden="true" className="absolute inset-0">
+              <AnimatePresence mode="sync" initial={false}>
+                <motion.img
+                  key={activeDesktopSlide?.src}
+                  src={activeDesktopSlide?.src || weddingData.assets.heroPhoto}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 0.45 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 1.15, ease: 'easeInOut' }}
+                  style={activeDesktopSlide?.style}
+                  className={`absolute inset-0 h-full w-full object-cover scale-105 will-change-[opacity] ${activeDesktopSlide?.filterClass || ''}`}
+                />
+              </AnimatePresence>
+              <div className="absolute inset-0 bg-gradient-to-t from-[#19120E] via-[#231A15]/70 to-[#231A15]/80" />
+            </div>
+          )}
 
           <div className="relative z-10 flex items-center justify-between gap-6">
             <span className="font-script text-3xl text-[#E8D7C3] whitespace-nowrap shrink-0">
@@ -356,6 +419,27 @@ export default function IvoryLatteTemplate({
               <MapPin className="w-4 h-4" />
               <span>Lokasi Acara</span>
             </button>
+
+            {desktopSlides.length > 1 && (
+              <div
+                aria-label="Indikator slide foto latar"
+                className="ml-auto flex items-center gap-1.5"
+              >
+                {desktopSlides.map((slide, idx) => (
+                  <button
+                    key={slide.src}
+                    type="button"
+                    onClick={() => setDesktopSlideIdx(idx)}
+                    aria-label={`Tampilkan foto slide ${idx + 1}`}
+                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                      idx === desktopSlideIdx % desktopSlides.length
+                        ? 'w-5 bg-[#E8D7C3]'
+                        : 'w-1.5 bg-white/35 hover:bg-white/60'
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
           </motion.div>
         </aside>
 

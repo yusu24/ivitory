@@ -9,6 +9,12 @@ export default function InvitationLivePreviewPage() {
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const isEmbed = searchParams.get('embed') === '1';
+  const previewGuestName = (
+    searchParams.get('to') ||
+    searchParams.get('kepada') ||
+    searchParams.get('guest') ||
+    'Bapak/Ibu Tamu Undangan'
+  ).trim();
 
   const { data: invitation, isLoading, isError } = useInvitation(id);
   const [isOpen, setIsOpen] = useState(isEmbed);
@@ -105,7 +111,7 @@ export default function InvitationLivePreviewPage() {
         <TemplateComponent
           invitation={invitation}
           slug={invitation.slug}
-          guestName="Bapak/Ibu Tamu Undangan"
+          guestName={previewGuestName}
           isOpen={isOpen}
           isPlaying={isPlaying}
           onOpen={handleOpen}

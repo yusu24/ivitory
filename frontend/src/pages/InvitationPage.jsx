@@ -7,7 +7,12 @@ import NotFoundPage from './NotFoundPage';
 export default function InvitationPage() {
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
-  const guestName = searchParams.get('to') ?? '';
+  const guestName = (
+    searchParams.get('to') ||
+    searchParams.get('kepada') ||
+    searchParams.get('guest') ||
+    ''
+  ).trim();
 
   const { data: invitation, isLoading, isError } = usePublicInvitation(slug);
   const [isOpen, setIsOpen] = useState(false);

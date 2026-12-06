@@ -103,20 +103,16 @@ export function InvitationCover({ visible, guestName, onOpen, weddingData }) {
             transition={{ duration: 0.8, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
             className="relative z-10 w-full max-w-sm pb-2"
           >
-            {guestName ? (
-              <div className="mb-6">
-                <p className="text-[11px] tracking-[0.2em] uppercase text-[#E8D7C3]/80">
-                  {weddingData.coverGuestLabel}
-                </p>
-                <p className="mt-1.5 font-serif-display text-2xl sm:text-[26px] font-medium text-white leading-snug break-words">
-                  {guestName}
-                </p>
-              </div>
-            ) : (
-              <p className="mb-6 font-serif-display italic text-[15px] leading-relaxed text-[#E8D7C3]/90 max-w-xs mx-auto">
-                Tanpa mengurangi rasa hormat, kami mengundang Anda untuk hadir di hari bahagia kami.
+            <div className="mb-5 rounded-2xl border border-[#E8D7C3]/25 bg-white/10 backdrop-blur-sm px-5 py-3.5 shadow-inner">
+              <p className="text-[10.5px] tracking-[0.2em] uppercase text-[#E8D7C3]/85">
+                {weddingData.coverGuestLabel}
               </p>
-            )}
+              <p className="mt-1 font-serif-display text-2xl sm:text-[26px] font-medium text-white leading-snug break-words">
+                {guestName && String(guestName).trim()
+                  ? guestName
+                  : 'Bapak/Ibu Tamu Undangan'}
+              </p>
+            </div>
 
             <button
               type="button"

@@ -78,6 +78,10 @@ class InvitationController extends Controller
                 Storage::disk('public')->delete($invitation->{$col});
             }
         }
+        $momentBgPath = $invitation->photo_settings['moment_bg_path'] ?? null;
+        if ($momentBgPath) {
+            Storage::disk('public')->delete($momentBgPath);
+        }
 
         $invitation->delete();
 
@@ -99,17 +103,25 @@ class InvitationController extends Controller
             'bride' => 'bride_photo_path',
             'groom' => 'groom_photo_path',
         ];
+        $isMomentBg = $slot === 'moment_bg';
 
-        abort_unless(isset($slotMap[$slot]), 422, 'Slot foto tidak valid.');
+        abort_unless(isset($slotMap[$slot]) || $isMomentBg, 422, 'Slot foto tidak valid.');
 
         $fileInputKey = $request->hasFile('photo') ? 'photo' : 'cover_photo';
         $request->validate([
             $fileInputKey => ['required', 'image', 'mimes:jpeg,jpg,png,webp', 'max:6144'],
         ]);
 
-        $column = $slotMap[$slot];
-        if ($invitation->{$column}) {
-            Storage::disk('public')->delete($invitation->{$column});
+        $photoSettings = is_array($invitation->photo_settings) ? $invitation->photo_settings : [];
+        if ($isMomentBg) {
+            if (!empty($photoSettings['moment_bg_path'])) {
+                Storage::disk('public')->delete($photoSettings['moment_bg_path']);
+            }
+        } else {
+            $column = $slotMap[$slot];
+            if ($invitation->{$column}) {
+                Storage::disk('public')->delete($invitation->{$column});
+            }
         }
 
         $file = $request->file($fileInputKey);
@@ -123,7 +135,12 @@ class InvitationController extends Controller
             Storage::disk('public')->putFileAs('', $file, $path);
         }
 
-        $invitation->update([$column => $path]);
+        if ($isMomentBg) {
+            $photoSettings['moment_bg_path'] = $path;
+            $invitation->update(['photo_settings' => $photoSettings]);
+        } else {
+            $invitation->update([$slotMap[$slot] => $path]);
+        }
         $invitation->load(['loveStoryItems', 'galleryPhotos', 'bankAccounts', 'user', 'template']);
 
         return new InvitationResource($invitation);
@@ -139,13 +156,23 @@ class InvitationController extends Controller
             'bride' => 'bride_photo_path',
             'groom' => 'groom_photo_path',
         ];
+        $isMomentBg = $slot === 'moment_bg';
 
-        abort_unless(isset($slotMap[$slot]), 422, 'Slot foto tidak valid.');
+        abort_unless(isset($slotMap[$slot]) || $isMomentBg, 422, 'Slot foto tidak valid.');
 
-        $column = $slotMap[$slot];
-        if ($invitation->{$column}) {
-            Storage::disk('public')->delete($invitation->{$column});
-            $invitation->update([$column => null]);
+        if ($isMomentBg) {
+            $photoSettings = is_array($invitation->photo_settings) ? $invitation->photo_settings : [];
+            if (!empty($photoSettings['moment_bg_path'])) {
+                Storage::disk('public')->delete($photoSettings['moment_bg_path']);
+                unset($photoSettings['moment_bg_path']);
+                $invitation->update(['photo_settings' => $photoSettings]);
+            }
+        } else {
+            $column = $slotMap[$slot];
+            if ($invitation->{$column}) {
+                Storage::disk('public')->delete($invitation->{$column});
+                $invitation->update([$column => null]);
+            }
         }
 
         $invitation->load(['loveStoryItems', 'galleryPhotos', 'bankAccounts', 'user', 'template']);

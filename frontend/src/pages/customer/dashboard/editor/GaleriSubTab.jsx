@@ -63,15 +63,23 @@ const IVORY_LATTE_PHOTO_SLOTS = [
   },
   {
     id: 'cover',
-    label: '2. Foto Sampul & Kartu Dashboard',
-    desc: 'Tampil di kartu daftar undangan dashboard & otomatis menjadi Foto Hero jika Foto Utama di sebelah kiri belum diisi.',
+    label: '2. Foto Sampul & Slide PC',
+    desc: 'Tampil di kartu daftar undangan dashboard & ikut diputar di Slide PC (atau otomatis jadi Foto Hero jika slot 1 kosong).',
     urlKey: 'cover_photo_url',
     frameShape: 'rounded-2xl w-32 h-48',
+  },
+  {
+    id: 'moment_bg',
+    label: '3. Latar Belakang Moment (Album)',
+    desc: 'Foto latar belakang atmosferik (parallax lembut) di belakang kolase galeri foto MOMENT.',
+    urlKey: 'moment_bg_photo_url',
+    frameShape: 'rounded-2xl w-44 h-32',
   },
 ];
 
 const MONOCHROME_FALLBACK_IMG = '/templates/minimal-monochrome/couple-dummy-lineart.jpg';
 const IVORY_LATTE_FALLBACK_IMG = '/templates/ivory-latte/assets/hero-hands.jpg';
+const IVORY_LATTE_MOMENT_BG_FALLBACK_IMG = '/templates/ivory-latte/assets/moment-bg.jpg';
 
 function buildPhotoSettingsState(invitation) {
   const isIvoryLatte = isIvoryLatteInvitation(invitation);
@@ -79,6 +87,7 @@ function buildPhotoSettingsState(invitation) {
     return {
       hero: getTemplatePhotoSlotConfig(invitation, 'hero'),
       cover: getTemplatePhotoSlotConfig(invitation, 'cover'),
+      moment_bg: getTemplatePhotoSlotConfig(invitation, 'moment_bg'),
     };
   }
   return {
@@ -118,6 +127,9 @@ export default function GaleriSubTab({ invitation, showToast }) {
 
   const getSlotPreviewUrl = (slotId) => {
     if (isIvoryLatte) {
+      if (slotId === 'moment_bg') {
+        return invitation.moment_bg_photo_url || IVORY_LATTE_MOMENT_BG_FALLBACK_IMG;
+      }
       if (slotId === 'hero') {
         return invitation.hero_image_url || invitation.cover_photo_url || IVORY_LATTE_FALLBACK_IMG;
       }
@@ -163,7 +175,7 @@ export default function GaleriSubTab({ invitation, showToast }) {
         ? invitation.photo_settings
         : {}),
     };
-    const slotKeys = isIvoryLatte ? ['hero', 'cover'] : ['cover', 'hero', 'bride', 'groom'];
+    const slotKeys = isIvoryLatte ? ['hero', 'cover', 'moment_bg'] : ['cover', 'hero', 'bride', 'groom'];
     for (const slot of slotKeys) {
       const s = photoSettings[slot];
       if (!s) continue;
@@ -275,7 +287,7 @@ export default function GaleriSubTab({ invitation, showToast }) {
         </div>
 
         {/* Slot Selector Tabs */}
-        <div className={`grid grid-cols-2 ${isIvoryLatte ? 'sm:grid-cols-2' : 'sm:grid-cols-4'} gap-2`}>
+        <div className={`grid grid-cols-1 ${isIvoryLatte ? 'sm:grid-cols-3' : 'sm:grid-cols-4'} gap-2`}>
           {photoSlots.map((slot) => (
             <button
               key={slot.id}
@@ -511,7 +523,7 @@ export default function GaleriSubTab({ invitation, showToast }) {
           </label>
           {isIvoryLatte && (
             <p className="text-[11px] text-slate-500 mt-1">
-              Pada tema Ivory &amp; Latte, foto pertama tampil sebagai foto lebar utama (Moment) dan foto berikutnya disusun dalam kolase editorial 2 kolom. Jika masih kosong, tema menampilkan foto galeri demo bawaan.
+              Pada tema Ivory &amp; Latte, foto pertama tampil sebagai foto lebar utama (Moment) dan foto berikutnya disusun dalam kolase editorial 2 kolom. Foto-foto ini juga otomatis diputar bergantian (slide) pada latar layar besar di tampilan PC (maks. 8 foto, ringan karena hanya dimuat di layar desktop).
             </p>
           )}
         </div>

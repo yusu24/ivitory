@@ -168,7 +168,8 @@ export function MomentGallery({ weddingData }) {
             src={weddingData.assets.momentBgPhoto}
             alt=""
             referrerPolicy="no-referrer"
-            className="h-full w-full object-cover object-center opacity-50"
+            style={weddingData.assets.momentBgPhotoStyle}
+            className={`h-full w-full object-cover opacity-50 ${weddingData.assets.momentBgPhotoFilterClass || ''}`}
           />
         </motion.div>
         <div className="absolute inset-x-0 top-0 h-44 bg-ease-latte-fade-down" />

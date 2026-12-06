@@ -228,11 +228,23 @@ export function buildWeddingData(invitation) {
     return {
       ...WEDDING_DATA,
       calendarDates: '20270321T010000Z/20270321T050000Z',
+      desktopSlides: [
+        { src: WEDDING_DATA.assets.heroPhoto, style: undefined, filterClass: '' },
+        ...(WEDDING_DATA.gallery?.heroWide
+          ? [{ src: WEDDING_DATA.gallery.heroWide.src, style: undefined, filterClass: '' }]
+          : []),
+        ...(WEDDING_DATA.gallery?.leftCol || []).map((p) => ({
+          src: p.src,
+          style: undefined,
+          filterClass: '',
+        })),
+      ].slice(0, 8),
       visibility: {
         show_countdown: true,
         show_gallery: true,
         show_amplop: true,
         show_rsvp: true,
+        show_desktop_slideshow: true,
       },
     };
   }
@@ -375,6 +387,40 @@ export function buildWeddingData(invitation) {
   const heroPhotoStyle = { objectPosition: `${heroX}% ${heroY}%` };
   const heroPhotoFilterClass = heroGrayscale ? 'filter grayscale contrast-115' : '';
 
+  const coverSlot = photoSettings.cover || {};
+  const coverPhotoStyle = {
+    objectPosition: `${Number(coverSlot?.x ?? 50)}% ${Number(coverSlot?.y ?? 50)}%`,
+  };
+  const coverPhotoFilterClass = coverSlot?.grayscale ? 'filter grayscale contrast-115' : '';
+
+  const momentBgPhoto = invitation.moment_bg_photo_url || WEDDING_DATA.assets.momentBgPhoto;
+  const momentBgSlot = photoSettings.moment_bg || {};
+  const momentBgPhotoStyle = {
+    objectPosition: `${Number(momentBgSlot?.x ?? 50)}% ${Number(momentBgSlot?.y ?? 50)}%`,
+  };
+  const momentBgPhotoFilterClass = momentBgSlot?.grayscale ? 'filter grayscale contrast-115' : '';
+
+  const seenSlideUrls = new Set();
+  const desktopSlides = [];
+  const pushDesktopSlide = (src, style, filterClass = '') => {
+    if (!src || seenSlideUrls.has(src) || desktopSlides.length >= 8) return;
+    seenSlideUrls.add(src);
+    desktopSlides.push({ src, style, filterClass });
+  };
+
+  pushDesktopSlide(heroPhoto, heroPhotoStyle, heroPhotoFilterClass);
+  if (invitation.cover_photo_url) {
+    pushDesktopSlide(invitation.cover_photo_url, coverPhotoStyle, coverPhotoFilterClass);
+  }
+  if (gallery?.heroWide?.src) {
+    pushDesktopSlide(gallery.heroWide.src, undefined, '');
+  }
+  const maxGalleryPairs = Math.max(gallery?.leftCol?.length || 0, gallery?.rightCol?.length || 0);
+  for (let i = 0; i < maxGalleryPairs; i += 1) {
+    if (gallery?.leftCol?.[i]?.src) pushDesktopSlide(gallery.leftCol[i].src, undefined, '');
+    if (gallery?.rightCol?.[i]?.src) pushDesktopSlide(gallery.rightCol[i].src, undefined, '');
+  }
+
   return {
     monogram,
     heroKicker: custom.hero_subtitle || WEDDING_DATA.heroKicker,
@@ -437,8 +483,11 @@ export function buildWeddingData(invitation) {
       heroPhotoFilterClass,
       floralOrnament: WEDDING_DATA.assets.floralOrnament,
       venueBuilding: WEDDING_DATA.assets.venueBuilding,
-      momentBgPhoto: WEDDING_DATA.assets.momentBgPhoto,
+      momentBgPhoto,
+      momentBgPhotoStyle,
+      momentBgPhotoFilterClass,
     },
+    desktopSlides,
     gallery,
     gift: {
       title: custom.gift_title || WEDDING_DATA.gift.title,
@@ -460,6 +509,7 @@ export function buildWeddingData(invitation) {
       show_gallery: visSaved.show_gallery !== false,
       show_amplop: visSaved.show_amplop !== false,
       show_rsvp: visSaved.show_rsvp !== false,
+      show_desktop_slideshow: visSaved.show_desktop_slideshow !== false,
     },
   };
 }
