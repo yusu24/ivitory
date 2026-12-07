@@ -7,7 +7,12 @@ import { sounds } from '../utils/soundEffects';
 import { getInvitationTexts } from '../utils/templateConfig';
 import api from '../../../lib/axios';
 
-export default function RsvpAndGuestbook({ invitation, slug, guestName: initialGuestName = '' }) {
+export default function RsvpAndGuestbook({
+  invitation,
+  slug,
+  guestName: initialGuestName = '',
+  rsvpSource = 'web',
+}) {
   const texts = getInvitationTexts(invitation);
   const [formData, setFormData] = useState({
     name: initialGuestName || '',
@@ -157,6 +162,7 @@ export default function RsvpAndGuestbook({ invitation, slug, guestName: initialG
           attendance: formData.attendance,
           guest_count: parseInt(formData.pax, 10),
           message: formData.message,
+          source: rsvpSource,
         });
       }
     } catch (err) {

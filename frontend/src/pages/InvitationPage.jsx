@@ -13,6 +13,9 @@ export default function InvitationPage() {
     searchParams.get('guest') ||
     ''
   ).trim();
+  const rsvpSource = searchParams.get('src') === 'qr' ? 'qr_paper' : 'web';
+  const initialOpenRsvp =
+    searchParams.get('rsvp') === '1' || searchParams.get('rsvp') === 'true';
 
   const { data: invitation, isLoading, isError } = usePublicInvitation(slug);
   const [isOpen, setIsOpen] = useState(false);
@@ -57,6 +60,8 @@ export default function InvitationPage() {
       invitation={invitation}
       slug={slug}
       guestName={guestName}
+      rsvpSource={rsvpSource}
+      initialOpenRsvp={initialOpenRsvp}
       isOpen={isOpen}
       isPlaying={isPlaying}
       onOpen={handleOpen}

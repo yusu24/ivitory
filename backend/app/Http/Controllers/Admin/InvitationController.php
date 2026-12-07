@@ -78,9 +78,11 @@ class InvitationController extends Controller
                 Storage::disk('public')->delete($invitation->{$col});
             }
         }
-        $momentBgPath = $invitation->photo_settings['moment_bg_path'] ?? null;
-        if ($momentBgPath) {
-            Storage::disk('public')->delete($momentBgPath);
+        foreach (['moment_bg_path', 'cover_video_path'] as $settingKey) {
+            $path = $invitation->photo_settings[$settingKey] ?? null;
+            if ($path) {
+                Storage::disk('public')->delete($path);
+            }
         }
 
         $invitation->delete();
@@ -104,15 +106,39 @@ class InvitationController extends Controller
             'groom' => 'groom_photo_path',
         ];
         $isMomentBg = $slot === 'moment_bg';
+        $isCoverVideo = $slot === 'cover_video';
 
-        abort_unless(isset($slotMap[$slot]) || $isMomentBg, 422, 'Slot foto tidak valid.');
+        abort_unless(isset($slotMap[$slot]) || $isMomentBg || $isCoverVideo, 422, 'Slot media tidak valid.');
+
+        $photoSettings = is_array($invitation->photo_settings) ? $invitation->photo_settings : [];
+
+        if ($isCoverVideo) {
+            $fileInputKey = $request->hasFile('video') ? 'video' : ($request->hasFile('photo') ? 'photo' : 'file');
+            $request->validate([
+                $fileInputKey => ['required', 'file', 'mimetypes:video/mp4,video/webm,video/quicktime', 'mimes:mp4,webm,mov', 'max:30720'],
+            ]);
+
+            if (! empty($photoSettings['cover_video_path'])) {
+                Storage::disk('public')->delete($photoSettings['cover_video_path']);
+            }
+
+            $file = $request->file($fileInputKey);
+            $ext = strtolower($file->getClientOriginalExtension() ?: 'mp4');
+            $path = 'invitations/cover_video_'.Str::uuid().'.'.$ext;
+            Storage::disk('public')->putFileAs('', $file, $path);
+
+            $photoSettings['cover_video_path'] = $path;
+            $invitation->update(['photo_settings' => $photoSettings]);
+            $invitation->load(['loveStoryItems', 'galleryPhotos', 'bankAccounts', 'user', 'template']);
+
+            return new InvitationResource($invitation);
+        }
 
         $fileInputKey = $request->hasFile('photo') ? 'photo' : 'cover_photo';
         $request->validate([
             $fileInputKey => ['required', 'image', 'mimes:jpeg,jpg,png,webp', 'max:6144'],
         ]);
 
-        $photoSettings = is_array($invitation->photo_settings) ? $invitation->photo_settings : [];
         if ($isMomentBg) {
             if (!empty($photoSettings['moment_bg_path'])) {
                 Storage::disk('public')->delete($photoSettings['moment_bg_path']);
@@ -121,6 +147,12 @@ class InvitationController extends Controller
             $column = $slotMap[$slot];
             if ($invitation->{$column}) {
                 Storage::disk('public')->delete($invitation->{$column});
+            }
+            // If uploading a photo for 'cover', replace any previous cover_video so photo takes effect
+            if ($slot === 'cover' && ! empty($photoSettings['cover_video_path'])) {
+                Storage::disk('public')->delete($photoSettings['cover_video_path']);
+                unset($photoSettings['cover_video_path']);
+                $invitation->photo_settings = $photoSettings;
             }
         }
 
@@ -157,10 +189,18 @@ class InvitationController extends Controller
             'groom' => 'groom_photo_path',
         ];
         $isMomentBg = $slot === 'moment_bg';
+        $isCoverVideo = $slot === 'cover_video';
 
-        abort_unless(isset($slotMap[$slot]) || $isMomentBg, 422, 'Slot foto tidak valid.');
+        abort_unless(isset($slotMap[$slot]) || $isMomentBg || $isCoverVideo, 422, 'Slot media tidak valid.');
 
-        if ($isMomentBg) {
+        if ($isCoverVideo) {
+            $photoSettings = is_array($invitation->photo_settings) ? $invitation->photo_settings : [];
+            if (! empty($photoSettings['cover_video_path'])) {
+                Storage::disk('public')->delete($photoSettings['cover_video_path']);
+                unset($photoSettings['cover_video_path']);
+                $invitation->update(['photo_settings' => $photoSettings]);
+            }
+        } elseif ($isMomentBg) {
             $photoSettings = is_array($invitation->photo_settings) ? $invitation->photo_settings : [];
             if (!empty($photoSettings['moment_bg_path'])) {
                 Storage::disk('public')->delete($photoSettings['moment_bg_path']);

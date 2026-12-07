@@ -13,6 +13,7 @@ class RsvpEntry extends Model
         'attendance',
         'guest_count',
         'message',
+        'source',
     ];
 
     public function invitation(): BelongsTo

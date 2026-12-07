@@ -24,6 +24,9 @@ class InvitationResource extends JsonResource
             'bride_parents' => $this->bride_parents,
 
             'cover_photo_url' => $this->cover_photo_path ? asset('storage/' . $this->cover_photo_path) : null,
+            'cover_video_url' => ! empty($this->photo_settings['cover_video_path'])
+                ? asset('storage/' . $this->photo_settings['cover_video_path'])
+                : null,
             'hero_image_url' => $this->hero_photo_path ? asset('storage/' . $this->hero_photo_path) : null,
             'bride_photo_url' => $this->bride_photo_path ? asset('storage/' . $this->bride_photo_path) : null,
             'groom_photo_url' => $this->groom_photo_path ? asset('storage/' . $this->groom_photo_path) : null,

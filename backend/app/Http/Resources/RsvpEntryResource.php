@@ -15,6 +15,7 @@ class RsvpEntryResource extends JsonResource
             'attendance' => $this->attendance,
             'guest_count' => $this->guest_count,
             'message' => $this->message,
+            'source' => $this->source ?? 'web',
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

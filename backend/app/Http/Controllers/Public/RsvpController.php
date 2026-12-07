@@ -27,7 +27,12 @@ class RsvpController extends Controller
             'attendance' => ['required', 'in:hadir,tidak_hadir,ragu'],
             'guest_count' => ['sometimes', 'integer', 'min:1', 'max:10'],
             'message' => ['nullable', 'string', 'max:1000'],
+            'source' => ['sometimes', 'string', 'in:web,qr_paper'],
         ]);
+
+        if (empty($data['source'])) {
+            $data['source'] = 'web';
+        }
 
         $entry = $invitation->rsvpEntries()->create($data);
 

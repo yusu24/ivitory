@@ -8,6 +8,7 @@ import {
   Check,
   RotateCcw,
   Upload,
+  Video,
 } from 'lucide-react';
 import {
   useUpdateInvitation,
@@ -56,15 +57,15 @@ const MONOCHROME_PHOTO_SLOTS = [
 const IVORY_LATTE_PHOTO_SLOTS = [
   {
     id: 'hero',
-    label: '1. Foto Utama (Hero & Sampul)',
-    desc: 'Tampil penuh layar di Sampul Pembuka (Cover), sisi kiri Desktop Stage, dan Hero Utama. Jika kosong, memakai Foto Sampul.',
+    label: '1. Foto Utama (Hero)',
+    desc: 'Tampil penuh layar di Halaman Utama (Hero) setelah sampul dibuka. Independen dari Foto Sampul.',
     urlKey: 'hero_image_url',
     frameShape: 'rounded-2xl w-32 h-48',
   },
   {
     id: 'cover',
-    label: '2. Foto Sampul & Slide PC',
-    desc: 'Tampil di kartu daftar undangan dashboard & ikut diputar di Slide PC (atau otomatis jadi Foto Hero jika slot 1 kosong).',
+    label: '2. Sampul & Slide PC (Foto/Video)',
+    desc: 'Tampil di Sampul Pembuka (Cover) & sisi kiri Slide PC. Bisa pakai Foto atau 1 Video (MP4/WebM, maks 30MB).',
     urlKey: 'cover_photo_url',
     frameShape: 'rounded-2xl w-32 h-48',
   },
@@ -131,7 +132,7 @@ export default function GaleriSubTab({ invitation, showToast }) {
         return invitation.moment_bg_photo_url || IVORY_LATTE_MOMENT_BG_FALLBACK_IMG;
       }
       if (slotId === 'hero') {
-        return invitation.hero_image_url || invitation.cover_photo_url || IVORY_LATTE_FALLBACK_IMG;
+        return invitation.hero_image_url || IVORY_LATTE_FALLBACK_IMG;
       }
       return invitation.cover_photo_url || IVORY_LATTE_FALLBACK_IMG;
     }
@@ -217,9 +218,40 @@ export default function GaleriSubTab({ invitation, showToast }) {
   const handleSlotFileUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    await uploadSlotPhoto.mutateAsync({ slot: currentSlotMeta.id, file });
-    showToast(`${currentSlotMeta.label} berhasil diunggah!`);
+    try {
+      await uploadSlotPhoto.mutateAsync({ slot: currentSlotMeta.id, file });
+      showToast(`${currentSlotMeta.label} berhasil diunggah!`);
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'Gagal mengunggah foto. Periksa ukuran/format file.');
+    }
     e.target.value = '';
+  };
+
+  const handleCoverVideoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 30 * 1024 * 1024) {
+      showToast('Ukuran video maksimal 30MB.');
+      e.target.value = '';
+      return;
+    }
+    try {
+      await uploadSlotPhoto.mutateAsync({ slot: 'cover_video', file });
+      showToast('Video Sampul & Slide PC (1 video) berhasil diunggah!');
+    } catch (err) {
+      showToast(
+        err?.response?.data?.message ||
+          'Gagal mengunggah video. Gunakan format MP4/WebM dengan ukuran maks 30MB.'
+      );
+    }
+    e.target.value = '';
+  };
+
+  const handleCoverVideoDelete = async () => {
+    if (confirm('Hapus video sampul & kembali gunakan foto?')) {
+      await deleteSlotPhoto.mutateAsync('cover_video');
+      showToast('Video sampul dihapus. Kembali memakai foto.');
+    }
   };
 
   const handleSlotDelete = async () => {
@@ -253,6 +285,8 @@ export default function GaleriSubTab({ invitation, showToast }) {
   };
 
   const hasCustomSlotFile = Boolean(invitation[currentSlotMeta.urlKey]);
+  const isCoverSlotWithVideo =
+    isIvoryLatte && currentSlotMeta.id === 'cover' && Boolean(invitation.cover_video_url);
 
   return (
     <div className="space-y-6 text-xs">
@@ -305,7 +339,11 @@ export default function GaleriSubTab({ invitation, showToast }) {
                   currentSlotMeta.id === slot.id ? 'text-purple-100' : 'text-slate-400'
                 }`}
               >
-                {invitation[slot.urlKey] ? '✓ Foto Kustom' : 'Foto Bawaan Tema'}
+                {isIvoryLatte && slot.id === 'cover' && invitation.cover_video_url
+                  ? '✓ Video Kustom (1 Video)'
+                  : invitation[slot.urlKey]
+                    ? '✓ Foto Kustom'
+                    : 'Foto Bawaan Tema'}
               </span>
             </button>
           ))}
@@ -324,33 +362,51 @@ export default function GaleriSubTab({ invitation, showToast }) {
                 isIvoryLatte ? 'border-[#B69378]' : 'border-zinc-900'
               } bg-white shadow-lg ${currentSlotMeta.frameShape}`}
             >
-              <img
-                src={getSlotPreviewUrl(currentSlotMeta.id)}
-                alt={currentSlotMeta.label}
-                style={
-                  isIvoryLatte
-                    ? {
-                        objectFit: 'cover',
-                        objectPosition: `${currentCfg.x}% ${currentCfg.y}%`,
-                      }
-                    : {
-                        objectFit: currentCfg.fit,
-                        objectPosition: `${currentCfg.x}% ${currentCfg.y}%`,
-                        transform: `scale(${currentCfg.scale / 100})`,
-                        transformOrigin: `${currentCfg.x}% ${currentCfg.y}%`,
-                      }
-                }
-                className={`w-full h-full transition-all duration-150 ${
-                  currentCfg.grayscale ? 'filter grayscale contrast-115' : ''
-                }`}
-              />
+              {isCoverSlotWithVideo ? (
+                <video
+                  src={invitation.cover_video_url}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  controls
+                  style={{
+                    objectFit: 'cover',
+                    objectPosition: `${currentCfg.x}% ${currentCfg.y}%`,
+                  }}
+                  className={`w-full h-full ${
+                    currentCfg.grayscale ? 'filter grayscale contrast-115' : ''
+                  }`}
+                />
+              ) : (
+                <img
+                  src={getSlotPreviewUrl(currentSlotMeta.id)}
+                  alt={currentSlotMeta.label}
+                  style={
+                    isIvoryLatte
+                      ? {
+                          objectFit: 'cover',
+                          objectPosition: `${currentCfg.x}% ${currentCfg.y}%`,
+                        }
+                      : {
+                          objectFit: currentCfg.fit,
+                          objectPosition: `${currentCfg.x}% ${currentCfg.y}%`,
+                          transform: `scale(${currentCfg.scale / 100})`,
+                          transformOrigin: `${currentCfg.x}% ${currentCfg.y}%`,
+                        }
+                  }
+                  className={`w-full h-full transition-all duration-150 ${
+                    currentCfg.grayscale ? 'filter grayscale contrast-115' : ''
+                  }`}
+                />
+              )}
             </div>
 
             <p className="text-[10px] text-slate-500 text-center mt-3 max-w-[240px]">
               {currentSlotMeta.desc}
             </p>
 
-            {/* Upload / Reset Photo File Buttons */}
+            {/* Upload / Reset Media File Buttons */}
             <div className="flex flex-wrap items-center justify-center gap-2 mt-3 w-full">
               <label className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-xl font-semibold cursor-pointer shadow-xs">
                 <Upload className="w-3.5 h-3.5" />
@@ -362,6 +418,35 @@ export default function GaleriSubTab({ invitation, showToast }) {
                   className="hidden"
                 />
               </label>
+
+              {isIvoryLatte && currentSlotMeta.id === 'cover' && (
+                <label className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl font-semibold cursor-pointer shadow-xs">
+                  <Video className="w-3.5 h-3.5" />
+                  <span>
+                    {uploadSlotPhoto.isPending
+                      ? 'Mengunggah...'
+                      : invitation.cover_video_url
+                        ? 'Ganti Video (1)'
+                        : 'Upload 1 Video'}
+                  </span>
+                  <input
+                    type="file"
+                    accept="video/mp4,video/webm,video/quicktime"
+                    onChange={handleCoverVideoUpload}
+                    className="hidden"
+                  />
+                </label>
+              )}
+
+              {isCoverSlotWithVideo && (
+                <button
+                  type="button"
+                  onClick={handleCoverVideoDelete}
+                  className="px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 rounded-xl font-semibold cursor-pointer"
+                >
+                  Hapus Video
+                </button>
+              )}
 
               {hasCustomSlotFile && (
                 <button

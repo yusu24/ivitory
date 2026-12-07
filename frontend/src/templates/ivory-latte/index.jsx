@@ -79,6 +79,8 @@ export default function IvoryLatteTemplate({
   invitation,
   slug,
   guestName = '',
+  rsvpSource = 'web',
+  initialOpenRsvp = false,
   isOpen = false,
   isPlaying = false,
   disableMusic = false,
@@ -128,7 +130,7 @@ export default function IvoryLatteTemplate({
   const musicSource = invitation?.music_url || defaultMusic;
 
   const [locationOpen, setLocationOpen] = useState(false);
-  const [rsvpOpen, setRsvpOpen] = useState(false);
+  const [rsvpOpen, setRsvpOpen] = useState(() => Boolean(initialOpenRsvp));
   const [guestEntries, setGuestEntries] = useState([]);
   const [audioPlaying, setAudioPlaying] = useState(Boolean(isPlaying));
   const userPausedMusicRef = useRef(false);
@@ -251,6 +253,7 @@ export default function IvoryLatteTemplate({
           attendance: mapAttendanceToBackend(entry.status),
           guest_count: Math.max(1, entry.guests || 1),
           message: entry.wish || null,
+          source: rsvpSource,
         });
       } catch {
         // Still optimistically add entry locally on transient failure
@@ -306,6 +309,12 @@ export default function IvoryLatteTemplate({
   });
   const venueParallaxY = useTransform(celebrationScrollProgress, [0, 1], [18, -18]);
   const venueScale = useTransform(celebrationScrollProgress, [0, 1], [0.96, 1.04]);
+
+  useEffect(() => {
+    if (initialOpenRsvp) {
+      setRsvpOpen(true);
+    }
+  }, [initialOpenRsvp]);
 
   useEffect(() => {
     setAudioPlaying(Boolean(isPlaying));
@@ -429,20 +438,32 @@ export default function IvoryLatteTemplate({
         >
           {isDesktopViewport && (
             <div aria-hidden="true" className="absolute inset-0">
-              <AnimatePresence mode="sync" initial={false}>
-                <motion.img
-                  key={activeDesktopSlide?.src}
-                  src={activeDesktopSlide?.src || weddingData.assets.heroPhoto}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.45 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 1.15, ease: 'easeInOut' }}
-                  style={activeDesktopSlide?.style}
-                  className={`absolute inset-0 h-full w-full object-cover scale-105 will-change-[opacity] ${activeDesktopSlide?.filterClass || ''}`}
+              {weddingData.assets.coverVideoUrl ? (
+                <video
+                  src={weddingData.assets.coverVideoUrl}
+                  autoPlay
+                  loop
+                  muted
+                  playsInline
+                  style={weddingData.assets.coverPhotoStyle}
+                  className={`absolute inset-0 h-full w-full object-cover opacity-55 ${weddingData.assets.coverPhotoFilterClass || ''}`}
                 />
-              </AnimatePresence>
+              ) : (
+                <AnimatePresence mode="sync" initial={false}>
+                  <motion.img
+                    key={activeDesktopSlide?.src}
+                    src={activeDesktopSlide?.src || weddingData.assets.heroPhoto}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 0.45 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 1.15, ease: 'easeInOut' }}
+                    style={activeDesktopSlide?.style}
+                    className={`absolute inset-0 h-full w-full object-cover scale-105 will-change-[opacity] ${activeDesktopSlide?.filterClass || ''}`}
+                  />
+                </AnimatePresence>
+              )}
               <div
                 style={{
                   background: `linear-gradient(to top, ${theme.palette.coverDeep}, ${hexWithAlpha(theme.palette.coverBg, 0.7)}, ${hexWithAlpha(theme.palette.coverBg, 0.8)})`,
@@ -562,7 +583,7 @@ export default function IvoryLatteTemplate({
               <span>Lokasi Acara</span>
             </button>
 
-            {desktopSlides.length > 1 && (
+            {!weddingData.assets.coverVideoUrl && desktopSlides.length > 1 && (
               <div
                 aria-label="Indikator slide foto latar"
                 className="ml-auto flex items-center gap-1.5"

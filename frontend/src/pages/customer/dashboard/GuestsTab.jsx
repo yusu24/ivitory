@@ -25,7 +25,9 @@ import {
   CheckCircle2,
   AlertCircle,
   SkipForward,
+  QrCode,
 } from 'lucide-react';
+import QrRsvpPanel from './QrRsvpPanel';
 import { useInvitation } from '../../../hooks/useAdminInvitations';
 import {
   useGuestsList,
@@ -151,6 +153,10 @@ export default function GuestsTab({ invitationId, showToast }) {
       return DEFAULT_WA_TEMPLATE;
     }
   });
+
+  // QR Code RSVP Panel State
+  const [showQrPanel, setShowQrPanel] = useState(false);
+  const [qrGuestName, setQrGuestName] = useState('');
 
   // Auto-Broadcast (Blast) State
   const [showBroadcastPanel, setShowBroadcastPanel] = useState(false);
@@ -643,6 +649,22 @@ export default function GuestsTab({ invitationId, showToast }) {
               onChange={handleExcelFileChange}
               className="hidden"
             />
+
+            <button
+              type="button"
+              onClick={() => {
+                setQrGuestName('');
+                setShowQrPanel((v) => !v);
+              }}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer border ${
+                showQrPanel
+                  ? 'bg-amber-700 text-white border-amber-700 shadow-xs'
+                  : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-200'
+              }`}
+            >
+              <QrCode className="w-3.5 h-3.5" />
+              <span>QR Undangan Kertas</span>
+            </button>
 
             <button
               type="button"
@@ -1263,6 +1285,17 @@ export default function GuestsTab({ invitationId, showToast }) {
           </div>
         )}
 
+        {/* QR Code Formulir RSVP Panel (Undangan Kertas) */}
+        {showQrPanel && invitation && (
+          <QrRsvpPanel
+            invitation={invitation}
+            selectedGuestName={qrGuestName}
+            onClearGuest={() => setQrGuestName('')}
+            onClose={() => setShowQrPanel(false)}
+            showToast={showToast}
+          />
+        )}
+
         {/* Excel Import & Preview Panel */}
         {showExcelModal && (
           <div className="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-4">
@@ -1600,6 +1633,19 @@ export default function GuestsTab({ invitationId, showToast }) {
 
                     <button
                       type="button"
+                      onClick={() => {
+                        setQrGuestName(guest.name);
+                        setShowQrPanel(true);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="w-9 h-9 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl inline-flex items-center justify-center"
+                      title={`Buat & Unduh QR RSVP untuk "${guest.name}"`}
+                    >
+                      <QrCode className="w-4 h-4" />
+                    </button>
+
+                    <button
+                      type="button"
                       onClick={() => handleCopyLink(guest)}
                       className="w-9 h-9 bg-purple-50 border border-purple-200 text-purple-700 rounded-xl inline-flex items-center justify-center"
                       title="Salin Link"
@@ -1696,6 +1742,18 @@ export default function GuestsTab({ invitationId, showToast }) {
                             title="Salin Teks Pesan WA Lengkap"
                           >
                             <FileText className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setQrGuestName(guest.name);
+                              setShowQrPanel(true);
+                              window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                            className="w-8 h-8 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg inline-flex items-center justify-center cursor-pointer"
+                            title={`Buat & Unduh QR RSVP untuk "${guest.name}"`}
+                          >
+                            <QrCode className="w-3.5 h-3.5" />
                           </button>
                           <button
                             type="button"

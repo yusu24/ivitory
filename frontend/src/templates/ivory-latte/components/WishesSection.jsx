@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowUp, CheckCircle2, Heart, MessageCircleHeart, Sparkles } from 'lucide-react';
+import { ArrowUp, CheckCircle2, Heart, MessageCircleHeart } from 'lucide-react';
 import { useLandingContent } from '../../../hooks/useBrandSettings';
 import { buildCosineTransition, hexWithAlpha } from '../themeConfig';
 
@@ -414,14 +414,14 @@ export function WishesSection({
           <span>Kembali ke Atas</span>
         </button>
 
-        {/* Subtle Invitory Brand Attribution & Promotion */}
+        {/* Subtle Invitory Brand Attribution (Logo Only, Monochrome Theme-Aware) */}
         <div
           style={{ borderColor: wishesTheme.divider }}
-          className="mt-8 pt-6 border-t flex flex-col items-center gap-2"
+          className="mt-8 pt-6 border-t flex flex-col items-center gap-2.5"
         >
           <p
             style={{ color: wishesTheme.muted }}
-            className="text-[10px] tracking-[0.2em] uppercase"
+            className="text-[10px] tracking-[0.22em] uppercase"
           >
             Digital Invitation by
           </p>
@@ -429,27 +429,30 @@ export function WishesSection({
             href="/"
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              borderColor: wishesTheme.cardBorder,
-              backgroundColor: wishesTheme.cardBg,
-              color: wishesTheme.heading,
-            }}
-            className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase hover:opacity-85 transition-opacity"
+            aria-label={brandName}
+            className="inline-flex items-center justify-center py-1 px-2 hover:opacity-80 transition-opacity"
           >
             {brandLogoUrl ? (
               <img
                 src={brandLogoUrl}
                 alt={brandName}
-                className="h-4 w-4 rounded-full object-contain shrink-0"
+                style={{
+                  filter: wishesTheme.isDark
+                    ? 'grayscale(1) invert(1) contrast(1.5)'
+                    : 'grayscale(1) contrast(1.45) brightness(0.95)',
+                  mixBlendMode: wishesTheme.isDark ? 'screen' : 'multiply',
+                }}
+                className="h-9 sm:h-10 w-auto object-contain select-none"
               />
             ) : (
-              <Sparkles className="w-3.5 h-3.5 shrink-0" style={{ color: wishesTheme.accent }} />
+              <span
+                style={{ color: wishesTheme.isDark ? '#FFFFFF' : '#111111' }}
+                className="text-sm font-semibold tracking-[0.24em] uppercase"
+              >
+                {brandName}
+              </span>
             )}
-            <span>{brandName}</span>
           </a>
-          <p style={{ color: wishesTheme.muted }} className="text-[10.5px] opacity-90">
-            Buat undangan digital elegan Anda di {brandName}
-          </p>
         </div>
       </footer>
     </section>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion, useScroll, useSpring } from 'framer-motion';
 import CoverGate from './components/CoverGate';
 import Hero from './components/Hero';
@@ -22,6 +22,8 @@ export default function MonochromeLineartTemplate({
   invitation,
   slug,
   guestName = 'Bapak/Ibu Tamu',
+  rsvpSource = 'web',
+  initialOpenRsvp = false,
   isOpen,
   isPlaying,
   disableMusic = false,
@@ -44,6 +46,21 @@ export default function MonochromeLineartTemplate({
 
   // Section visibility flags
   const vis = getSectionVisibility(invitation);
+
+  useEffect(() => {
+    if (initialOpenRsvp && !isOpen && onOpen) {
+      onOpen();
+    }
+  }, [initialOpenRsvp, isOpen, onOpen]);
+
+  useEffect(() => {
+    if (!initialOpenRsvp || !isOpen) return undefined;
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById('rsvp');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [initialOpenRsvp, isOpen]);
 
   const scrollToNext = () => {
     const el = document.getElementById('couple');
@@ -172,7 +189,12 @@ export default function MonochromeLineartTemplate({
 
           {/* 9. RSVP & Digital Wishes Wall */}
           {vis.show_rsvp && (
-            <RsvpAndGuestbook invitation={invitation} slug={slug} guestName={guestName} />
+            <RsvpAndGuestbook
+              invitation={invitation}
+              slug={slug}
+              guestName={guestName}
+              rsvpSource={rsvpSource}
+            />
           )}
 
           {/* 10. Footer & Closing */}

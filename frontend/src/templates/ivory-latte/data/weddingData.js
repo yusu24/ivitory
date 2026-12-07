@@ -208,6 +208,11 @@ export function buildWeddingData(invitation) {
   if (!invitation) {
     return {
       ...WEDDING_DATA,
+      assets: {
+        ...WEDDING_DATA.assets,
+        coverPhoto: WEDDING_DATA.assets.heroPhoto,
+        coverVideoUrl: null,
+      },
       theme,
       heroScrollLabel: 'Gulir ke bawah',
       bride: { ...WEDDING_DATA.bride, roleLabel: 'Mempelai Wanita' },
@@ -379,20 +384,28 @@ export function buildWeddingData(invitation) {
     invitation.cover_photo_url ||
     WEDDING_DATA.assets.heroPhoto;
 
+  const coverPhoto =
+    invitation.cover_photo_url ||
+    invitation.hero_image_url ||
+    WEDDING_DATA.assets.heroPhoto;
+  const coverVideoUrl = invitation.cover_video_url || null;
+
   const photoSettings =
     invitation.photo_settings && typeof invitation.photo_settings === 'object'
       ? invitation.photo_settings
       : {};
   const activeHeroSlot = invitation.hero_image_url
     ? photoSettings.hero || photoSettings.cover
-    : photoSettings.hero || photoSettings.cover;
+    : photoSettings.cover || photoSettings.hero;
   const heroX = Number(activeHeroSlot?.x ?? 50);
   const heroY = Number(activeHeroSlot?.y ?? 50);
   const heroGrayscale = Boolean(activeHeroSlot?.grayscale);
   const heroPhotoStyle = { objectPosition: `${heroX}% ${heroY}%` };
   const heroPhotoFilterClass = heroGrayscale ? 'filter grayscale contrast-115' : '';
 
-  const coverSlot = photoSettings.cover || {};
+  const coverSlot = invitation.cover_photo_url
+    ? photoSettings.cover || {}
+    : photoSettings.cover || photoSettings.hero || {};
   const coverPhotoStyle = {
     objectPosition: `${Number(coverSlot?.x ?? 50)}% ${Number(coverSlot?.y ?? 50)}%`,
   };
@@ -413,10 +426,10 @@ export function buildWeddingData(invitation) {
     desktopSlides.push({ src, style, filterClass });
   };
 
-  pushDesktopSlide(heroPhoto, heroPhotoStyle, heroPhotoFilterClass);
   if (invitation.cover_photo_url) {
-    pushDesktopSlide(invitation.cover_photo_url, coverPhotoStyle, coverPhotoFilterClass);
+    pushDesktopSlide(coverPhoto, coverPhotoStyle, coverPhotoFilterClass);
   }
+  pushDesktopSlide(heroPhoto, heroPhotoStyle, heroPhotoFilterClass);
   if (gallery?.heroWide?.src) {
     pushDesktopSlide(gallery.heroWide.src, undefined, '');
   }
@@ -501,6 +514,10 @@ export function buildWeddingData(invitation) {
       heroPhoto,
       heroPhotoStyle,
       heroPhotoFilterClass,
+      coverPhoto,
+      coverPhotoStyle,
+      coverPhotoFilterClass,
+      coverVideoUrl,
       floralOrnament: WEDDING_DATA.assets.floralOrnament,
       venueBuilding: WEDDING_DATA.assets.venueBuilding,
       momentBgPhoto,

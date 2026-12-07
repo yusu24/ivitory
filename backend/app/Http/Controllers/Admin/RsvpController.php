@@ -20,6 +20,10 @@ class RsvpController extends Controller
             $query->where('attendance', $attendance);
         }
 
+        if ($source = $request->query('source')) {
+            $query->where('source', $source);
+        }
+
         return RsvpEntryResource::collection($query->paginate(20));
     }
 

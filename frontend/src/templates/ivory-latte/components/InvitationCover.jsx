@@ -42,18 +42,30 @@ export function InvitationCover({ visible, guestName, onOpen, weddingData }) {
           aria-modal="true"
           aria-labelledby="cover-couple-title"
         >
-          {/* Full-bleed atmospheric background */}
+          {/* Full-bleed atmospheric background (1 video or custom cover photo) */}
           <div aria-hidden="true" className="absolute inset-0">
-            <motion.img
-              src={weddingData.assets.heroPhoto}
-              alt=""
-              referrerPolicy="no-referrer"
-              initial={prefersReducedMotion ? undefined : { scale: 1.04 }}
-              animate={prefersReducedMotion ? undefined : { scale: 1.1 }}
-              transition={{ duration: 14, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
-              style={weddingData.assets.heroPhotoStyle}
-              className={`h-full w-full object-cover opacity-50 will-change-transform ${weddingData.assets.heroPhotoFilterClass || ''}`}
-            />
+            {weddingData.assets.coverVideoUrl ? (
+              <video
+                src={weddingData.assets.coverVideoUrl}
+                autoPlay
+                loop
+                muted
+                playsInline
+                style={weddingData.assets.coverPhotoStyle}
+                className={`h-full w-full object-cover opacity-55 ${weddingData.assets.coverPhotoFilterClass || ''}`}
+              />
+            ) : (
+              <motion.img
+                src={weddingData.assets.coverPhoto || weddingData.assets.heroPhoto}
+                alt=""
+                referrerPolicy="no-referrer"
+                initial={prefersReducedMotion ? undefined : { scale: 1.04 }}
+                animate={prefersReducedMotion ? undefined : { scale: 1.1 }}
+                transition={{ duration: 14, repeat: Infinity, repeatType: 'reverse', ease: 'easeInOut' }}
+                style={weddingData.assets.coverPhotoStyle}
+                className={`h-full w-full object-cover opacity-50 will-change-transform ${weddingData.assets.coverPhotoFilterClass || ''}`}
+              />
+            )}
             <div
               style={{
                 background: `linear-gradient(to bottom, ${hexWithAlpha(palette.coverDeep, 0.8)}, ${hexWithAlpha(palette.coverBg, 0.6)}, ${hexWithAlpha(palette.coverDeep, 0.92)})`,
