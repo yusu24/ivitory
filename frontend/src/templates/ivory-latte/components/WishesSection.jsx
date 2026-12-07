@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowUp, CheckCircle2, Heart, MessageCircleHeart } from 'lucide-react';
+import { ArrowUp, CheckCircle2, Heart, MessageCircleHeart, Sparkles } from 'lucide-react';
+import { useLandingContent } from '../../../hooks/useBrandSettings';
 import { buildCosineTransition, hexWithAlpha } from '../themeConfig';
 
 export function WishesSection({
@@ -11,6 +12,9 @@ export function WishesSection({
   aboveBg,
   aboveIsMoment = false,
 }) {
+  const { data: brandData } = useLandingContent();
+  const brandName = brandData?.site_name || 'Invitory';
+  const brandLogoUrl = brandData?.logo_url || brandData?.favicon_url || '';
   const theme = weddingData.theme;
   const wishesTheme = theme.sections.wishes;
   const topTransitionFrom = aboveIsMoment ? wishesTheme.bg : aboveBg || wishesTheme.bg;
@@ -83,7 +87,7 @@ export function WishesSection({
     <section
       id="wishes"
       style={{ backgroundColor: wishesTheme.bg }}
-      className="relative px-6 pt-16 pb-12 overflow-x-clip"
+      className="relative -mt-[2px] px-6 pt-[66px] pb-12 overflow-x-clip"
     >
       {hasTopTransition && (
         <div
@@ -91,7 +95,7 @@ export function WishesSection({
           style={{
             background: buildCosineTransition(topTransitionFrom, wishesTheme.bg),
           }}
-          className="pointer-events-none absolute inset-x-0 top-0 h-44"
+          className="pointer-events-none absolute inset-x-0 -top-[2px] h-48"
         />
       )}
       <div className="relative z-10 text-center">
@@ -114,7 +118,7 @@ export function WishesSection({
           style={{ color: wishesTheme.heading }}
           className="mt-2 font-serif-display text-[23px] tracking-[0.2em] font-normal uppercase"
         >
-          Ucapan &amp; Doa
+          {weddingData.wishes?.title || 'Ucapan & Doa'}
         </motion.h2>
 
         <motion.p
@@ -125,7 +129,7 @@ export function WishesSection({
           style={{ color: wishesTheme.secondary }}
           className="mt-1 font-script text-[24px]"
         >
-          Doa Restu untuk Mempelai
+          {weddingData.wishes?.subtitle || 'Doa Restu untuk Mempelai'}
         </motion.p>
       </div>
 
@@ -257,7 +261,7 @@ export function WishesSection({
           }}
           className="w-full min-h-[44px] rounded-full hover:brightness-95 active:scale-[0.98] px-6 py-2.5 text-[11px] font-medium tracking-[0.18em] uppercase shadow-[0_4px_12px_rgba(62,38,24,0.16)] transition-all disabled:opacity-60 cursor-pointer"
         >
-          {submitting ? 'Mengirim...' : 'Kirim Ucapan'}
+          {submitting ? 'Mengirim...' : weddingData.wishes?.buttonLabel || 'Kirim Ucapan'}
         </button>
       </motion.form>
 
@@ -274,7 +278,7 @@ export function WishesSection({
             style={{ color: wishesTheme.secondary }}
             className="font-medium tracking-[0.12em] uppercase"
           >
-            Komentar &amp; Doa Tamu
+            {weddingData.wishes?.wallTitle || 'Komentar & Doa Tamu'}
           </span>
           <span className="tabular-nums">{commentEntries.length} ucapan</span>
         </div>
@@ -291,8 +295,8 @@ export function WishesSection({
               style={{ color: wishesTheme.secondary }}
               className="font-serif-display italic text-[15px] leading-relaxed"
             >
-              Belum ada ucapan yang tertulis. Jadilah yang pertama mengirimkan doa restu untuk{' '}
-              {weddingData.coupleShortName}.
+              {weddingData.wishes?.emptyText ||
+                `Belum ada ucapan yang tertulis. Jadilah yang pertama mengirimkan doa restu untuk ${weddingData.coupleShortName}.`}
             </p>
           </div>
         ) : (
@@ -389,7 +393,7 @@ export function WishesSection({
 
         <p
           style={{ color: wishesTheme.muted }}
-          className="mt-2 text-[11px] tracking-[0.16em] uppercase"
+          className="mt-2 text-[11px] tracking-[0.22em] uppercase"
         >
           {weddingData.footerDateDisplay}
         </p>
@@ -409,6 +413,44 @@ export function WishesSection({
           <ArrowUp className="w-3.5 h-3.5" style={{ color: wishesTheme.accent }} />
           <span>Kembali ke Atas</span>
         </button>
+
+        {/* Subtle Invitory Brand Attribution & Promotion */}
+        <div
+          style={{ borderColor: wishesTheme.divider }}
+          className="mt-8 pt-6 border-t flex flex-col items-center gap-2"
+        >
+          <p
+            style={{ color: wishesTheme.muted }}
+            className="text-[10px] tracking-[0.2em] uppercase"
+          >
+            Digital Invitation by
+          </p>
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              borderColor: wishesTheme.cardBorder,
+              backgroundColor: wishesTheme.cardBg,
+              color: wishesTheme.heading,
+            }}
+            className="inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase hover:opacity-85 transition-opacity"
+          >
+            {brandLogoUrl ? (
+              <img
+                src={brandLogoUrl}
+                alt={brandName}
+                className="h-4 w-4 rounded-full object-contain shrink-0"
+              />
+            ) : (
+              <Sparkles className="w-3.5 h-3.5 shrink-0" style={{ color: wishesTheme.accent }} />
+            )}
+            <span>{brandName}</span>
+          </a>
+          <p style={{ color: wishesTheme.muted }} className="text-[10.5px] opacity-90">
+            Buat undangan digital elegan Anda di {brandName}
+          </p>
+        </div>
       </footer>
     </section>
   );

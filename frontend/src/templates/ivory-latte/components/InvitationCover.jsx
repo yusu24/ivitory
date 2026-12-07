@@ -115,9 +115,9 @@ export function InvitationCover({ visible, guestName, onOpen, weddingData }) {
 
             <p
               style={{ color: palette.champagne }}
-              className="mt-4 font-serif-display italic text-lg sm:text-xl"
+              className="mt-4 text-xs sm:text-[13px] tracking-[0.24em] uppercase font-medium"
             >
-              {weddingData.heroDateDisplay}
+              {weddingData.saveTheDateDisplay}
             </p>
           </motion.div>
 

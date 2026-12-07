@@ -6,7 +6,7 @@ export const WEDDING_DATA = {
   coupleShortName: 'Nadia & Dimas',
   targetDateIsoWib: '2027-03-21T08:00:00+07:00',
   saveTheDateDisplay: 'MINGGU, 21 MARET 2027',
-  heroDateDisplay: 'Minggu, 21 Maret 2027',
+  heroDateDisplay: 'MINGGU, 21 MARET 2027',
   basmalahArabic: 'بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ',
   openingGreeting:
     "“Assalamu'alaikum Warahmatullahi Wabarakatuh.\nDengan memohon rahmat dan ridho Allah Subhanahuwa Ta'ala,\nkami bermaksud menyelenggarakan pernikahan putra-putri kami.”",
@@ -38,12 +38,12 @@ export const WEDDING_DATA = {
     title: 'The Celebration',
     akad: {
       label: 'AKAD NIKAH',
-      date: 'Minggu, 21 Mar 2027',
+      date: 'MINGGU, 21 MARET 2027',
       time: '08:00 - 09:00 WIB',
     },
     resepsi: {
       label: 'RESEPSI',
-      date: 'Minggu, 21 Mar 2027',
+      date: 'MINGGU, 21 MARET 2027',
       time: '09:00 - 12:00 WIB',
     },
     venueName: 'Pendopo Agung Taman Sari',
@@ -57,7 +57,7 @@ export const WEDDING_DATA = {
   rsvp: {
     title: 'ATTENDANCE',
     lead: 'Mohon konfirmasi kehadiran Anda sebelum',
-    deadline: '14 Maret 2027',
+    deadline: 'MINGGU, 21 MARET 2027',
     buttonLabel: 'KONFIRMASI KEHADIRAN',
   },
   assets: {
@@ -144,13 +144,14 @@ export const WEDDING_DATA = {
   },
   closingMessage:
     'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kedua mempelai.',
-  footerDateDisplay: '21 Maret 2027',
+  footerDateDisplay: 'MINGGU, 21 MARET 2027',
 };
 
 function formatDateLongId(dateStr) {
   if (!dateStr) return WEDDING_DATA.heroDateDisplay;
-  if (dateStr === '2027-03-21') return WEDDING_DATA.heroDateDisplay;
-  const parsed = new Date(`${dateStr}T00:00:00+07:00`);
+  const isoDay = String(dateStr).trim().slice(0, 10);
+  if (isoDay === '2027-03-21') return WEDDING_DATA.heroDateDisplay;
+  const parsed = new Date(`${isoDay}T00:00:00+07:00`);
   if (Number.isNaN(parsed.getTime())) return WEDDING_DATA.heroDateDisplay;
   return parsed.toLocaleDateString('id-ID', {
     weekday: 'long',
@@ -160,32 +161,8 @@ function formatDateLongId(dateStr) {
   });
 }
 
-function formatDateShortId(dateStr, fallback) {
-  if (!dateStr) return fallback;
-  if (dateStr === '2027-03-21') return fallback;
-  const parsed = new Date(`${dateStr}T00:00:00+07:00`);
-  if (Number.isNaN(parsed.getTime())) return fallback;
-  return parsed.toLocaleDateString('id-ID', {
-    weekday: 'long',
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
-}
-
-function formatFooterDateId(dateStr) {
-  if (!dateStr || dateStr === '2027-03-21') return WEDDING_DATA.footerDateDisplay;
-  const parsed = new Date(`${dateStr}T00:00:00+07:00`);
-  if (Number.isNaN(parsed.getTime())) return WEDDING_DATA.footerDateDisplay;
-  return parsed.toLocaleDateString('id-ID', {
-    day: '2-digit',
-    month: 'long',
-    year: 'numeric',
-  });
-}
-
 function formatGoogleCalendarDates(dateStr, startTime = '08:00') {
-  const cleanDate = (dateStr || '2027-03-21').replace(/-/g, '');
+  const cleanDate = (dateStr ? String(dateStr).trim().slice(0, 10) : '2027-03-21').replace(/-/g, '');
   const [hhStr = '08', mmStr = '00'] = String(startTime).slice(0, 5).split(':');
   const startDt = new Date(
     Date.UTC(
@@ -206,8 +183,9 @@ function formatGoogleCalendarDates(dateStr, startTime = '08:00') {
   return `${fmt(startDt)}/${fmt(endDt)}`;
 }
 
-function formatInstagramHandle(raw, fallbackHandle, fallbackUrl) {
+function formatInstagramHandle(raw, fallbackHandle, fallbackUrl, allowEmpty = false) {
   if (!raw || !String(raw).trim()) {
+    if (allowEmpty) return { handle: '', url: '' };
     return { handle: fallbackHandle, url: fallbackUrl };
   }
   const clean = String(raw).trim().replace(/^@+/, '');
@@ -231,6 +209,24 @@ export function buildWeddingData(invitation) {
     return {
       ...WEDDING_DATA,
       theme,
+      heroScrollLabel: 'Gulir ke bawah',
+      bride: { ...WEDDING_DATA.bride, roleLabel: 'Mempelai Wanita' },
+      groom: { ...WEDDING_DATA.groom, roleLabel: 'Mempelai Pria' },
+      gift: {
+        ...WEDDING_DATA.gift,
+        buttonLabel: 'Kirim Tanda Kasih',
+        buttonCloseLabel: 'Tutup Tanda Kasih',
+        transferTabLabel: 'Transfer Bank',
+        physicalTabLabel: 'Kirim Kado',
+      },
+      wishes: {
+        title: 'Ucapan & Doa',
+        subtitle: 'Doa Restu untuk Mempelai',
+        wallTitle: 'Komentar & Doa Tamu',
+        buttonLabel: 'Kirim Ucapan',
+        emptyText:
+          'Belum ada ucapan yang tertulis. Jadilah yang pertama mengirimkan doa restu untuk kedua mempelai.',
+      },
       calendarDates: '20270321T010000Z/20270321T050000Z',
       desktopSlides: [
         { src: WEDDING_DATA.assets.heroPhoto, style: undefined, filterClass: '' },
@@ -247,6 +243,8 @@ export function buildWeddingData(invitation) {
         show_countdown: true,
         show_gallery: true,
         show_amplop: true,
+        show_gift_transfer: true,
+        show_gift_physical: true,
         show_rsvp: true,
         show_desktop_slideshow: true,
       },
@@ -272,26 +270,28 @@ export function buildWeddingData(invitation) {
   const coupleShortName = `${brideShort} & ${groomShort}`;
   const monogram = `${brideShort.charAt(0).toUpperCase()} & ${groomShort.charAt(0).toUpperCase()}`;
 
-  const akadDate = invitation.akad_date || '2027-03-21';
+  const akadDate = invitation.akad_date ? String(invitation.akad_date).trim().slice(0, 10) : '2027-03-21';
   const akadTimeRaw = invitation.akad_time ? String(invitation.akad_time).slice(0, 5) : '08:00';
-  const resepsiDate = invitation.resepsi_date || akadDate;
   const resepsiTimeRaw = invitation.resepsi_time
     ? String(invitation.resepsi_time).slice(0, 5)
     : '09:00';
 
-  const heroDateDisplay = formatDateLongId(akadDate);
-  const saveTheDateDisplay = heroDateDisplay.toUpperCase();
+  const saveTheDateDisplay = formatDateLongId(akadDate).toUpperCase();
+  const heroDateDisplay = saveTheDateDisplay;
   const targetDateIsoWib = `${akadDate}T${akadTimeRaw}:00+07:00`;
 
+  const isPreviewSample = invitation.slug === 'nadia-dimas' && !invitation.id;
   const brideIg = formatInstagramHandle(
     custom.bride_instagram,
     WEDDING_DATA.bride.instagramHandle,
-    WEDDING_DATA.bride.instagramUrl
+    WEDDING_DATA.bride.instagramUrl,
+    !isPreviewSample && custom.bride_instagram !== undefined
   );
   const groomIg = formatInstagramHandle(
     custom.groom_instagram,
     WEDDING_DATA.groom.instagramHandle,
-    WEDDING_DATA.groom.instagramUrl
+    WEDDING_DATA.groom.instagramUrl,
+    !isPreviewSample && custom.groom_instagram !== undefined
   );
 
   const venueName =
@@ -430,6 +430,7 @@ export function buildWeddingData(invitation) {
     theme,
     monogram,
     heroKicker: custom.hero_subtitle || WEDDING_DATA.heroKicker,
+    heroScrollLabel: custom.hero_scroll_label || 'Gulir ke bawah',
     coupleShortName,
     targetDateIsoWib,
     saveTheDateDisplay,
@@ -442,19 +443,27 @@ export function buildWeddingData(invitation) {
     coupleSectionTitle: custom.couple_title || WEDDING_DATA.coupleSectionTitle,
     coupleSectionLead: custom.couple_intro_text || WEDDING_DATA.coupleSectionLead,
     bride: {
+      roleLabel: custom.bride_role_label || 'Mempelai Wanita',
       name: brideName,
       childLabel: custom.bride_parents_label || WEDDING_DATA.bride.childLabel,
       parents: invitation.bride_parents || WEDDING_DATA.bride.parents,
-      quote: custom.bride_quote || WEDDING_DATA.bride.quote,
+      quote:
+        custom.bride_quote !== undefined
+          ? custom.bride_quote
+          : WEDDING_DATA.bride.quote,
       instagramHandle: brideIg.handle,
       instagramUrl: brideIg.url,
       photo: invitation.bride_photo_url || WEDDING_DATA.bride.photo,
     },
     groom: {
+      roleLabel: custom.groom_role_label || 'Mempelai Pria',
       name: groomName,
       childLabel: custom.groom_parents_label || WEDDING_DATA.groom.childLabel,
       parents: invitation.groom_parents || WEDDING_DATA.groom.parents,
-      quote: custom.groom_quote || WEDDING_DATA.groom.quote,
+      quote:
+        custom.groom_quote !== undefined
+          ? custom.groom_quote
+          : WEDDING_DATA.groom.quote,
       instagramHandle: groomIg.handle,
       instagramUrl: groomIg.url,
       photo: invitation.groom_photo_url || WEDDING_DATA.groom.photo,
@@ -463,12 +472,12 @@ export function buildWeddingData(invitation) {
       title: custom.event_title || WEDDING_DATA.celebration.title,
       akad: {
         label: (custom.akad_title || WEDDING_DATA.celebration.akad.label).toUpperCase(),
-        date: formatDateShortId(akadDate, WEDDING_DATA.celebration.akad.date),
+        date: heroDateDisplay,
         time: akadTimeDisplay,
       },
       resepsi: {
         label: (custom.resepsi_title || WEDDING_DATA.celebration.resepsi.label).toUpperCase(),
-        date: formatDateShortId(resepsiDate, WEDDING_DATA.celebration.resepsi.date),
+        date: heroDateDisplay,
         time: resepsiTimeDisplay,
       },
       venueName,
@@ -480,7 +489,12 @@ export function buildWeddingData(invitation) {
     rsvp: {
       title: custom.rsvp_title || WEDDING_DATA.rsvp.title,
       lead: custom.rsvp_lead || WEDDING_DATA.rsvp.lead,
-      deadline: custom.rsvp_deadline || WEDDING_DATA.rsvp.deadline,
+      deadline:
+        custom.rsvp_deadline &&
+        String(custom.rsvp_deadline).trim() !== '' &&
+        custom.rsvp_deadline !== '14 Maret 2027'
+          ? custom.rsvp_deadline
+          : saveTheDateDisplay,
       buttonLabel: custom.rsvp_button_label || WEDDING_DATA.rsvp.buttonLabel,
     },
     assets: {
@@ -499,6 +513,10 @@ export function buildWeddingData(invitation) {
       title: custom.gift_title || WEDDING_DATA.gift.title,
       subtitle: custom.gift_subtitle || WEDDING_DATA.gift.subtitle,
       description: custom.gift_intro_text || WEDDING_DATA.gift.description,
+      buttonLabel: custom.gift_button_label || 'Kirim Tanda Kasih',
+      buttonCloseLabel: custom.gift_button_close_label || 'Tutup Tanda Kasih',
+      transferTabLabel: custom.gift_transfer_tab_label || 'Transfer Bank',
+      physicalTabLabel: custom.gift_physical_tab_label || 'Kirim Kado',
       accounts,
       physicalGift: {
         recipient: custom.physical_gift_title || WEDDING_DATA.gift.physicalGift.recipient,
@@ -506,14 +524,25 @@ export function buildWeddingData(invitation) {
         address: custom.physical_gift_address || WEDDING_DATA.gift.physicalGift.address,
       },
     },
+    wishes: {
+      title: custom.wishes_title || 'Ucapan & Doa',
+      subtitle: custom.wishes_subtitle || 'Doa Restu untuk Mempelai',
+      wallTitle: custom.wishes_wall_title || 'Komentar & Doa Tamu',
+      buttonLabel: custom.wishes_button_label || 'Kirim Ucapan',
+      emptyText:
+        custom.wishes_empty_text ||
+        `Belum ada ucapan yang tertulis. Jadilah yang pertama mengirimkan doa restu untuk ${coupleShortName}.`,
+    },
     closingMessage: custom.closing_text || WEDDING_DATA.closingMessage,
-    footerDateDisplay: formatFooterDateId(akadDate),
+    footerDateDisplay: heroDateDisplay,
     coverButtonText: custom.cover_button_text || 'Buka Undangan',
     coverGuestLabel: custom.cover_guest_label || 'Kepada Yth. Bapak/Ibu/Saudara/i',
     visibility: {
       show_countdown: visSaved.show_countdown !== false,
       show_gallery: visSaved.show_gallery !== false,
       show_amplop: visSaved.show_amplop !== false,
+      show_gift_transfer: visSaved.show_gift_transfer !== false,
+      show_gift_physical: visSaved.show_gift_physical !== false,
       show_rsvp: visSaved.show_rsvp !== false,
       show_desktop_slideshow: visSaved.show_desktop_slideshow !== false,
     },

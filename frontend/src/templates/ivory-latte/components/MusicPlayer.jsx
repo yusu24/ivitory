@@ -10,12 +10,16 @@ export function MusicPlayer({ isPlaying, onToggleMusic, hasMusic = true, theme }
   const accent = theme?.palette?.accent || '#8B644B';
 
   return (
-    <div className="fixed bottom-4 left-4 z-40 sm:bottom-5 sm:left-5">
+    <div className="fixed bottom-4 left-4 z-[55] sm:bottom-5 sm:left-5">
       <motion.button
         type="button"
+        data-music-toggle="true"
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.94 }}
-        onClick={onToggleMusic}
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleMusic();
+        }}
         style={{
           backgroundColor: isPlaying ? hexWithAlpha(coverBg, 0.88) : 'rgba(250, 247, 242, 0.9)',
           borderColor: isPlaying ? hexWithAlpha(champagne, 0.5) : hexWithAlpha(accent, 0.45),

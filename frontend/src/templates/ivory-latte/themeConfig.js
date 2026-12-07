@@ -258,6 +258,18 @@ export const FONT_SCRIPT_OPTIONS = [
     desc: 'Tulisan tangan hangat, jelas & mudah dibaca',
     css: '"Dancing Script", cursive',
   },
+  {
+    id: 'cormorant_italic',
+    label: 'Cormorant Garamond (Non-Kursif)',
+    desc: 'Serif elegan klasik tanpa gaya sambung',
+    css: '"Cormorant Garamond", Georgia, serif',
+  },
+  {
+    id: 'playfair_italic',
+    label: 'Playfair Display (Non-Kursif)',
+    desc: 'Serif tegas & sangat mudah dibaca',
+    css: '"Playfair Display", Georgia, serif',
+  },
 ];
 
 export const FONT_SERIF_OPTIONS = [
@@ -274,16 +286,22 @@ export const FONT_SERIF_OPTIONS = [
     css: '"Playfair Display", Georgia, serif',
   },
   {
-    id: 'cinzel',
-    label: 'Cinzel',
-    desc: 'Serif kapital bergaya royal & elegan',
-    css: '"Cinzel", Georgia, serif',
-  },
-  {
     id: 'lora',
     label: 'Lora',
     desc: 'Serif lembut yang sangat nyaman dibaca',
     css: '"Lora", Georgia, serif',
+  },
+  {
+    id: 'merriweather',
+    label: 'Merriweather',
+    desc: 'Serif populer dengan keterbacaan tinggi di HP',
+    css: '"Merriweather", Georgia, serif',
+  },
+  {
+    id: 'cinzel',
+    label: 'Cinzel',
+    desc: 'Serif kapital bergaya royal & elegan',
+    css: '"Cinzel", Georgia, serif',
   },
 ];
 
@@ -311,6 +329,24 @@ export const FONT_SANS_OPTIONS = [
     label: 'Inter',
     desc: 'Netral, jernih & tajam di semua layar HP',
     css: '"Inter", ui-sans-serif, system-ui, sans-serif',
+  },
+  {
+    id: 'roboto',
+    label: 'Roboto',
+    desc: 'Font standar Android yang familiar & rapi',
+    css: '"Roboto", ui-sans-serif, system-ui, sans-serif',
+  },
+  {
+    id: 'open_sans',
+    label: 'Open Sans',
+    desc: 'Bersih, natural & ringan untuk paragraf panjang',
+    css: '"Open Sans", ui-sans-serif, system-ui, sans-serif',
+  },
+  {
+    id: 'lato',
+    label: 'Lato',
+    desc: 'Humanis lembut, cocok untuk undangan formal',
+    css: '"Lato", ui-sans-serif, system-ui, sans-serif',
   },
 ];
 
@@ -415,13 +451,20 @@ export function isDarkHex(hex) {
   return lum < 0.36;
 }
 
+// 13-stop cosine curve anchored smoothly at both ends to avoid banding & edge seams on mobile DPR
 const COSINE_STOPS = [
   { pct: 0, weight: 0 },
-  { pct: 18, weight: 0.08 },
-  { pct: 35, weight: 0.27 },
+  { pct: 6, weight: 0.009 },
+  { pct: 14, weight: 0.048 },
+  { pct: 23, weight: 0.125 },
+  { pct: 32, weight: 0.236 },
+  { pct: 41, weight: 0.369 },
   { pct: 50, weight: 0.5 },
-  { pct: 65, weight: 0.73 },
-  { pct: 82, weight: 0.92 },
+  { pct: 59, weight: 0.631 },
+  { pct: 68, weight: 0.764 },
+  { pct: 77, weight: 0.875 },
+  { pct: 86, weight: 0.952 },
+  { pct: 94, weight: 0.991 },
   { pct: 100, weight: 1 },
 ];
 

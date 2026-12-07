@@ -24,6 +24,7 @@ export function isIvoryLatteInvitation(invitation) {
 export const IVORY_LATTE_DEFAULT_TEXTS = {
   // 1. Cover & Hero
   hero_subtitle: IVORY_LATTE_DEFAULTS.heroKicker,
+  hero_scroll_label: 'Gulir ke bawah',
   cover_guest_label: 'Kepada Yth. Bapak/Ibu/Saudara/i',
   cover_button_text: 'Buka Undangan',
 
@@ -35,9 +36,11 @@ export const IVORY_LATTE_DEFAULT_TEXTS = {
   // 3. Couple Section
   couple_title: IVORY_LATTE_DEFAULTS.coupleSectionTitle,
   couple_intro_text: IVORY_LATTE_DEFAULTS.coupleSectionLead,
+  bride_role_label: 'Mempelai Wanita',
   bride_parents_label: IVORY_LATTE_DEFAULTS.bride.childLabel,
   bride_quote: IVORY_LATTE_DEFAULTS.bride.quote,
   bride_instagram: '',
+  groom_role_label: 'Mempelai Pria',
   groom_parents_label: IVORY_LATTE_DEFAULTS.groom.childLabel,
   groom_quote: IVORY_LATTE_DEFAULTS.groom.quote,
   groom_instagram: '',
@@ -52,18 +55,28 @@ export const IVORY_LATTE_DEFAULT_TEXTS = {
   // 5. RSVP / Attendance
   rsvp_title: IVORY_LATTE_DEFAULTS.rsvp.title,
   rsvp_lead: IVORY_LATTE_DEFAULTS.rsvp.lead,
-  rsvp_deadline: IVORY_LATTE_DEFAULTS.rsvp.deadline,
+  rsvp_deadline: '',
   rsvp_button_label: IVORY_LATTE_DEFAULTS.rsvp.buttonLabel,
 
   // 6. Wedding Gift & Physical Gift
   gift_title: IVORY_LATTE_DEFAULTS.gift.title,
   gift_subtitle: IVORY_LATTE_DEFAULTS.gift.subtitle,
   gift_intro_text: IVORY_LATTE_DEFAULTS.gift.description,
+  gift_button_label: 'Kirim Tanda Kasih',
+  gift_button_close_label: 'Tutup Tanda Kasih',
+  gift_transfer_tab_label: 'Transfer Bank',
+  gift_physical_tab_label: 'Kirim Kado',
   physical_gift_title: IVORY_LATTE_DEFAULTS.gift.physicalGift.recipient,
   physical_gift_receiver: IVORY_LATTE_DEFAULTS.gift.physicalGift.phone,
   physical_gift_address: IVORY_LATTE_DEFAULTS.gift.physicalGift.address,
 
-  // 7. Closing Footer
+  // 7. Wishes & Closing Footer
+  wishes_title: 'Ucapan & Doa',
+  wishes_subtitle: 'Doa Restu untuk Mempelai',
+  wishes_wall_title: 'Komentar & Doa Tamu',
+  wishes_button_label: 'Kirim Ucapan',
+  wishes_empty_text:
+    'Belum ada ucapan yang tertulis. Jadilah yang pertama mengirimkan doa restu untuk kedua mempelai.',
   closing_text: IVORY_LATTE_DEFAULTS.closingMessage,
 
   // 8. Section Visibility
@@ -71,6 +84,8 @@ export const IVORY_LATTE_DEFAULT_TEXTS = {
     show_countdown: true,
     show_gallery: true,
     show_amplop: true,
+    show_gift_transfer: true,
+    show_gift_physical: true,
     show_rsvp: true,
     show_desktop_slideshow: true,
   },
@@ -128,6 +143,12 @@ export function getTemplateTexts(invitation) {
           ...IVORY_LATTE_DEFAULT_TEXTS.section_visibility,
           ...custom.section_visibility,
         };
+      }
+      continue;
+    }
+    if (key === 'bride_quote' || key === 'groom_quote') {
+      if (custom[key] !== undefined && custom[key] !== null) {
+        merged[key] = custom[key];
       }
       continue;
     }

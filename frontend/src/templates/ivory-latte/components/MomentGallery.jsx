@@ -122,7 +122,7 @@ export function MomentGallery({ weddingData, aboveBg, belowBg }) {
       id="moment"
       ref={sectionRef}
       style={{ backgroundColor: momentTheme.bg }}
-      className="relative overflow-hidden pt-16 pb-20"
+      className="relative -mt-[2px] overflow-hidden pt-[66px] pb-20"
     >
       {/* Parallax atmospheric background behind gallery photos */}
       <div
@@ -131,7 +131,7 @@ export function MomentGallery({ weddingData, aboveBg, belowBg }) {
       >
         <motion.div
           style={prefersReducedMotion ? undefined : { y: bgParallaxY, scale: bgScale }}
-          className="absolute -inset-y-24 inset-x-0 will-change-transform"
+          className="absolute -inset-y-28 inset-x-0 will-change-transform"
         >
           <img
             src={weddingData.assets.momentBgPhoto}
@@ -145,11 +145,11 @@ export function MomentGallery({ weddingData, aboveBg, belowBg }) {
         </motion.div>
         <div
           style={{ background: buildCosineFade(topFadeBg, 'to bottom') }}
-          className="absolute inset-x-0 top-0 h-44"
+          className="absolute inset-x-0 -top-[2px] h-48"
         />
         <div
           style={{ background: buildCosineFade(bottomFadeBg, 'to top') }}
-          className="absolute inset-x-0 bottom-0 h-44"
+          className="absolute inset-x-0 -bottom-[2px] h-48"
         />
       </div>
 

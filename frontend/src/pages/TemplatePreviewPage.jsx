@@ -59,18 +59,18 @@ export default function TemplatePreviewPage() {
     if (isPhoneSimulator && window.parent !== window) {
       window.parent.postMessage({ type: 'INVITORY_STUDIO_OPENED' }, '*');
     }
-    if (!isEmbed && !isPhoneSimulator && audioRef.current) {
+    if (!isEmbed && !isPhoneSimulator && audioRef.current && audioRef.current.paused) {
       audioRef.current.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
     }
   };
 
   const toggleMusic = () => {
     if (!audioRef.current) return;
-    if (isPlaying) {
+    if (!audioRef.current.paused) {
       audioRef.current.pause();
       setIsPlaying(false);
     } else {
-      audioRef.current.play().then(() => setIsPlaying(true));
+      audioRef.current.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
     }
   };
 

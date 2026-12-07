@@ -29,7 +29,7 @@ export default function InvitationPage() {
 
   const handleOpen = () => {
     setIsOpen(true);
-    if (audioRef.current) {
+    if (audioRef.current && audioRef.current.paused) {
       audioRef.current
         .play()
         .then(() => setIsPlaying(true))
@@ -39,11 +39,14 @@ export default function InvitationPage() {
 
   const toggleMusic = () => {
     if (!audioRef.current) return;
-    if (isPlaying) {
+    if (!audioRef.current.paused) {
       audioRef.current.pause();
       setIsPlaying(false);
     } else {
-      audioRef.current.play().then(() => setIsPlaying(true));
+      audioRef.current
+        .play()
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
     }
   };
 

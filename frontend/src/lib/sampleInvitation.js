@@ -64,7 +64,7 @@ export const TEMPLATE_SHOWCASE_META = {
     cleanName: 'Ivory & Latte Editorial',
     styleBadge: 'Ivory & Latte Editorial',
     coupleLabel: 'Nadia & Dimas',
-    eventCity: 'Yogyakarta • 21 Mar 2027',
+    eventCity: 'Yogyakarta • MINGGU, 21 MARET 2027',
     description:
       'Desain undangan bernuansa Ivory & Latte editorial hangat dengan kaligrafi Alex Brush, transisi kertas sobek organik, galeri kolase parallax, RSVP modal, dan buku tamu interaktif.',
     dummyData: {
@@ -177,7 +177,7 @@ export const TEMPLATE_SHOWCASE_META = {
           'Jl. Taman Sari No. 18, Kraton, Kota Yogyakarta, DI Yogyakarta 55133',
         rsvp_title: 'ATTENDANCE',
         rsvp_lead: 'Mohon konfirmasi kehadiran Anda sebelum',
-        rsvp_deadline: '14 Maret 2027',
+        rsvp_deadline: 'MINGGU, 21 MARET 2027',
         rsvp_button_label: 'KONFIRMASI KEHADIRAN',
         closing_text:
           'Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kedua mempelai.',

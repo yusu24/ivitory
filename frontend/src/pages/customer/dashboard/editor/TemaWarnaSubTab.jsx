@@ -462,9 +462,14 @@ export default function TemaWarnaSubTab({ invitation, showToast }) {
         {/* Per-role fine tuning */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
           <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
-            <label className="block font-semibold text-slate-700 text-[11px]">
-              Font Kaligrafi (Nama Mempelai)
-            </label>
+            <div>
+              <label className="block font-semibold text-slate-700 text-[11px]">
+                Font Kaligrafi / Nama &amp; Sub-judul
+              </label>
+              <p className="text-[10px] text-slate-400">
+                Dipakai di Nama Mempelai, Monogram, &ldquo;Tanda Kasih&rdquo;, &amp; &ldquo;Doa Restu&rdquo;
+              </p>
+            </div>
             <div className="space-y-1.5">
               {FONT_SCRIPT_OPTIONS.map((opt) => {
                 const selected = previewTheme.fonts.script === opt.css;
@@ -493,9 +498,14 @@ export default function TemaWarnaSubTab({ invitation, showToast }) {
           </div>
 
           <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
-            <label className="block font-semibold text-slate-700 text-[11px]">
-              Font Judul &amp; Kutipan (Serif)
-            </label>
+            <div>
+              <label className="block font-semibold text-slate-700 text-[11px]">
+                Font Judul &amp; Kutipan (Serif)
+              </label>
+              <p className="text-[10px] text-slate-400">
+                Dipakai di Judul Seksi, Tanggal, Kutipan Mempelai, &amp; Ucapan
+              </p>
+            </div>
             <div className="space-y-1.5">
               {FONT_SERIF_OPTIONS.map((opt) => {
                 const selected = previewTheme.fonts.serif === opt.css;
@@ -524,9 +534,14 @@ export default function TemaWarnaSubTab({ invitation, showToast }) {
           </div>
 
           <div className="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
-            <label className="block font-semibold text-slate-700 text-[11px]">
-              Font Teks &amp; Tombol (Sans)
-            </label>
+            <div>
+              <label className="block font-semibold text-slate-700 text-[11px]">
+                Font Teks &amp; Tombol (Sans)
+              </label>
+              <p className="text-[10px] text-slate-400">
+                Dipakai di Paragraf, Nama Orang Tua, Alamat, &amp; Tombol
+              </p>
+            </div>
             <div className="space-y-1.5">
               {FONT_SANS_OPTIONS.map((opt) => {
                 const selected = previewTheme.fonts.sans === opt.css;

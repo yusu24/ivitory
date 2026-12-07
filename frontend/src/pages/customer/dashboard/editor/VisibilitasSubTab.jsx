@@ -30,8 +30,22 @@ const ALL_SECTIONS = [
   {
     key: 'show_amplop',
     label: 'Amplop Digital & Kado',
-    desc: 'Rekening bank / e-wallet & alamat pengiriman kado fisik.',
+    desc: 'Tampilkan seksi Wedding Gift / Tanda Kasih.',
     emoji: '💳',
+  },
+  {
+    key: 'show_gift_transfer',
+    label: 'Transfer Bank (No. Rekening)',
+    desc: 'Izinkan opsi transfer bank / nomor rekening di dalam Wedding Gift.',
+    emoji: '🏦',
+    templates: ['ivory-latte'],
+  },
+  {
+    key: 'show_gift_physical',
+    label: 'Hadiah Fisik (Kirim Kado)',
+    desc: 'Izinkan opsi alamat pengiriman hadiah fisik di dalam Wedding Gift.',
+    emoji: '🎁',
+    templates: ['ivory-latte'],
   },
   {
     key: 'show_rsvp',

@@ -19,7 +19,7 @@ function computeTimeLeft(targetIso) {
 export function CountdownTimer({
   targetIso,
   compact = false,
-  expiredDateLabel = 'Minggu, 21 Maret 2027',
+  expiredDateLabel = 'MINGGU, 21 MARET 2027',
   theme,
 }) {
   const countdownTheme = theme?.sections?.countdown;

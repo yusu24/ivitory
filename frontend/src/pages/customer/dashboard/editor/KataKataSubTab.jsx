@@ -24,9 +24,13 @@ export default function KataKataSubTab({ invitation, showToast }) {
   const isIvoryLatte = isIvoryLatteInvitation(invitation);
 
   const [texts, setTexts] = useState(() => getTemplateTexts(invitation));
+  const [brideParents, setBrideParents] = useState(() => invitation.bride_parents ?? '');
+  const [groomParents, setGroomParents] = useState(() => invitation.groom_parents ?? '');
 
   useEffect(() => {
     setTexts(getTemplateTexts(invitation));
+    setBrideParents(invitation.bride_parents ?? '');
+    setGroomParents(invitation.groom_parents ?? '');
   }, [invitation]);
 
   const handleChange = (key, val) => {
@@ -49,10 +53,10 @@ export default function KataKataSubTab({ invitation, showToast }) {
       template_id: invitation.template_id ?? invitation.template?.id ?? 1,
       groom_name: invitation.groom_name,
       groom_nickname: invitation.groom_nickname ?? '',
-      groom_parents: invitation.groom_parents ?? '',
+      groom_parents: groomParents ?? '',
       bride_name: invitation.bride_name,
       bride_nickname: invitation.bride_nickname ?? '',
-      bride_parents: invitation.bride_parents ?? '',
+      bride_parents: brideParents ?? '',
       opening_text: texts.opening_text,
       custom_texts: customTextsPayload,
       akad_date: invitation.akad_date,
@@ -113,7 +117,7 @@ export default function KataKataSubTab({ invitation, showToast }) {
 
         {isIvoryLatte ? (
           <p className="text-[11px] text-[#5C3D28] bg-[#FAF7F2] border border-[#B69378]/40 rounded-xl px-3 py-2">
-            Latar belakang sampul &amp; hero pada tema <strong>Ivory &amp; Latte Editorial</strong> menggunakan Foto Utama yang dapat diganti di tab <em>Foto, Adjust &amp; Musik</em>.
+            Latar belakang sampul &amp; hero pada tema <strong>Ivory &amp; Latte Editorial</strong> menggunakan Foto Utama yang dapat diganti di tab <em>Foto, Adjust &amp; Musik</em>. Untuk mengubah <strong>warna tema &amp; jenis font</strong> (nama mempelai, judul, teks isi), gunakan tab <strong>🎨 Tema &amp; Font</strong>.
           </p>
         ) : (
           <div className="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2.5">
@@ -182,6 +186,13 @@ export default function KataKataSubTab({ invitation, showToast }) {
             value={texts.hero_subtitle}
             onChange={(v) => handleChange('hero_subtitle', v)}
           />
+          {isIvoryLatte && (
+            <TextField
+              label="Teks Panah Bawah Hero"
+              value={texts.hero_scroll_label}
+              onChange={(v) => handleChange('hero_scroll_label', v)}
+            />
+          )}
           {!isIvoryLatte && (
             <TextField
               label="Teks Pembatas Hero"
@@ -274,19 +285,36 @@ export default function KataKataSubTab({ invitation, showToast }) {
           />
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+          {isIvoryLatte && (
+            <TextField
+              label="Label Badge Mempelai Wanita"
+              value={texts.bride_role_label}
+              onChange={(v) => handleChange('bride_role_label', v)}
+            />
+          )}
           <TextField
             label="Label Orang Tua Mempelai Wanita"
             value={texts.bride_parents_label}
             onChange={(v) => handleChange('bride_parents_label', v)}
           />
+          {isIvoryLatte && (
+            <TextField
+              label="Nama Orang Tua Mempelai Wanita (di bawah nama mempelai)"
+              value={brideParents}
+              onChange={setBrideParents}
+              placeholder="Bapak ... & Ibu ..."
+            />
+          )}
           <TextField
-            label="Username Instagram Mempelai Wanita (tanpa @)"
+            label="Username Instagram Mempelai Wanita (kosongkan untuk sembunyikan)"
             value={texts.bride_instagram}
             onChange={(v) => handleChange('bride_instagram', v)}
             placeholder="misal: nadiamaharani.id"
           />
           <div className="md:col-span-2">
-            <label className="text-slate-500 block mb-1">Kutipan / Doa Kartu Mempelai Wanita</label>
+            <label className="text-slate-500 block mb-1">
+              Kutipan / Doa di Bawah Nama Mempelai Wanita (kosongkan jika tidak dipakai)
+            </label>
             <textarea
               rows={2}
               value={texts.bride_quote ?? ''}
@@ -295,19 +323,36 @@ export default function KataKataSubTab({ invitation, showToast }) {
             />
           </div>
 
+          {isIvoryLatte && (
+            <TextField
+              label="Label Badge Mempelai Pria"
+              value={texts.groom_role_label}
+              onChange={(v) => handleChange('groom_role_label', v)}
+            />
+          )}
           <TextField
             label="Label Orang Tua Mempelai Pria"
             value={texts.groom_parents_label}
             onChange={(v) => handleChange('groom_parents_label', v)}
           />
+          {isIvoryLatte && (
+            <TextField
+              label="Nama Orang Tua Mempelai Pria (di bawah nama mempelai)"
+              value={groomParents}
+              onChange={setGroomParents}
+              placeholder="Bapak ... & Ibu ..."
+            />
+          )}
           <TextField
-            label="Username Instagram Mempelai Pria (tanpa @)"
+            label="Username Instagram Mempelai Pria (kosongkan untuk sembunyikan)"
             value={texts.groom_instagram}
             onChange={(v) => handleChange('groom_instagram', v)}
             placeholder="misal: dimasnugroho.id"
           />
           <div className="md:col-span-2">
-            <label className="text-slate-500 block mb-1">Kutipan / Doa Kartu Mempelai Pria</label>
+            <label className="text-slate-500 block mb-1">
+              Kutipan / Doa di Bawah Nama Mempelai Pria (kosongkan jika tidak dipakai)
+            </label>
             <textarea
               rows={2}
               value={texts.groom_quote ?? ''}
@@ -407,6 +452,26 @@ export default function KataKataSubTab({ invitation, showToast }) {
               value={texts.gift_subtitle}
               onChange={(v) => handleChange('gift_subtitle', v)}
             />
+            <TextField
+              label="Teks Tombol Buka Hadiah"
+              value={texts.gift_button_label}
+              onChange={(v) => handleChange('gift_button_label', v)}
+            />
+            <TextField
+              label="Teks Tombol Tutup Hadiah"
+              value={texts.gift_button_close_label}
+              onChange={(v) => handleChange('gift_button_close_label', v)}
+            />
+            <TextField
+              label="Label Tab Transfer Bank"
+              value={texts.gift_transfer_tab_label}
+              onChange={(v) => handleChange('gift_transfer_tab_label', v)}
+            />
+            <TextField
+              label="Label Tab Hadiah Fisik"
+              value={texts.gift_physical_tab_label}
+              onChange={(v) => handleChange('gift_physical_tab_label', v)}
+            />
           </div>
         )}
         <div>
@@ -472,10 +537,38 @@ export default function KataKataSubTab({ invitation, showToast }) {
               onChange={(v) => handleChange('rsvp_lead', v)}
             />
             <TextField
-              label="Tanggal Batas Konfirmasi RSVP"
+              label="Tanggal Batas Konfirmasi RSVP (kosongkan agar sama dengan Save The Date)"
               value={texts.rsvp_deadline}
               onChange={(v) => handleChange('rsvp_deadline', v)}
+              placeholder="Otomatis mengikuti tanggal Save The Date"
             />
+            <TextField
+              label="Judul Seksi Ucapan & Doa (di bawah Wedding Gift)"
+              value={texts.wishes_title}
+              onChange={(v) => handleChange('wishes_title', v)}
+            />
+            <TextField
+              label="Sub-judul Kaligrafi Ucapan & Doa"
+              value={texts.wishes_subtitle}
+              onChange={(v) => handleChange('wishes_subtitle', v)}
+            />
+            <TextField
+              label="Label Daftar Komentar Tamu"
+              value={texts.wishes_wall_title}
+              onChange={(v) => handleChange('wishes_wall_title', v)}
+            />
+            <TextField
+              label="Teks Tombol Kirim Ucapan"
+              value={texts.wishes_button_label}
+              onChange={(v) => handleChange('wishes_button_label', v)}
+            />
+            <div className="md:col-span-2">
+              <TextField
+                label="Teks Saat Belum Ada Ucapan Tamu"
+                value={texts.wishes_empty_text}
+                onChange={(v) => handleChange('wishes_empty_text', v)}
+              />
+            </div>
           </div>
         ) : (
           <div>

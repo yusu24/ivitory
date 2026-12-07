@@ -12,8 +12,10 @@ export function GiftSection({
 }) {
   const giftTheme = weddingData.theme.sections.gift;
   const topWashBg = aboveIsMoment ? giftTheme.bg : aboveBg || giftTheme.bg;
+  const showTransfer = weddingData.visibility?.show_gift_transfer !== false;
+  const showPhysical = weddingData.visibility?.show_gift_physical !== false;
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState('transfer');
+  const [activeTab, setActiveTab] = useState(showTransfer ? 'transfer' : 'kado');
   const [copiedId, setCopiedId] = useState(null);
   const copyTimerRef = useRef(null);
 
@@ -24,6 +26,19 @@ export function GiftSection({
       }
     };
   }, []);
+
+  if (!showTransfer && !showPhysical) {
+    return null;
+  }
+
+  const effectiveTab =
+    activeTab === 'transfer' && showTransfer
+      ? 'transfer'
+      : activeTab === 'kado' && showPhysical
+        ? 'kado'
+        : showTransfer
+          ? 'transfer'
+          : 'kado';
 
   const handleCopy = async (id, value) => {
     const ok = await copyToClipboard(value);
@@ -46,7 +61,7 @@ export function GiftSection({
       style={{
         background: buildGiftWashGradient(topWashBg, giftTheme.midBg, giftTheme.bg),
       }}
-      className="relative px-6 pt-8 pb-10 text-center"
+      className="relative -mt-[2px] px-6 pt-[34px] pb-10 text-center"
     >
       <div
         className="h-px w-24 mx-auto mb-8"
@@ -115,7 +130,9 @@ export function GiftSection({
           }}
           className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full hover:brightness-95 active:scale-[0.98] px-7 py-2.5 text-[11px] font-medium tracking-[0.16em] uppercase shadow-[0_4px_14px_rgba(62,38,24,0.18)] transition-all cursor-pointer"
         >
-          <span>{isOpen ? 'Tutup Tanda Kasih' : 'Kirim Tanda Kasih'}</span>
+          <span>
+            {isOpen ? weddingData.gift.buttonCloseLabel : weddingData.gift.buttonLabel}
+          </span>
           <ChevronDown
             className={`w-4 h-4 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`}
           />
@@ -132,52 +149,54 @@ export function GiftSection({
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             className="mt-6"
           >
-            {/* Interactive Segmented Tab Switch */}
-            <div
-              role="tablist"
-              aria-label="Pilih metode tanda kasih"
-              style={{
-                backgroundColor: giftTheme.cardBg,
-                borderColor: giftTheme.cardBorder,
-              }}
-              className="inline-grid grid-cols-2 gap-1.5 rounded-full p-1.5 border shadow-xs"
-            >
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'transfer'}
-                onClick={() => setActiveTab('transfer')}
-                style={
-                  activeTab === 'transfer'
-                    ? { backgroundColor: giftTheme.buttonBg, color: giftTheme.buttonText }
-                    : { color: giftTheme.heading }
-                }
-                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-medium tracking-[0.08em] uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            {/* Interactive Segmented Tab Switch (shown only when both transfer & physical gift are enabled) */}
+            {showTransfer && showPhysical && (
+              <div
+                role="tablist"
+                aria-label="Pilih metode tanda kasih"
+                style={{
+                  backgroundColor: giftTheme.cardBg,
+                  borderColor: giftTheme.cardBorder,
+                }}
+                className="inline-grid grid-cols-2 gap-1.5 rounded-full p-1.5 border shadow-xs"
               >
-                <CreditCard className="w-3.5 h-3.5 shrink-0" />
-                <span>Transfer Bank</span>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'kado'}
-                onClick={() => setActiveTab('kado')}
-                style={
-                  activeTab === 'kado'
-                    ? { backgroundColor: giftTheme.buttonBg, color: giftTheme.buttonText }
-                    : { color: giftTheme.heading }
-                }
-                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-medium tracking-[0.08em] uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Package className="w-3.5 h-3.5 shrink-0" />
-                <span>Kirim Kado</span>
-              </button>
-            </div>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={effectiveTab === 'transfer'}
+                  onClick={() => setActiveTab('transfer')}
+                  style={
+                    effectiveTab === 'transfer'
+                      ? { backgroundColor: giftTheme.buttonBg, color: giftTheme.buttonText }
+                      : { color: giftTheme.heading }
+                  }
+                  className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-medium tracking-[0.08em] uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <CreditCard className="w-3.5 h-3.5 shrink-0" />
+                  <span>{weddingData.gift.transferTabLabel}</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={effectiveTab === 'kado'}
+                  onClick={() => setActiveTab('kado')}
+                  style={
+                    effectiveTab === 'kado'
+                      ? { backgroundColor: giftTheme.buttonBg, color: giftTheme.buttonText }
+                      : { color: giftTheme.heading }
+                  }
+                  className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-1.5 text-[11px] font-medium tracking-[0.08em] uppercase transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Package className="w-3.5 h-3.5 shrink-0" />
+                  <span>{weddingData.gift.physicalTabLabel}</span>
+                </button>
+              </div>
+            )}
 
             {/* Tab Content */}
-            <div className="mt-5">
+            <div className={showTransfer && showPhysical ? 'mt-5' : 'mt-1'}>
               <AnimatePresence mode="wait">
-                {activeTab === 'transfer' ? (
+                {effectiveTab === 'transfer' ? (
                   <motion.div
                     key="transfer"
                     initial={{ opacity: 0, y: 10 }}
