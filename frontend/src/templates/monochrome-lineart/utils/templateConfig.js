@@ -192,6 +192,12 @@ export function getInvitationTexts(invitation) {
       }
       continue;
     }
+    if (key === 'gift_intro_text') {
+      if (Object.prototype.hasOwnProperty.call(custom, key) && custom[key] !== undefined) {
+        merged[key] = custom[key] ?? '';
+      }
+      continue;
+    }
     if (custom[key] !== undefined && custom[key] !== null && String(custom[key]).trim() !== '') {
       merged[key] = custom[key];
     }

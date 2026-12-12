@@ -268,7 +268,7 @@ export function RsvpModal({
                         </span>
                       </div>
                       {item.wish && (
-                        <p className="mt-1.5 text-xs leading-relaxed text-[#4A3B32] italic">
+                        <p className="mt-1.5 font-sans-body text-xs leading-relaxed text-[#4A3B32]">
                           “{item.wish}”
                         </p>
                       )}

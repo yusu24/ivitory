@@ -125,6 +125,13 @@ export function getDefaultOpeningText(invitation) {
     : MONOCHROME_DEFAULT_TEXTS.opening_text;
 }
 
+const OPTIONAL_CLEARABLE_KEYS = new Set([
+  'bride_quote',
+  'groom_quote',
+  'gift_subtitle',
+  'gift_intro_text',
+]);
+
 export function getTemplateTexts(invitation) {
   if (!isIvoryLatteInvitation(invitation)) {
     return getMonochromeTexts(invitation);
@@ -146,9 +153,9 @@ export function getTemplateTexts(invitation) {
       }
       continue;
     }
-    if (key === 'bride_quote' || key === 'groom_quote') {
-      if (custom[key] !== undefined && custom[key] !== null) {
-        merged[key] = custom[key];
+    if (OPTIONAL_CLEARABLE_KEYS.has(key)) {
+      if (Object.prototype.hasOwnProperty.call(custom, key) && custom[key] !== undefined) {
+        merged[key] = custom[key] ?? '';
       }
       continue;
     }

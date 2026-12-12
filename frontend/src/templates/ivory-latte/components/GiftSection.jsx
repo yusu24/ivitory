@@ -91,27 +91,31 @@ export function GiftSection({
         {weddingData.gift.title}
       </motion.h2>
 
-      <motion.p
-        initial={{ opacity: 0, y: 14 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.65, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-        style={{ color: giftTheme.secondary }}
-        className="mt-1 font-script text-[24px]"
-      >
-        {weddingData.gift.subtitle}
-      </motion.p>
+      {weddingData.gift.subtitle && weddingData.gift.subtitle.trim() !== '' && (
+        <motion.p
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.65, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+          style={{ color: giftTheme.secondary }}
+          className="mt-1 font-script text-[24px]"
+        >
+          {weddingData.gift.subtitle}
+        </motion.p>
+      )}
 
-      <motion.p
-        initial={{ opacity: 0, y: 14 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.65, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-        style={{ color: giftTheme.secondary }}
-        className="mt-3 text-[11.5px] leading-[1.65] max-w-[350px] mx-auto"
-      >
-        {weddingData.gift.description}
-      </motion.p>
+      {weddingData.gift.description && weddingData.gift.description.trim() !== '' && (
+        <motion.p
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.65, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          style={{ color: giftTheme.secondary }}
+          className="mt-3 text-[11.5px] leading-[1.65] max-w-[350px] mx-auto"
+        >
+          {weddingData.gift.description}
+        </motion.p>
+      )}
 
       <motion.div
         initial={{ opacity: 0, y: 14 }}

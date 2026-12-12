@@ -795,7 +795,7 @@ export default function IvoryLatteTemplate({
               viewport={{ once: true, amount: 0.45 }}
               transition={{ duration: 0.65, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
               style={{ color: theme.sections.opening.secondary }}
-              className="mt-5 text-[11.5px] tracking-[0.06em]"
+              className="mt-5 font-serif-display italic text-[13.5px] tracking-[0.04em]"
             >
               {weddingData.verseRef}
             </motion.p>

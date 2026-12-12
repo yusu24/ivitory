@@ -334,7 +334,7 @@ export function WishesSection({
 
                 <p
                   style={{ color: wishesTheme.text }}
-                  className="mt-2 font-serif-display italic text-[14.5px] leading-[1.6]"
+                  className="mt-2 font-sans-body text-[12.5px] leading-[1.6]"
                 >
                   “{item.wish}”
                 </p>

@@ -203,6 +203,13 @@ function formatDisplayNumber(num) {
   return str;
 }
 
+function resolveOptionalText(custom, key, fallback) {
+  if (Object.prototype.hasOwnProperty.call(custom, key) && custom[key] !== undefined) {
+    return custom[key] ?? '';
+  }
+  return fallback;
+}
+
 export function buildWeddingData(invitation) {
   const theme = resolveIvoryLatteTheme(invitation);
   if (!invitation) {
@@ -460,10 +467,7 @@ export function buildWeddingData(invitation) {
       name: brideName,
       childLabel: custom.bride_parents_label || WEDDING_DATA.bride.childLabel,
       parents: invitation.bride_parents || WEDDING_DATA.bride.parents,
-      quote:
-        custom.bride_quote !== undefined
-          ? custom.bride_quote
-          : WEDDING_DATA.bride.quote,
+      quote: resolveOptionalText(custom, 'bride_quote', WEDDING_DATA.bride.quote),
       instagramHandle: brideIg.handle,
       instagramUrl: brideIg.url,
       photo: invitation.bride_photo_url || WEDDING_DATA.bride.photo,
@@ -473,10 +477,7 @@ export function buildWeddingData(invitation) {
       name: groomName,
       childLabel: custom.groom_parents_label || WEDDING_DATA.groom.childLabel,
       parents: invitation.groom_parents || WEDDING_DATA.groom.parents,
-      quote:
-        custom.groom_quote !== undefined
-          ? custom.groom_quote
-          : WEDDING_DATA.groom.quote,
+      quote: resolveOptionalText(custom, 'groom_quote', WEDDING_DATA.groom.quote),
       instagramHandle: groomIg.handle,
       instagramUrl: groomIg.url,
       photo: invitation.groom_photo_url || WEDDING_DATA.groom.photo,
@@ -528,8 +529,8 @@ export function buildWeddingData(invitation) {
     gallery,
     gift: {
       title: custom.gift_title || WEDDING_DATA.gift.title,
-      subtitle: custom.gift_subtitle || WEDDING_DATA.gift.subtitle,
-      description: custom.gift_intro_text || WEDDING_DATA.gift.description,
+      subtitle: resolveOptionalText(custom, 'gift_subtitle', WEDDING_DATA.gift.subtitle),
+      description: resolveOptionalText(custom, 'gift_intro_text', WEDDING_DATA.gift.description),
       buttonLabel: custom.gift_button_label || 'Kirim Tanda Kasih',
       buttonCloseLabel: custom.gift_button_close_label || 'Tutup Tanda Kasih',
       transferTabLabel: custom.gift_transfer_tab_label || 'Transfer Bank',

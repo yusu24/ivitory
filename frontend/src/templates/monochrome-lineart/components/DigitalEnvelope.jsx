@@ -57,9 +57,11 @@ export default function DigitalEnvelope({ invitation, accounts = [] }) {
             {texts.gift_title}
           </h2>
           <DiamondDivider className="max-w-xs mx-auto mt-3" />
-          <p className="text-xs sm:text-sm font-clean-sans text-zinc-600 max-w-md mx-auto mt-2 leading-relaxed">
-            {texts.gift_intro_text}
-          </p>
+          {texts.gift_intro_text && String(texts.gift_intro_text).trim() !== '' && (
+            <p className="text-xs sm:text-sm font-clean-sans text-zinc-600 max-w-md mx-auto mt-2 leading-relaxed">
+              {texts.gift_intro_text}
+            </p>
+          )}
         </div>
 
         {/* Bank Account Cards Grid */}

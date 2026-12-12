@@ -448,9 +448,10 @@ export default function KataKataSubTab({ invitation, showToast }) {
               onChange={(v) => handleChange('gift_title', v)}
             />
             <TextField
-              label="Sub-judul Kaligrafi Hadiah"
+              label="Sub-judul Kaligrafi Hadiah (kosongkan jika tidak dipakai)"
               value={texts.gift_subtitle}
               onChange={(v) => handleChange('gift_subtitle', v)}
+              placeholder="Kosongkan untuk menyembunyikan sub-judul"
             />
             <TextField
               label="Teks Tombol Buka Hadiah"
@@ -475,11 +476,14 @@ export default function KataKataSubTab({ invitation, showToast }) {
           </div>
         )}
         <div>
-          <label className="text-slate-500 block mb-1">Kalimat Pengantar Tanda Kasih</label>
+          <label className="text-slate-500 block mb-1">
+            Kalimat Pengantar Tanda Kasih (kosongkan jika tidak dipakai)
+          </label>
           <textarea
             rows={2}
             value={texts.gift_intro_text ?? ''}
             onChange={(e) => handleChange('gift_intro_text', e.target.value)}
+            placeholder="Kosongkan jika tidak ingin menampilkan kalimat pengantar di bawah Wedding Gift"
             className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800"
           />
         </div>
