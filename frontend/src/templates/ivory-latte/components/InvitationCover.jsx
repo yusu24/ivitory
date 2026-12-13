@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { MailOpen } from 'lucide-react';
 import { hexWithAlpha } from '../themeConfig';
+import { AutoPlayVideo } from './AutoPlayVideo';
 
 export function InvitationCover({ visible, guestName, onOpen, weddingData }) {
   const prefersReducedMotion = useReducedMotion();
@@ -45,12 +46,9 @@ export function InvitationCover({ visible, guestName, onOpen, weddingData }) {
           {/* Full-bleed atmospheric background (1 video or custom cover photo) */}
           <div aria-hidden="true" className="absolute inset-0">
             {weddingData.assets.coverVideoUrl ? (
-              <video
+              <AutoPlayVideo
                 src={weddingData.assets.coverVideoUrl}
-                autoPlay
-                loop
-                muted
-                playsInline
+                playTrigger={visible}
                 style={weddingData.assets.coverPhotoStyle}
                 className={`h-full w-full object-cover opacity-55 ${weddingData.assets.coverPhotoFilterClass || ''}`}
               />

@@ -41,8 +41,12 @@ export default function InvitationLivePreviewPage() {
 
   const handleOpen = () => {
     setIsOpen(true);
-    if (audioRef.current && audioRef.current.paused) {
-      audioRef.current.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+    if (audioRef.current) {
+      if (audioRef.current.paused) {
+        audioRef.current.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+      } else {
+        setIsPlaying(true);
+      }
     }
   };
 

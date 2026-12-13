@@ -30,6 +30,7 @@ import { GiftSection } from './components/GiftSection';
 import { WishesSection } from './components/WishesSection';
 import { InvitationCover } from './components/InvitationCover';
 import { MusicPlayer } from './components/MusicPlayer';
+import { AutoPlayVideo } from './components/AutoPlayVideo';
 
 function InstagramIcon({ className = 'w-3.5 h-3.5 shrink-0' }) {
   return (
@@ -134,6 +135,8 @@ export default function IvoryLatteTemplate({
   const [guestEntries, setGuestEntries] = useState([]);
   const [audioPlaying, setAudioPlaying] = useState(Boolean(isPlaying));
   const userPausedMusicRef = useRef(false);
+  const internalAudioRef = useRef(null);
+  const resolvedAudioRef = audioRef || internalAudioRef;
   const [isDesktopViewport, setIsDesktopViewport] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : false
   );
@@ -317,26 +320,49 @@ export default function IvoryLatteTemplate({
   }, [initialOpenRsvp]);
 
   useEffect(() => {
-    setAudioPlaying(Boolean(isPlaying));
-  }, [isPlaying]);
+    const audio = resolvedAudioRef.current;
+    if (audio) {
+      setAudioPlaying(!audio.paused);
+    } else {
+      setAudioPlaying(Boolean(isPlaying));
+    }
+  }, [isPlaying, resolvedAudioRef]);
 
-  // Ivory & Latte only: attempt autoplay as soon as page opens, with instant first-interaction fallback
+  // Ivory & Latte: attempt autoplay immediately on load/canplay, and keep valid gesture listeners active until playback succeeds
   useEffect(() => {
     if (disableMusic) return undefined;
-    const audio = audioRef?.current;
+    const audio = resolvedAudioRef.current;
     if (!audio) return undefined;
+
+    audio.muted = false;
 
     const syncFromAudio = () => {
       setAudioPlaying(!audio.paused);
     };
 
+    const removeGestureListeners = () => {
+      window.removeEventListener('click', unlockOnGesture, true);
+      window.removeEventListener('touchend', unlockOnGesture, true);
+      window.removeEventListener('pointerup', unlockOnGesture, true);
+      window.removeEventListener('keydown', unlockOnGesture, true);
+    };
+
     const tryAutoplay = () => {
-      if (userPausedMusicRef.current || !audio.paused) return;
+      if (userPausedMusicRef.current) {
+        removeGestureListeners();
+        return;
+      }
+      if (!audio.paused) {
+        setAudioPlaying(true);
+        removeGestureListeners();
+        return;
+      }
       const playPromise = audio.play();
       if (playPromise && typeof playPromise.then === 'function') {
         playPromise
           .then(() => {
             setAudioPlaying(true);
+            removeGestureListeners();
           })
           .catch(() => {
             setAudioPlaying(false);
@@ -344,33 +370,38 @@ export default function IvoryLatteTemplate({
       }
     };
 
-    audio.addEventListener('play', syncFromAudio);
-    audio.addEventListener('pause', syncFromAudio);
-    audio.addEventListener('ended', syncFromAudio);
-
-    tryAutoplay();
-
-    const unlockOnFirstGesture = (e) => {
+    const unlockOnGesture = (e) => {
       if (e?.target?.closest?.('[data-music-toggle="true"]')) return;
       tryAutoplay();
     };
 
-    window.addEventListener('pointerdown', unlockOnFirstGesture, { once: true, capture: true });
-    window.addEventListener('touchstart', unlockOnFirstGesture, { once: true, capture: true });
-    window.addEventListener('keydown', unlockOnFirstGesture, { once: true, capture: true });
+    audio.addEventListener('play', syncFromAudio);
+    audio.addEventListener('playing', syncFromAudio);
+    audio.addEventListener('pause', syncFromAudio);
+    audio.addEventListener('ended', syncFromAudio);
+    audio.addEventListener('canplay', tryAutoplay);
+    audio.addEventListener('loadeddata', tryAutoplay);
+
+    window.addEventListener('click', unlockOnGesture, true);
+    window.addEventListener('touchend', unlockOnGesture, true);
+    window.addEventListener('pointerup', unlockOnGesture, true);
+    window.addEventListener('keydown', unlockOnGesture, true);
+
+    tryAutoplay();
 
     return () => {
       audio.removeEventListener('play', syncFromAudio);
+      audio.removeEventListener('playing', syncFromAudio);
       audio.removeEventListener('pause', syncFromAudio);
       audio.removeEventListener('ended', syncFromAudio);
-      window.removeEventListener('pointerdown', unlockOnFirstGesture, true);
-      window.removeEventListener('touchstart', unlockOnFirstGesture, true);
-      window.removeEventListener('keydown', unlockOnFirstGesture, true);
+      audio.removeEventListener('canplay', tryAutoplay);
+      audio.removeEventListener('loadeddata', tryAutoplay);
+      removeGestureListeners();
     };
-  }, [disableMusic, audioRef, musicSource]);
+  }, [disableMusic, resolvedAudioRef, musicSource]);
 
   const handleToggleMusic = () => {
-    const audio = audioRef?.current;
+    const audio = resolvedAudioRef.current;
     if (audio) {
       userPausedMusicRef.current = !audio.paused;
     } else {
@@ -388,6 +419,17 @@ export default function IvoryLatteTemplate({
   };
 
   const handleOpenCover = () => {
+    if (!disableMusic && !userPausedMusicRef.current) {
+      const audio = resolvedAudioRef.current;
+      if (audio && audio.paused) {
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => setAudioPlaying(true))
+            .catch(() => {});
+        }
+      }
+    }
     if (onOpen) onOpen();
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
@@ -405,7 +447,9 @@ export default function IvoryLatteTemplate({
         className="ivory-latte-template min-h-screen lg:grid lg:grid-cols-[1fr_430px] xl:grid-cols-[1fr_440px]"
       >
         {/* Background audio element */}
-        {!disableMusic && <audio ref={audioRef} src={musicSource} loop autoPlay playsInline />}
+        {!disableMusic && (
+          <audio ref={resolvedAudioRef} src={musicSource} loop autoPlay playsInline preload="auto" />
+        )}
 
         {/* Compact Floating Music Player (available immediately on cover and inside invitation) */}
         {!disableMusic && (
@@ -439,12 +483,10 @@ export default function IvoryLatteTemplate({
           {isDesktopViewport && (
             <div aria-hidden="true" className="absolute inset-0">
               {weddingData.assets.coverVideoUrl ? (
-                <video
+                <AutoPlayVideo
                   src={weddingData.assets.coverVideoUrl}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
+                  playTrigger={isDesktopViewport}
+                  resumeSignal={!coverOpen}
                   style={weddingData.assets.coverPhotoStyle}
                   className={`absolute inset-0 h-full w-full object-cover opacity-55 ${weddingData.assets.coverPhotoFilterClass || ''}`}
                 />
