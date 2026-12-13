@@ -20,7 +20,7 @@ export default function Testimonials() {
             Dipercaya Oleh Ribuan Pasangan
           </h2>
           <p className="text-slate-600 font-sans-body text-base sm:text-lg">
-            Dengar cerita mereka yang telah membagikan momen bahagia secara elegan bersama Invitory.
+            Dengar cerita mereka yang telah membagikan momen bahagia secara elegan bersama Ivitory.
           </p>
         </div>
 

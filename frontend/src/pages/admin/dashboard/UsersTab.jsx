@@ -428,7 +428,7 @@ export default function UsersTab({ mode = 'customers', showToast }) {
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder={
-                    isAdminsMode ? 'Contoh: Staf Admin Invitory' : 'Contoh: Budi & Siti'
+                    isAdminsMode ? 'Contoh: Staf Admin Ivitory' : 'Contoh: Budi & Siti'
                   }
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-purple-500"
                 />
@@ -441,7 +441,7 @@ export default function UsersTab({ mode = 'customers', showToast }) {
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  placeholder={isAdminsMode ? 'admin@invitory.id' : 'pelanggan@email.com'}
+                  placeholder={isAdminsMode ? 'admin@ivitory.id' : 'pelanggan@email.com'}
                   className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 focus:outline-none focus:border-purple-500"
                 />
               </div>

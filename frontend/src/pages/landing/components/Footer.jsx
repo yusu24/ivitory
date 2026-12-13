@@ -5,8 +5,8 @@ import { getSavedFooterSettings } from '../../admin/dashboard/LandingTab';
 
 export default function Footer() {
   const { data: brandData } = useLandingContent();
-  const siteName = brandData?.site_name || 'Invitory';
-  const logoUrl = brandData?.logo_url;
+  const siteName = brandData?.site_name || 'Ivitory';
+  const logoUrl = brandData?.logo_url || '/brand/ivitory-logo-color.png';
   const [logoError, setLogoError] = useState(false);
   const [footerSettings, setFooterSettings] = useState(getSavedFooterSettings);
 

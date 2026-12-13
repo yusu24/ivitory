@@ -35,7 +35,7 @@ export const DEFAULT_FOOTER_SETTINGS = {
   whatsappMessage: 'Halo kak, saya ingin tanya seputar pembuatan undangan digital',
   showFloatingWa: true,
   instagramUrl: 'https://instagram.com',
-  copyrightText: '© 2026 Invitory Digital Studio. All rights reserved.',
+  copyrightText: '© 2026 Ivitory Digital Studio. All rights reserved.',
   bottomTagline: 'Dibuat dengan penuh cinta untuk momen bahagia Anda',
 };
 
@@ -56,7 +56,11 @@ export function getSavedFooterSettings() {
   try {
     const saved = localStorage.getItem('invitory_footer_settings');
     if (saved) {
-      return { ...DEFAULT_FOOTER_SETTINGS, ...JSON.parse(saved) };
+      const merged = { ...DEFAULT_FOOTER_SETTINGS, ...JSON.parse(saved) };
+      if (merged.copyrightText === '© 2026 Invitory Digital Studio. All rights reserved.') {
+        merged.copyrightText = DEFAULT_FOOTER_SETTINGS.copyrightText;
+      }
+      return merged;
     }
   } catch {
     // ignore

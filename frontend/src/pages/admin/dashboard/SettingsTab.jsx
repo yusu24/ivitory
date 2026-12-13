@@ -37,7 +37,7 @@ export default function SettingsTab({ showToast }) {
   const fileInputRef = useRef(null);
   const faviconInputRef = useRef(null);
 
-  const [siteName, setSiteName] = useState('Invitory');
+  const [siteName, setSiteName] = useState('Ivitory');
   const [form, setForm] = useState(DEFAULT_SETTINGS);
   const [footerForm, setFooterForm] = useState(getSavedFooterSettings);
 
@@ -60,7 +60,7 @@ export default function SettingsTab({ showToast }) {
   };
 
   const handleRemoveLogo = async () => {
-    if (!confirm('Kembalikan logo website ke ikon default Invitory?')) return;
+    if (!confirm('Kembalikan logo website ke ikon default Ivitory?')) return;
     try {
       await deleteLogo.mutateAsync();
       showToast('Logo dikembalikan ke ikon default.');
@@ -95,7 +95,7 @@ export default function SettingsTab({ showToast }) {
     e.preventDefault();
     try {
       await updateBrand.mutateAsync({
-        site_name: siteName.trim() || 'Invitory',
+        site_name: siteName.trim() || 'Ivitory',
       });
       localStorage.setItem('invitory_footer_settings', JSON.stringify(footerForm));
       window.dispatchEvent(new Event('invitory:footer-updated'));
@@ -105,10 +105,10 @@ export default function SettingsTab({ showToast }) {
     }
   };
 
-  const logoUrl = brandData?.logo_url;
+  const logoUrl = brandData?.logo_url || '/brand/ivitory-logo-color.png';
   const faviconUrl = brandData?.favicon_url;
-  const effectiveFaviconUrl = faviconUrl || logoUrl || '/favicon.svg';
-  const displayBrand = siteName.trim() || 'Invitory';
+  const effectiveFaviconUrl = faviconUrl || '/favicon.png';
+  const displayBrand = siteName.trim() || 'Ivitory';
 
   return (
     <form onSubmit={handleSaveAll} className="space-y-6">
@@ -121,7 +121,7 @@ export default function SettingsTab({ showToast }) {
               <span>Pengaturan Logo, Icon Tab Browser &amp; Identitas Brand</span>
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Atur gambar logo utama, icon tab browser (favicon), dan nama brand (default: <strong>Invitory</strong>).
+              Atur gambar logo utama, icon tab browser (favicon), dan nama brand (default: <strong>Ivitory</strong>).
             </p>
           </div>
         </div>
@@ -267,7 +267,7 @@ export default function SettingsTab({ showToast }) {
               type="text"
               value={siteName}
               onChange={(e) => setSiteName(e.target.value)}
-              placeholder="Invitory"
+              placeholder="Ivitory"
               className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:border-purple-500"
             />
             <p className="text-[11px] text-slate-500 mt-1">
@@ -440,7 +440,7 @@ export default function SettingsTab({ showToast }) {
               type="text"
               value={form.bcaAccount}
               onChange={(e) => setForm({ ...form, bcaAccount: e.target.value })}
-              placeholder="1234567890 - PT Invitory Digital"
+              placeholder="1234567890 - PT Ivitory Digital"
               className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-purple-500"
             />
           </div>
@@ -453,7 +453,7 @@ export default function SettingsTab({ showToast }) {
               type="text"
               value={form.mandiriAccount}
               onChange={(e) => setForm({ ...form, mandiriAccount: e.target.value })}
-              placeholder="1234567890 - PT Invitory Digital"
+              placeholder="1234567890 - PT Ivitory Digital"
               className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-xs text-slate-800 focus:outline-none focus:border-purple-500"
             />
           </div>

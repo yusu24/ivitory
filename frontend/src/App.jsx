@@ -19,7 +19,12 @@ function App() {
   useEffect(() => {
     if (brandData) {
       applyFaviconToDocument(brandData);
-      if (brandData.site_name && document.title === 'Undangan Pernikahan') {
+      if (
+        brandData.site_name &&
+        (document.title === 'Undangan Pernikahan' ||
+          document.title.startsWith('Ivitory') ||
+          document.title.startsWith('Invitory'))
+      ) {
         document.title = `${brandData.site_name} — Undangan Digital`;
       }
     }

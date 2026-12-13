@@ -215,8 +215,8 @@ export default function AdminDashboardPage() {
     </div>
   );
 
-  const siteName = brandData?.site_name || 'Invitory';
-  const logoUrl = brandData?.logo_url;
+  const siteName = brandData?.site_name || 'Ivitory';
+  const logoUrl = brandData?.logo_url || '/brand/ivitory-logo-color.png';
   const activeNavLabel =
     visibleNavItems.find((i) => i.id === activeTab)?.label || 'Dashboard';
 
@@ -368,7 +368,7 @@ export default function AdminDashboardPage() {
                       {user?.name || 'Administrator'}
                     </p>
                     <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                      {user?.email || 'admin@invitory.com'}
+                      {user?.email || 'admin@ivitory.com'}
                     </p>
                     <div className="mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200/70">
                       <ShieldCheck className="w-3 h-3" />

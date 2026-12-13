@@ -196,7 +196,7 @@ export const FEATURES_DATA = [
   {
     id: 'feat-3',
     title: 'Background Musik Auto-Play',
-    description: 'Sambut tamu dengan alunan lagu romantis pilihan sendiri atau koleksi playlist eksklusif Invitory.',
+    description: 'Sambut tamu dengan alunan lagu romantis pilihan sendiri atau koleksi playlist eksklusif Ivitory.',
     iconName: 'Music',
     tag: 'Audio Player',
     previewType: 'music',
@@ -290,7 +290,7 @@ export const INITIAL_WISHES = [
 
 export const FAQ_DATA = [
   {
-    question: 'Berapa lama proses pembuatan undangan digital di Invitory?',
+    question: 'Berapa lama proses pembuatan undangan digital di Ivitory?',
     answer:
       'Hanya butuh 3 hingga 5 menit! Anda cukup memilih tema favorit, mengisi informasi acara dan nama pengantin/tuan rumah, lalu undangan langsung siap disebarkan.',
   },
@@ -302,7 +302,7 @@ export const FAQ_DATA = [
   {
     question: 'Bagaimana cara menyebarkan undangan ke pesan WhatsApp?',
     answer:
-      'Sistem Invitory menyediakan fitur auto-generate pesan WhatsApp dengan nama tamu kustom (misal: Yth. Bpk/Ibu Ahmad). Tinggal klik 1 tombol langsung terhubung ke WhatsApp.',
+      'Sistem Ivitory menyediakan fitur auto-generate pesan WhatsApp dengan nama tamu kustom (misal: Yth. Bpk/Ibu Ahmad). Tinggal klik 1 tombol langsung terhubung ke WhatsApp.',
   },
   {
     question: 'Apakah tamu perlu mengunduh aplikasi untuk membuka undangan?',

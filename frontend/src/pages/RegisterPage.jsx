@@ -29,13 +29,14 @@ export default function RegisterPage() {
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [googleNotice, setGoogleNotice] = useState(false);
 
-  const siteName = brandData?.site_name || 'Invitory';
-  const logoUrl = brandData?.logo_url;
-  const [logoError, setLogoError] = useState(false);
+  const siteName = brandData?.site_name || 'Ivitory';
+  const mobileLogoUrl = brandData?.logo_url || '/brand/ivitory-logo-color.png';
+  const [whiteLogoError, setWhiteLogoError] = useState(false);
+  const [mobileLogoError, setMobileLogoError] = useState(false);
 
   useEffect(() => {
-    setLogoError(false);
-  }, [logoUrl]);
+    setMobileLogoError(false);
+  }, [mobileLogoUrl]);
 
   const {
     register,
@@ -74,12 +75,12 @@ export default function RegisterPage() {
         {/* Top Branding */}
         <div className="relative z-10">
           <Link to="/" className="inline-flex items-center gap-3 group">
-            {logoUrl && !logoError ? (
+            {!whiteLogoError ? (
               <img
-                src={logoUrl}
+                src="/brand/ivitory-logo-white.png"
                 alt={siteName}
-                onError={() => setLogoError(true)}
-                className="h-10 w-auto max-w-[180px] object-contain brightness-0 invert"
+                onError={() => setWhiteLogoError(true)}
+                className="h-10 sm:h-11 w-auto max-w-[190px] object-contain"
               />
             ) : (
               <>
@@ -187,11 +188,12 @@ export default function RegisterPage() {
           {/* Mobile Logo Only */}
           <div className="lg:hidden mb-6 text-center">
             <Link to="/" className="inline-flex items-center gap-2.5">
-              {logoUrl ? (
+              {mobileLogoUrl && !mobileLogoError ? (
                 <img
-                  src={logoUrl}
+                  src={mobileLogoUrl}
                   alt={siteName}
-                  className="h-10 w-auto max-w-[160px] object-contain mx-auto"
+                  onError={() => setMobileLogoError(true)}
+                  className="h-10 w-auto max-w-[170px] object-contain mx-auto"
                 />
               ) : (
                 <>

@@ -1,10 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUp } from 'lucide-react';
 import { BotanicalCorner, DiamondDivider, CircularTextSeal } from './MonochromeOrnaments';
 import { getInvitationTexts, getPhotoSlotConfig } from '../utils/templateConfig';
+import { useLandingContent } from '../../../hooks/useBrandSettings';
 
 export default function FooterSection({ invitation, onScrollToTop }) {
+  const { data: brandData } = useLandingContent();
+  const brandName = brandData?.site_name || 'Ivitory';
+  const [logoError, setLogoError] = useState(false);
+  const isDarkFooter = false;
+  const footerLogoUrl = isDarkFooter
+    ? '/brand/ivitory-logo-white.png'
+    : '/brand/ivitory-logo-black.png';
   const texts = getInvitationTexts(invitation);
   const coverPhotoCfg = getPhotoSlotConfig(invitation, 'cover');
 
@@ -92,6 +100,33 @@ export default function FooterSection({ invitation, onScrollToTop }) {
 
         <div className="mt-14 pt-6 border-t border-zinc-200/80 text-[10px] font-clean-sans tracking-[0.25em] uppercase text-zinc-400">
           Personal Wedding Invitation &bull; {brideName} &amp; {groomName} &bull; Haute Atelier Monochrome Edition
+        </div>
+
+        {/* Ivitory Brand Attribution (Black Logo for Light Paper Footer) */}
+        <div className="mt-8 pt-6 border-t border-zinc-200/70 flex flex-col items-center gap-2.5">
+          <p className="text-[10px] font-clean-sans tracking-[0.24em] uppercase text-zinc-400">
+            Digital Invitation by
+          </p>
+          <a
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={brandName}
+            className="inline-flex items-center justify-center py-1 px-2 hover:opacity-80 transition-opacity"
+          >
+            {!logoError ? (
+              <img
+                src={footerLogoUrl}
+                alt={brandName}
+                onError={() => setLogoError(true)}
+                className="h-8 sm:h-9 w-auto object-contain select-none"
+              />
+            ) : (
+              <span className="text-sm font-semibold tracking-[0.24em] uppercase text-zinc-900">
+                {brandName}
+              </span>
+            )}
+          </a>
         </div>
       </motion.div>
     </footer>

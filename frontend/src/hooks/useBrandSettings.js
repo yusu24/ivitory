@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import api, { ensureCsrfCookie } from '../lib/axios';
 
-const BRAND_CACHE_KEY = 'invitory_brand_cache_v2';
+const BRAND_CACHE_KEY = 'ivitory_brand_cache_v3';
 
 export function resolveMediaUrl(url) {
   if (!url || typeof url !== 'string') return url;
@@ -53,7 +53,7 @@ function getCachedBrand() {
 
 export function applyFaviconToDocument(data) {
   if (typeof document === 'undefined' || !data) return;
-  const href = resolveMediaUrl(data.favicon_url || data.logo_url) || '/favicon.svg';
+  const href = resolveMediaUrl(data.favicon_url || data.logo_url) || '/favicon.png';
   let link = document.querySelector("link[rel~='icon']");
   if (!link) {
     link = document.createElement('link');

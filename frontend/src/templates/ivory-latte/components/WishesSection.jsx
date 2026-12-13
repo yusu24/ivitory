@@ -13,10 +13,13 @@ export function WishesSection({
   aboveIsMoment = false,
 }) {
   const { data: brandData } = useLandingContent();
-  const brandName = brandData?.site_name || 'Invitory';
-  const brandLogoUrl = brandData?.logo_url || brandData?.favicon_url || '';
+  const brandName = brandData?.site_name || 'Ivitory';
   const theme = weddingData.theme;
   const wishesTheme = theme.sections.wishes;
+  const footerLogoUrl = wishesTheme.isDark
+    ? '/brand/ivitory-logo-white.png'
+    : '/brand/ivitory-logo-black.png';
+  const [logoError, setLogoError] = useState(false);
   const topTransitionFrom = aboveIsMoment ? wishesTheme.bg : aboveBg || wishesTheme.bg;
   const hasTopTransition = topTransitionFrom !== wishesTheme.bg;
   const prefersReducedMotion = useReducedMotion();
@@ -414,7 +417,7 @@ export function WishesSection({
           <span>Kembali ke Atas</span>
         </button>
 
-        {/* Subtle Invitory Brand Attribution (Logo Only, Monochrome Theme-Aware) */}
+        {/* Subtle Ivitory Brand Attribution (Uses Black or White Logo Matching Footer Background) */}
         <div
           style={{ borderColor: wishesTheme.divider }}
           className="mt-8 pt-6 border-t flex flex-col items-center gap-2.5"
@@ -432,17 +435,12 @@ export function WishesSection({
             aria-label={brandName}
             className="inline-flex items-center justify-center py-1 px-2 hover:opacity-80 transition-opacity"
           >
-            {brandLogoUrl ? (
+            {!logoError ? (
               <img
-                src={brandLogoUrl}
+                src={footerLogoUrl}
                 alt={brandName}
-                style={{
-                  filter: wishesTheme.isDark
-                    ? 'grayscale(1) invert(1) contrast(1.5)'
-                    : 'grayscale(1) contrast(1.45) brightness(0.95)',
-                  mixBlendMode: wishesTheme.isDark ? 'screen' : 'multiply',
-                }}
-                className="h-9 sm:h-10 w-auto object-contain select-none"
+                onError={() => setLogoError(true)}
+                className="h-8 sm:h-9 w-auto object-contain select-none"
               />
             ) : (
               <span

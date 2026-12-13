@@ -271,7 +271,7 @@ function CropMarksOverlay({ isSpread = false, folds = [] }) {
  */
 function ScannableQrBox({ url, label, sublabel, dark = false }) {
   const [imgError, setImgError] = useState(false);
-  const encoded = encodeURIComponent(url || 'https://invitory.id');
+  const encoded = encodeURIComponent(url || 'https://ivitory.id');
   const qrSrc = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=0&color=09090b&bgcolor=ffffff&data=${encoded}`;
 
   return (
@@ -407,7 +407,7 @@ export default function PhysicalPrintSuite({ invitation, embeddedInDashboard = f
   const onlineInvitationUrl =
     typeof window !== 'undefined'
       ? `${window.location.origin}/${slug}`
-      : `https://invitory.id/${slug}`;
+      : `https://ivitory.id/${slug}`;
   const mapsUrl =
     invitation?.resepsi_map_url ||
     invitation?.akad_map_url ||

@@ -16,14 +16,14 @@ import { useLandingContent } from '../../../hooks/useBrandSettings';
 
 export default function Navbar({ onOpenCreateModal }) {
   const { user, logout } = useAuth();
-  const { data: brandData, isLoading: brandLoading } = useLandingContent();
+  const { data: brandData } = useLandingContent();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
 
-  const siteName = brandData?.site_name || 'Invitory';
-  const logoUrl = brandData?.logo_url;
+  const siteName = brandData?.site_name || 'Ivitory';
+  const logoUrl = brandData?.logo_url || '/brand/ivitory-logo-color.png';
   const [logoError, setLogoError] = useState(false);
 
   useEffect(() => {
@@ -52,9 +52,7 @@ export default function Navbar({ onOpenCreateModal }) {
         }`}
       >
         <Link to="/" className="flex items-center gap-2 group min-h-[36px]">
-          {brandLoading && !brandData ? (
-            <div className="h-9 w-28 rounded-lg bg-slate-200/50 animate-pulse" />
-          ) : logoUrl && !logoError ? (
+          {logoUrl && !logoError ? (
             <img
               src={logoUrl}
               alt={siteName}

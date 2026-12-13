@@ -11,7 +11,7 @@ class LandingContentResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
-            'site_name' => $this->site_name ?: 'Invitory',
+            'site_name' => $this->site_name ?: 'Ivitory',
             'logo_url' => $this->logo_path ? asset('storage/' . $this->logo_path) : null,
             'favicon_url' => $this->favicon_path ? asset('storage/' . $this->favicon_path) : null,
             'hero_eyebrow' => $this->hero_eyebrow,

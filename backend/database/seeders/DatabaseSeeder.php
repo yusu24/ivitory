@@ -24,9 +24,9 @@ class DatabaseSeeder extends Seeder
 
         if (LandingContent::count() === 0) {
             LandingContent::create([
-                'site_name' => 'Invitory',
-                'logo_path' => 'brand/aeFZ5C3G4NYUdiDISxtfu2Www7nZ06izGgLkTvTE.png',
-                'favicon_path' => 'brand/YzREQjuI8PI73vMoG0mZH1ssJ6623h4565PTClMO.png',
+                'site_name' => 'Ivitory',
+                'logo_path' => 'brand/ivitory-logo-color.png',
+                'favicon_path' => 'brand/ivitory-favicon.png',
                 'hero_eyebrow' => 'Undangan Digital',
                 'hero_title' => 'Rayakan hari bahagiamu dengan undangan yang kekinian & intim',
                 'hero_subtitle' => 'Buat undangan pernikahan digital dalam hitungan menit. Elegan, personal untuk setiap tamu, lengkap dengan RSVP, galeri, dan cerita cintamu.',

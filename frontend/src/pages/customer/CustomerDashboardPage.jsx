@@ -239,8 +239,8 @@ export default function CustomerDashboardPage() {
     </div>
   );
 
-  const siteName = brandData?.site_name || 'Invitory';
-  const logoUrl = brandData?.logo_url;
+  const siteName = brandData?.site_name || 'Ivitory';
+  const logoUrl = brandData?.logo_url || '/brand/ivitory-logo-color.png';
   const activeTabLabel =
     TABS.find((t) => t.id === activeTab)?.label || 'Studio Undangan';
 
@@ -396,7 +396,7 @@ export default function CustomerDashboardPage() {
                       {user?.name || 'Pelanggan'}
                     </p>
                     <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                      {user?.email || 'user@invitory.com'}
+                      {user?.email || 'user@ivitory.com'}
                     </p>
                     <div className="mt-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold bg-purple-50 text-purple-700 border border-purple-200/70">
                       <span>

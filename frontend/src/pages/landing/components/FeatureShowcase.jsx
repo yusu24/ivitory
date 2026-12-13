@@ -200,7 +200,7 @@ export default function FeatureShowcase() {
                   <h4 className="font-serif-title italic font-semibold text-slate-900 text-lg">
                     A Thousand Years (Piano)
                   </h4>
-                  <p className="text-xs text-slate-500 font-sans-body mt-0.5">Preset Audio Romantis Invitory</p>
+                  <p className="text-xs text-slate-500 font-sans-body mt-0.5">Preset Audio Romantis Ivitory</p>
                 </div>
                 <button
                   onClick={() => setIsPlayingDemoMusic(!isPlayingDemoMusic)}
