@@ -48,6 +48,7 @@ export const DEFAULT_CUSTOM_TEXTS = {
   // 2. Hero Section
   hero_badge: 'WALIMATUL ‘URS',
   hero_subtitle: 'THE WEDDING CELEBRATION OF',
+  hero_date_display: '',
   hero_divider_text: 'TWO HEARTS • ONE JOURNEY',
 
   // 3. Quote & Ayat Suci
@@ -86,8 +87,10 @@ export const DEFAULT_CUSTOM_TEXTS = {
     "Dengan memohon rahmat dan ridho Allah Subhanahu Wa Ta'ala, kami mengundang Anda untuk hadir pada:",
   akad_title: 'Akad Nikah',
   akad_subtitle: 'Ikrar Suci Pernikahan',
+  akad_date_display: '',
   resepsi_title: 'Resepsi Pernikahan',
   resepsi_subtitle: 'Perayaan & Ramah Tamah',
+  resepsi_date_display: '',
   dress_code_title: 'PANDUAN BUSANA (ATELIER DRESS CODE)',
   dress_code_text:
     'Klik palet warna di bawah ini untuk melihat inspirasi keselarasan busana tamu undangan:',
@@ -192,7 +195,12 @@ export function getInvitationTexts(invitation) {
       }
       continue;
     }
-    if (key === 'gift_intro_text') {
+    if (
+      key === 'gift_intro_text' ||
+      key === 'hero_date_display' ||
+      key === 'akad_date_display' ||
+      key === 'resepsi_date_display'
+    ) {
       if (Object.prototype.hasOwnProperty.call(custom, key) && custom[key] !== undefined) {
         merged[key] = custom[key] ?? '';
       }

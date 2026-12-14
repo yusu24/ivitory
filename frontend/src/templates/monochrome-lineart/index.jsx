@@ -14,7 +14,7 @@ import FooterSection from './components/FooterSection';
 import MusicPlayer from './components/MusicPlayer';
 import BottomNav from './components/BottomNav';
 import { AmbientMonochromeParticles, EditorialMarquee } from './components/MonochromeOrnaments';
-import { getSectionVisibility } from './utils/templateConfig';
+import { getInvitationTexts, getSectionVisibility } from './utils/templateConfig';
 
 import './style.css';
 
@@ -46,6 +46,7 @@ export default function MonochromeLineartTemplate({
 
   // Section visibility flags
   const vis = getSectionVisibility(invitation);
+  const texts = getInvitationTexts(invitation);
 
   useEffect(() => {
     if (initialOpenRsvp && !isOpen && onOpen) {
@@ -161,6 +162,7 @@ export default function MonochromeLineartTemplate({
           {vis.show_countdown && (
             <CountdownSection
               weddingDateISO={invitation?.akad_date || invitation?.resepsi_date}
+              displayDate={texts.hero_date_display}
               brideName={brideName}
               groomName={groomName}
             />

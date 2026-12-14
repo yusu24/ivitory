@@ -33,14 +33,17 @@ export default function EventDetails({ invitation, showDresscode = true }) {
       badge: 'SACRED VOWS • AGENDA 01',
       title: texts.akad_title,
       subtitle: texts.akad_subtitle,
-      date: invitation?.akad_date
-        ? new Date(invitation.akad_date).toLocaleDateString('id-ID', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          })
-        : 'Senin, 18 Januari 2027',
+      date:
+        texts.akad_date_display && String(texts.akad_date_display).trim() !== ''
+          ? String(texts.akad_date_display).trim()
+          : invitation?.akad_date
+            ? new Date(invitation.akad_date).toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })
+            : 'Senin, 18 Januari 2027',
       time: `${invitation?.akad_time?.slice(0, 5) || '08:00'} WIB - Selesai`,
       venue: akadLocation,
       address: akadAddress,
@@ -53,21 +56,24 @@ export default function EventDetails({ invitation, showDresscode = true }) {
       badge: 'ROYAL BANQUET • AGENDA 02',
       title: texts.resepsi_title,
       subtitle: texts.resepsi_subtitle,
-      date: invitation?.resepsi_date
-        ? new Date(invitation.resepsi_date).toLocaleDateString('id-ID', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          })
-        : invitation?.akad_date
-        ? new Date(invitation.akad_date).toLocaleDateString('id-ID', {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          })
-        : 'Senin, 18 Januari 2027',
+      date:
+        texts.resepsi_date_display && String(texts.resepsi_date_display).trim() !== ''
+          ? String(texts.resepsi_date_display).trim()
+          : invitation?.resepsi_date
+            ? new Date(invitation.resepsi_date).toLocaleDateString('id-ID', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+              })
+            : invitation?.akad_date
+              ? new Date(invitation.akad_date).toLocaleDateString('id-ID', {
+                  weekday: 'long',
+                  day: 'numeric',
+                  month: 'long',
+                  year: 'numeric',
+                })
+              : 'Senin, 18 Januari 2027',
       time: `${invitation?.resepsi_time?.slice(0, 5) || '11:00'} WIB - Selesai`,
       venue: resepsiLocation,
       address: resepsiAddress,

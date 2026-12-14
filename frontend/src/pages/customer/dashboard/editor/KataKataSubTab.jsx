@@ -186,6 +186,12 @@ export default function KataKataSubTab({ invitation, showToast }) {
             value={texts.hero_subtitle}
             onChange={(v) => handleChange('hero_subtitle', v)}
           />
+          <TextField
+            label="Tanggal Tampilan Awal Sampul & Hero (Opsional)"
+            value={texts.hero_date_display}
+            onChange={(v) => handleChange('hero_date_display', v)}
+            placeholder="Kosongkan untuk otomatis, atau ketik misal: 20 - 21 Maret 2027"
+          />
           {isIvoryLatte && (
             <TextField
               label="Teks Panah Bawah Hero"
@@ -401,6 +407,18 @@ export default function KataKataSubTab({ invitation, showToast }) {
             label={isIvoryLatte ? 'Label Acara 2 (Resepsi)' : 'Judul Kartu Acara 2 (Resepsi)'}
             value={texts.resepsi_title}
             onChange={(v) => handleChange('resepsi_title', v)}
+          />
+          <TextField
+            label="Teks Tanggal Akad Kustom (Opsional)"
+            value={texts.akad_date_display}
+            onChange={(v) => handleChange('akad_date_display', v)}
+            placeholder="Kosongkan untuk otomatis dari Tanggal Akad"
+          />
+          <TextField
+            label="Teks Tanggal Resepsi Kustom (Opsional)"
+            value={texts.resepsi_date_display}
+            onChange={(v) => handleChange('resepsi_date_display', v)}
+            placeholder="Kosongkan untuk otomatis dari Tanggal Resepsi"
           />
           {isIvoryLatte ? (
             <>

@@ -18,20 +18,46 @@ export default function AcaraSubTab({ invitation, showToast }) {
     setForm(toForm(invitation));
   }, [invitation]);
 
+  const buildPayload = (state) => {
+    const { hero_date_display, akad_date_display, resepsi_date_display, ...rest } = state;
+    return {
+      ...rest,
+      custom_texts: {
+        hero_date_display: hero_date_display ?? '',
+        akad_date_display: akad_date_display ?? '',
+        resepsi_date_display: resepsi_date_display ?? '',
+      },
+    };
+  };
+
   const handleSave = async () => {
-    await updateInvitation.mutateAsync(form);
+    await updateInvitation.mutateAsync(buildPayload(form));
     showToast('Perubahan data mempelai & acara berhasil disimpan!');
   };
 
   const handleQuickTogglePublish = async () => {
     const next = !form.is_published;
-    setForm((prev) => ({ ...prev, is_published: next }));
-    await updateInvitation.mutateAsync({ ...form, is_published: next });
+    const nextForm = { ...form, is_published: next };
+    setForm(nextForm);
+    await updateInvitation.mutateAsync(buildPayload(nextForm));
     showToast(
       next
         ? 'Undangan berhasil DITAYANGKAN (Publik)!'
         : 'Undangan diubah ke mode DRAFT.'
     );
+  };
+
+  const handlePickHeroDate = (isoDate) => {
+    if (!isoDate) return;
+    const parsed = new Date(`${isoDate}T00:00:00+07:00`);
+    if (Number.isNaN(parsed.getTime())) return;
+    const formatted = parsed.toLocaleDateString('id-ID', {
+      weekday: 'long',
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    });
+    setForm((prev) => ({ ...prev, hero_date_display: formatted }));
   };
 
   return (
@@ -182,18 +208,71 @@ export default function AcaraSubTab({ invitation, showToast }) {
         </div>
       </div>
 
+      {/* Tanggal Tampilan Awal (Sampul, Hero & Save The Date) */}
+      <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 className="font-semibold text-purple-600 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
+              <Calendar className="w-3.5 h-3.5 text-purple-500" />
+              Tanggal Tampilan Awal (Sampul, Hero &amp; Save The Date)
+            </h4>
+            <p className="text-[11px] text-slate-500 mt-0.5">
+              Atur tanggal atau teks tanggal yang tampil di halaman depan (terpisah dari tanggal Akad &amp; Resepsi). Kosongkan jika ingin otomatis mengikuti Tanggal Akad.
+            </p>
+          </div>
+          {form.hero_date_display && (
+            <button
+              type="button"
+              onClick={() => setForm({ ...form, hero_date_display: '' })}
+              className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold text-slate-600 cursor-pointer"
+            >
+              Ikut Tanggal Akad
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+          <div className="md:col-span-2">
+            <Field label="Teks Tanggal Tampilan Awal (Bebas / Rentang Tanggal)">
+              <input
+                type="text"
+                value={form.hero_date_display}
+                onChange={(e) => setForm({ ...form, hero_date_display: e.target.value })}
+                placeholder="Kosongkan untuk otomatis, atau ketik misal: 20 - 21 Maret 2027"
+                className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800"
+              />
+            </Field>
+          </div>
+          <Field label="Atau Pilih Tanggal dari Kalender">
+            <input
+              type="date"
+              onChange={(e) => handlePickHeroDate(e.target.value)}
+              className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800"
+            />
+          </Field>
+        </div>
+      </div>
+
       {/* Akad / Acara Utama */}
       <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-4">
         <h4 className="font-semibold text-indigo-600 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
           <Calendar className="w-3.5 h-3.5 text-indigo-500" />
           Akad Nikah / Acara Utama
         </h4>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <Field label="Tanggal Akad">
             <input
               type="date"
               value={form.akad_date}
               onChange={(e) => setForm({ ...form, akad_date: e.target.value })}
+              className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800"
+            />
+          </Field>
+          <Field label="Teks Tanggal Akad Kustom (Opsional)">
+            <input
+              type="text"
+              value={form.akad_date_display}
+              onChange={(e) => setForm({ ...form, akad_date_display: e.target.value })}
+              placeholder="Kosongkan untuk otomatis dari Tanggal Akad"
               className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800"
             />
           </Field>
@@ -243,15 +322,24 @@ export default function AcaraSubTab({ invitation, showToast }) {
         </h4>
         {isIvoryLatte && (
           <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-            Pada tema <strong>Ivory &amp; Latte Editorial</strong>, Akad &amp; Resepsi ditampilkan dalam satu seksi perayaan (The Celebration). Jika Nama Tempat / Alamat Resepsi diisi, lokasi tersebut akan diprioritaskan sebagai lokasi acara utama.
+            Pada tema <strong>Ivory &amp; Latte Editorial</strong>, Akad &amp; Resepsi ditampilkan dalam satu seksi perayaan (The Celebration). Tanggal &amp; waktu Akad dan Resepsi dapat diisi berbeda dan akan tampil di masing-masing kolom. Jika Nama Tempat / Alamat Resepsi diisi, lokasi tersebut akan diprioritaskan sebagai lokasi acara utama.
           </p>
         )}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <Field label="Tanggal Resepsi">
             <input
               type="date"
               value={form.resepsi_date}
               onChange={(e) => setForm({ ...form, resepsi_date: e.target.value })}
+              className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800"
+            />
+          </Field>
+          <Field label="Teks Tanggal Resepsi Kustom (Opsional)">
+            <input
+              type="text"
+              value={form.resepsi_date_display}
+              onChange={(e) => setForm({ ...form, resepsi_date_display: e.target.value })}
+              placeholder="Kosongkan untuk otomatis dari Tanggal Resepsi"
               className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800"
             />
           </Field>
@@ -330,6 +418,10 @@ function Field({ label, children }) {
 }
 
 function toForm(invitation) {
+  const custom =
+    invitation.custom_texts && typeof invitation.custom_texts === 'object'
+      ? invitation.custom_texts
+      : {};
   return {
     template_id: invitation.template_id ?? invitation.template?.id ?? 1,
     slug: invitation.slug ?? '',
@@ -340,12 +432,15 @@ function toForm(invitation) {
     bride_nickname: invitation.bride_nickname ?? '',
     bride_parents: invitation.bride_parents ?? '',
     opening_text: invitation.opening_text || getDefaultOpeningText(invitation),
+    hero_date_display: custom.hero_date_display ?? '',
     akad_date: invitation.akad_date ?? '',
+    akad_date_display: custom.akad_date_display ?? '',
     akad_time: invitation.akad_time?.slice(0, 5) ?? '',
     akad_location: invitation.akad_location ?? '',
     akad_address: invitation.akad_address ?? '',
     akad_map_url: invitation.akad_map_url ?? '',
     resepsi_date: invitation.resepsi_date ?? '',
+    resepsi_date_display: custom.resepsi_date_display ?? '',
     resepsi_time: invitation.resepsi_time?.slice(0, 5) ?? '',
     resepsi_location: invitation.resepsi_location ?? '',
     resepsi_address: invitation.resepsi_address ?? '',

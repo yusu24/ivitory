@@ -5,6 +5,7 @@ import { DiamondDivider, BotanicalCorner } from './MonochromeOrnaments';
 
 export default function CountdownSection({
   weddingDateISO,
+  displayDate,
   brideName = 'Kirana Larasati',
   groomName = 'Arjuna Pratama',
 }) {
@@ -108,7 +109,7 @@ export default function CountdownSection({
             Save The Date
           </h2>
           <p className="text-xs sm:text-sm font-clean-sans text-zinc-600 tracking-widest uppercase mt-2 font-medium">
-            {formattedDate}
+            {displayDate && String(displayDate).trim() !== '' ? String(displayDate).trim() : formattedDate}
           </p>
 
           <DiamondDivider className="max-w-xs mx-auto my-5" text="COUNTDOWN" />

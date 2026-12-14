@@ -63,13 +63,16 @@ export default function CoverGate({
   const monogram = `${brideShort.charAt(0)} & ${groomShort.charAt(0)}`;
 
   const eventDateRaw = invitation?.akad_date || invitation?.resepsi_date || '2027-01-18';
-  const formattedDate = new Date(eventDateRaw)
-    .toLocaleDateString('id-ID', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    })
-    .toUpperCase();
+  const formattedDate =
+    texts.hero_date_display && String(texts.hero_date_display).trim() !== ''
+      ? String(texts.hero_date_display).trim().toUpperCase()
+      : new Date(eventDateRaw)
+          .toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          })
+          .toUpperCase();
 
   const handleMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();

@@ -283,13 +283,25 @@ export function buildWeddingData(invitation) {
   const monogram = `${brideShort.charAt(0).toUpperCase()} & ${groomShort.charAt(0).toUpperCase()}`;
 
   const akadDate = invitation.akad_date ? String(invitation.akad_date).trim().slice(0, 10) : '2027-03-21';
+  const resepsiDate = invitation.resepsi_date ? String(invitation.resepsi_date).trim().slice(0, 10) : akadDate;
   const akadTimeRaw = invitation.akad_time ? String(invitation.akad_time).slice(0, 5) : '08:00';
   const resepsiTimeRaw = invitation.resepsi_time
     ? String(invitation.resepsi_time).slice(0, 5)
     : '09:00';
 
-  const saveTheDateDisplay = formatDateLongId(akadDate).toUpperCase();
+  const saveTheDateDisplay =
+    custom.hero_date_display && String(custom.hero_date_display).trim() !== ''
+      ? String(custom.hero_date_display).trim()
+      : formatDateLongId(akadDate).toUpperCase();
   const heroDateDisplay = saveTheDateDisplay;
+  const akadDateDisplay =
+    custom.akad_date_display && String(custom.akad_date_display).trim() !== ''
+      ? String(custom.akad_date_display).trim()
+      : formatDateLongId(akadDate).toUpperCase();
+  const resepsiDateDisplay =
+    custom.resepsi_date_display && String(custom.resepsi_date_display).trim() !== ''
+      ? String(custom.resepsi_date_display).trim()
+      : formatDateLongId(resepsiDate).toUpperCase();
   const targetDateIsoWib = `${akadDate}T${akadTimeRaw}:00+07:00`;
 
   const isPreviewSample = invitation.slug === 'nadia-dimas' && !invitation.id;
@@ -489,12 +501,12 @@ export function buildWeddingData(invitation) {
       title: custom.event_title || WEDDING_DATA.celebration.title,
       akad: {
         label: (custom.akad_title || WEDDING_DATA.celebration.akad.label).toUpperCase(),
-        date: heroDateDisplay,
+        date: akadDateDisplay,
         time: akadTimeDisplay,
       },
       resepsi: {
         label: (custom.resepsi_title || WEDDING_DATA.celebration.resepsi.label).toUpperCase(),
-        date: heroDateDisplay,
+        date: resepsiDateDisplay,
         time: resepsiTimeDisplay,
       },
       venueName,

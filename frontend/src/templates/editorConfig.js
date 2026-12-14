@@ -24,6 +24,7 @@ export function isIvoryLatteInvitation(invitation) {
 export const IVORY_LATTE_DEFAULT_TEXTS = {
   // 1. Cover & Hero
   hero_subtitle: IVORY_LATTE_DEFAULTS.heroKicker,
+  hero_date_display: '',
   hero_scroll_label: 'Gulir ke bawah',
   cover_guest_label: 'Kepada Yth. Bapak/Ibu/Saudara/i',
   cover_button_text: 'Buka Undangan',
@@ -48,8 +49,10 @@ export const IVORY_LATTE_DEFAULT_TEXTS = {
   // 4. Celebration / Event Schedule
   event_title: IVORY_LATTE_DEFAULTS.celebration.title,
   akad_title: IVORY_LATTE_DEFAULTS.celebration.akad.label,
+  akad_date_display: '',
   akad_time_display: '',
   resepsi_title: IVORY_LATTE_DEFAULTS.celebration.resepsi.label,
+  resepsi_date_display: '',
   resepsi_time_display: '',
 
   // 5. RSVP / Attendance
@@ -126,6 +129,9 @@ export function getDefaultOpeningText(invitation) {
 }
 
 const OPTIONAL_CLEARABLE_KEYS = new Set([
+  'hero_date_display',
+  'akad_date_display',
+  'resepsi_date_display',
   'bride_quote',
   'groom_quote',
   'gift_subtitle',

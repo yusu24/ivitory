@@ -25,12 +25,15 @@ export default function Hero({ invitation, onScrollToNext }) {
   const monogram = `${brideShort.charAt(0)} & ${groomShort.charAt(0)}`;
 
   const eventDateRaw = invitation?.akad_date || invitation?.resepsi_date || '2027-02-14';
-  const formattedDate = new Date(eventDateRaw).toLocaleDateString('id-ID', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  const formattedDate =
+    texts.hero_date_display && String(texts.hero_date_display).trim() !== ''
+      ? String(texts.hero_date_display).trim()
+      : new Date(eventDateRaw).toLocaleDateString('id-ID', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        });
 
   const locationName = invitation?.akad_location || invitation?.resepsi_location || 'Jakarta Pusat';
   const heroPhotoSrc =
