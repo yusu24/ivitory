@@ -21,6 +21,7 @@ Route::middleware('auth:sanctum')->prefix('admin')->group(function () {
     Route::get('invitations', [AdminInvitationController::class, 'index']);
     Route::post('invitations', [AdminInvitationController::class, 'store']);
     Route::get('invitations/{invitation}', [AdminInvitationController::class, 'show']);
+    Route::post('invitations/{invitation}/duplicate', [AdminInvitationController::class, 'duplicate']);
     Route::put('invitations/{invitation}', [AdminInvitationController::class, 'update']);
     Route::delete('invitations/{invitation}', [AdminInvitationController::class, 'destroy']);
     Route::post('invitations/{invitation}/cover-photo', [AdminInvitationController::class, 'uploadCoverPhoto']);

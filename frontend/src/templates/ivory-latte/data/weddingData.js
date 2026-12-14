@@ -116,7 +116,7 @@ export const WEDDING_DATA = {
   },
   gift: {
     title: 'WEDDING GIFT',
-    subtitle: 'Tanda Kasih',
+    subtitle: '',
     description:
       'Doa restu Anda merupakan karunia yang sangat berarti bagi kami. Namun jika memberi adalah ungkapan tanda kasih, Anda dapat mengirimkan hadiah melalui:',
     accounts: [
@@ -226,8 +226,8 @@ export function buildWeddingData(invitation) {
       groom: { ...WEDDING_DATA.groom, roleLabel: 'Mempelai Pria' },
       gift: {
         ...WEDDING_DATA.gift,
-        buttonLabel: 'Kirim Tanda Kasih',
-        buttonCloseLabel: 'Tutup Tanda Kasih',
+        buttonLabel: 'Kirim Hadiah',
+        buttonCloseLabel: 'Tutup Hadiah',
         transferTabLabel: 'Transfer Bank',
         physicalTabLabel: 'Kirim Kado',
       },
@@ -532,10 +532,19 @@ export function buildWeddingData(invitation) {
     gallery,
     gift: {
       title: custom.gift_title || WEDDING_DATA.gift.title,
-      subtitle: resolveOptionalText(custom, 'gift_subtitle', WEDDING_DATA.gift.subtitle),
+      subtitle: (() => {
+        const resolved = resolveOptionalText(custom, 'gift_subtitle', WEDDING_DATA.gift.subtitle);
+        return resolved === 'Tanda Kasih' ? '' : resolved;
+      })(),
       description: resolveOptionalText(custom, 'gift_intro_text', WEDDING_DATA.gift.description),
-      buttonLabel: custom.gift_button_label || 'Kirim Tanda Kasih',
-      buttonCloseLabel: custom.gift_button_close_label || 'Tutup Tanda Kasih',
+      buttonLabel:
+        !custom.gift_button_label || custom.gift_button_label === 'Kirim Tanda Kasih'
+          ? 'Kirim Hadiah'
+          : custom.gift_button_label,
+      buttonCloseLabel:
+        !custom.gift_button_close_label || custom.gift_button_close_label === 'Tutup Tanda Kasih'
+          ? 'Tutup Hadiah'
+          : custom.gift_button_close_label,
       transferTabLabel: custom.gift_transfer_tab_label || 'Transfer Bank',
       physicalTabLabel: custom.gift_physical_tab_label || 'Kirim Kado',
       accounts,

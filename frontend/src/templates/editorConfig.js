@@ -62,8 +62,8 @@ export const IVORY_LATTE_DEFAULT_TEXTS = {
   gift_title: IVORY_LATTE_DEFAULTS.gift.title,
   gift_subtitle: IVORY_LATTE_DEFAULTS.gift.subtitle,
   gift_intro_text: IVORY_LATTE_DEFAULTS.gift.description,
-  gift_button_label: 'Kirim Tanda Kasih',
-  gift_button_close_label: 'Tutup Tanda Kasih',
+  gift_button_label: 'Kirim Hadiah',
+  gift_button_close_label: 'Tutup Hadiah',
   gift_transfer_tab_label: 'Transfer Bank',
   gift_physical_tab_label: 'Kirim Kado',
   physical_gift_title: IVORY_LATTE_DEFAULTS.gift.physicalGift.recipient,
@@ -170,6 +170,16 @@ export function getTemplateTexts(invitation) {
     String(invitation.opening_text).trim() !== ''
   ) {
     merged.opening_text = invitation.opening_text;
+  }
+
+  if (merged.gift_subtitle === 'Tanda Kasih') {
+    merged.gift_subtitle = '';
+  }
+  if (merged.gift_button_label === 'Kirim Tanda Kasih') {
+    merged.gift_button_label = 'Kirim Hadiah';
+  }
+  if (merged.gift_button_close_label === 'Tutup Tanda Kasih') {
+    merged.gift_button_close_label = 'Tutup Hadiah';
   }
 
   return merged;

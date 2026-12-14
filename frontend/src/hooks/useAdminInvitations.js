@@ -70,6 +70,19 @@ export function useDeleteInvitation() {
   });
 }
 
+export function useDuplicateInvitation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, ...payload }) => {
+      await ensureCsrfCookie();
+      return (await api.post(`/api/admin/invitations/${id}/duplicate`, payload)).data.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'invitations'] });
+    },
+  });
+}
+
 export function useUploadCoverPhoto(id) {
   const queryClient = useQueryClient();
   return useMutation({

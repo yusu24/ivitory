@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\InvitationResource;
 use App\Models\Invitation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Intervention\Image\ImageManager;
@@ -88,6 +89,209 @@ class InvitationController extends Controller
         $invitation->delete();
 
         return response()->json(['message' => 'Invitation deleted']);
+    }
+
+    public function duplicate(Request $request, Invitation $invitation)
+    {
+        abort_unless(
+            $request->user()?->isSuperAdmin(),
+            403,
+            'Hanya Super Admin yang dapat menduplikasi undangan.'
+        );
+
+        $data = $request->validate([
+            'slug' => [
+                'nullable',
+                'string',
+                'min:3',
+                'max:100',
+                'regex:/^[a-z0-9]+(-[a-z0-9]+)*$/',
+                'unique:invitations,slug',
+            ],
+            'user_id' => ['nullable', 'integer', 'exists:users,id'],
+            'groom_name' => ['nullable', 'string', 'max:150'],
+            'groom_nickname' => ['nullable', 'string', 'max:50'],
+            'bride_name' => ['nullable', 'string', 'max:150'],
+            'bride_nickname' => ['nullable', 'string', 'max:50'],
+            'is_published' => ['sometimes', 'boolean'],
+            'copy_media' => ['sometimes', 'boolean'],
+            'copy_gallery' => ['sometimes', 'boolean'],
+            'copy_love_story' => ['sometimes', 'boolean'],
+            'copy_bank_accounts' => ['sometimes', 'boolean'],
+        ]);
+
+        $invitation->load(['loveStoryItems', 'galleryPhotos', 'bankAccounts']);
+
+        $slug = ! empty($data['slug'])
+            ? $data['slug']
+            : $this->generateUniqueCopySlug($invitation->slug);
+
+        $copyMedia = array_key_exists('copy_media', $data) ? (bool) $data['copy_media'] : true;
+        $copyGallery = array_key_exists('copy_gallery', $data) ? (bool) $data['copy_gallery'] : true;
+        $copyLoveStory = array_key_exists('copy_love_story', $data) ? (bool) $data['copy_love_story'] : true;
+        $copyBankAccounts = array_key_exists('copy_bank_accounts', $data) ? (bool) $data['copy_bank_accounts'] : true;
+
+        $copiedFiles = [];
+        $disk = Storage::disk('public');
+
+        $copyPublicFile = function (?string $sourcePath, string $prefix) use ($disk, &$copiedFiles): ?string {
+            if (! $sourcePath || ! $disk->exists($sourcePath)) {
+                return null;
+            }
+            $ext = pathinfo($sourcePath, PATHINFO_EXTENSION);
+            $newPath = $prefix.Str::uuid().($ext ? '.'.$ext : '');
+            if ($disk->copy($sourcePath, $newPath)) {
+                $copiedFiles[] = $newPath;
+
+                return $newPath;
+            }
+
+            return null;
+        };
+
+        try {
+            $duplicate = DB::transaction(function () use (
+                $invitation,
+                $data,
+                $slug,
+                $copyMedia,
+                $copyGallery,
+                $copyLoveStory,
+                $copyBankAccounts,
+                $copyPublicFile
+            ) {
+                $photoSettings = is_array($invitation->photo_settings) ? $invitation->photo_settings : [];
+
+                if ($copyMedia) {
+                    if (! empty($photoSettings['moment_bg_path'])) {
+                        $copiedMomentBg = $copyPublicFile($photoSettings['moment_bg_path'], 'invitations/moment_bg_');
+                        if ($copiedMomentBg) {
+                            $photoSettings['moment_bg_path'] = $copiedMomentBg;
+                        } else {
+                            unset($photoSettings['moment_bg_path']);
+                        }
+                    }
+                    if (! empty($photoSettings['cover_video_path'])) {
+                        $copiedCoverVideo = $copyPublicFile($photoSettings['cover_video_path'], 'invitations/cover_video_');
+                        if ($copiedCoverVideo) {
+                            $photoSettings['cover_video_path'] = $copiedCoverVideo;
+                        } else {
+                            unset($photoSettings['cover_video_path']);
+                        }
+                    }
+                } else {
+                    unset($photoSettings['moment_bg_path'], $photoSettings['cover_video_path']);
+                }
+
+                $groomNameChanged = isset($data['groom_name']) && $data['groom_name'] !== $invitation->groom_name;
+                $brideNameChanged = isset($data['bride_name']) && $data['bride_name'] !== $invitation->bride_name;
+
+                $groomNickname = array_key_exists('groom_nickname', $data)
+                    ? $data['groom_nickname']
+                    : ($groomNameChanged ? null : $invitation->groom_nickname);
+                $brideNickname = array_key_exists('bride_nickname', $data)
+                    ? $data['bride_nickname']
+                    : ($brideNameChanged ? null : $invitation->bride_nickname);
+
+                $copy = $invitation->replicate([
+                    'slug',
+                    'views_count',
+                    'order_id',
+                    'expires_at',
+                ]);
+
+                $copy->user_id = $data['user_id'] ?? $invitation->user_id;
+                $copy->slug = $slug;
+                $copy->groom_name = ! empty($data['groom_name']) ? $data['groom_name'] : $invitation->groom_name;
+                $copy->groom_nickname = $groomNickname;
+                $copy->bride_name = ! empty($data['bride_name']) ? $data['bride_name'] : $invitation->bride_name;
+                $copy->bride_nickname = $brideNickname;
+                $copy->is_published = array_key_exists('is_published', $data) ? (bool) $data['is_published'] : false;
+                $copy->views_count = 0;
+                $copy->order_id = null;
+                $copy->expires_at = null;
+                $copy->photo_settings = $photoSettings ?: null;
+
+                if ($copyMedia) {
+                    $copy->cover_photo_path = $copyPublicFile($invitation->cover_photo_path, 'invitations/cover_');
+                    $copy->hero_photo_path = $copyPublicFile($invitation->hero_photo_path, 'invitations/hero_');
+                    $copy->bride_photo_path = $copyPublicFile($invitation->bride_photo_path, 'invitations/bride_');
+                    $copy->groom_photo_path = $copyPublicFile($invitation->groom_photo_path, 'invitations/groom_');
+                    $copy->music_path = $copyPublicFile($invitation->music_path, 'music/');
+                } else {
+                    $copy->cover_photo_path = null;
+                    $copy->hero_photo_path = null;
+                    $copy->bride_photo_path = null;
+                    $copy->groom_photo_path = null;
+                    $copy->music_path = null;
+                }
+
+                $copy->save();
+
+                if ($copyLoveStory) {
+                    foreach ($invitation->loveStoryItems as $item) {
+                        $copy->loveStoryItems()->create([
+                            'item_date' => $item->item_date,
+                            'title' => $item->title,
+                            'story' => $item->story,
+                            'order_index' => $item->order_index,
+                        ]);
+                    }
+                }
+
+                if ($copyBankAccounts) {
+                    foreach ($invitation->bankAccounts as $account) {
+                        $copy->bankAccounts()->create([
+                            'type' => $account->type,
+                            'bank_name' => $account->bank_name,
+                            'account_number' => $account->account_number,
+                            'account_holder' => $account->account_holder,
+                            'order_index' => $account->order_index,
+                        ]);
+                    }
+                }
+
+                if ($copyGallery) {
+                    foreach ($invitation->galleryPhotos as $photo) {
+                        $newPhotoPath = $copyPublicFile($photo->photo_path, 'gallery/');
+                        if ($newPhotoPath) {
+                            $copy->galleryPhotos()->create([
+                                'photo_path' => $newPhotoPath,
+                                'caption' => $photo->caption,
+                                'order_index' => $photo->order_index,
+                            ]);
+                        }
+                    }
+                }
+
+                return $copy;
+            });
+        } catch (\Throwable $e) {
+            foreach ($copiedFiles as $path) {
+                $disk->delete($path);
+            }
+            throw $e;
+        }
+
+        $duplicate->load(['loveStoryItems', 'galleryPhotos', 'bankAccounts', 'user', 'template']);
+
+        return (new InvitationResource($duplicate))
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    private function generateUniqueCopySlug(string $baseSlug): string
+    {
+        $prefix = Str::limit($baseSlug, 85, '');
+        $candidate = $prefix.'-copy';
+        $counter = 2;
+
+        while (Invitation::where('slug', $candidate)->exists()) {
+            $candidate = $prefix.'-copy-'.$counter;
+            $counter++;
+        }
+
+        return $candidate;
     }
 
     public function uploadCoverPhoto(Request $request, Invitation $invitation)

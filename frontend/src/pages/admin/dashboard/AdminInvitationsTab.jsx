@@ -16,14 +16,291 @@ import {
   Globe,
   Plus,
   Edit3,
+  CopyPlus,
+  X,
 } from 'lucide-react';
+import { useAuth } from '../../../context/AuthContext';
 import {
   useInvitationsList,
   useQuickUpdateInvitation,
   useDeleteInvitation,
+  useDuplicateInvitation,
 } from '../../../hooks/useAdminInvitations';
+import { useSuperAdminUsers } from '../../../hooks/useUsers';
 
-export default function AdminInvitationsTab({ showToast }) {
+function buildUniqueCopySlug(baseSlug, existingInvitations = []) {
+  const taken = new Set(existingInvitations.map((item) => item.slug));
+  const cleanBase = String(baseSlug || 'undangan').slice(0, 85);
+  let candidate = `${cleanBase}-copy`;
+  let counter = 2;
+  while (taken.has(candidate)) {
+    candidate = `${cleanBase}-copy-${counter}`;
+    counter += 1;
+  }
+  return candidate;
+}
+
+function DuplicateInvitationModal({ source, invitations, onClose, onDuplicated }) {
+  const duplicateInvitation = useDuplicateInvitation();
+  const { data: users = [] } = useSuperAdminUsers();
+
+  const [slug, setSlug] = useState(() => buildUniqueCopySlug(source.slug, invitations));
+  const [userId, setUserId] = useState(() => String(source.owner?.id || ''));
+  const [groomName, setGroomName] = useState(() => source.groom_name || '');
+  const [groomNickname, setGroomNickname] = useState(() => source.groom_nickname || '');
+  const [brideName, setBrideName] = useState(() => source.bride_name || '');
+  const [brideNickname, setBrideNickname] = useState(() => source.bride_nickname || '');
+  const [copyMedia, setCopyMedia] = useState(true);
+  const [copyGallery, setCopyGallery] = useState(true);
+  const [copyLoveStory, setCopyLoveStory] = useState(true);
+  const [copyBankAccounts, setCopyBankAccounts] = useState(true);
+  const [isPublished, setIsPublished] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const handleSlugInput = (val) => {
+    const normalized = val
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, '-')
+      .replace(/-{2,}/g, '-');
+    setSlug(normalized);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setErrorMsg('');
+
+    const cleanSlug = slug.trim().replace(/^-+|-+$/g, '');
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(cleanSlug) || cleanSlug.length < 3) {
+      setErrorMsg('Alamat link (slug) minimal 3 karakter, hanya boleh huruf kecil, angka, dan tanda hubung (-).');
+      return;
+    }
+
+    try {
+      const created = await duplicateInvitation.mutateAsync({
+        id: source.id,
+        slug: cleanSlug,
+        user_id: userId ? Number(userId) : undefined,
+        groom_name: groomName.trim() || source.groom_name,
+        groom_nickname: groomNickname.trim() || null,
+        bride_name: brideName.trim() || source.bride_name,
+        bride_nickname: brideNickname.trim() || null,
+        is_published: isPublished,
+        copy_media: copyMedia,
+        copy_gallery: copyGallery,
+        copy_love_story: copyLoveStory,
+        copy_bank_accounts: copyBankAccounts,
+      });
+      onDuplicated(created);
+    } catch (err) {
+      const apiErrors = err?.response?.data?.errors;
+      const firstErr = apiErrors ? Object.values(apiErrors).flat()[0] : null;
+      setErrorMsg(firstErr || err?.response?.data?.message || 'Gagal menyalin undangan.');
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        className="bg-white border border-slate-200 rounded-3xl max-w-xl w-full p-6 sm:p-7 relative shadow-2xl max-h-[90vh] overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-5 right-5 p-2 text-slate-400 hover:text-slate-700 rounded-full bg-slate-100 cursor-pointer"
+          aria-label="Tutup modal"
+        >
+          <X className="w-4 h-4" />
+        </button>
+
+        <div className="flex items-center gap-2.5 mb-1">
+          <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <CopyPlus className="w-4 h-4" />
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-slate-900">Copy / Duplikat Undangan</h3>
+            <p className="text-[11px] text-slate-500">
+              Salin dari <span className="font-semibold text-slate-700">{source.groom_name} &amp; {source.bride_name}</span> (/{source.slug})
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-3 mb-5 rounded-xl bg-indigo-50/70 border border-indigo-100 px-3.5 py-2.5 text-[11px] text-indigo-900">
+          Tema aktif (<strong>{source.template?.name || 'Monochrome Line-Art'}</strong>), warna &amp; font, seluruh kata-kata, serta jadwal &amp; lokasi acara akan ikut disalin otomatis.
+        </div>
+
+        {errorMsg && (
+          <div className="mb-4 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-700 font-medium">
+            {errorMsg}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          <div>
+            <label className="block font-semibold text-slate-700 mb-1">Alamat Link Baru (Slug)</label>
+            <div className="flex items-center bg-slate-50 border border-slate-200 rounded-xl overflow-hidden focus-within:border-purple-500">
+              <span className="px-3 py-2.5 text-slate-400 bg-slate-100 border-r border-slate-200 font-mono text-[11px]">
+                {window.location.origin}/
+              </span>
+              <input
+                type="text"
+                value={slug}
+                onChange={(e) => handleSlugInput(e.target.value)}
+                required
+                placeholder="nama-pasangan-baru"
+                className="flex-1 bg-transparent px-3 py-2.5 text-slate-900 font-mono focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block font-semibold text-slate-700 mb-1">Pemilik Akun (Pelanggan)</label>
+            <select
+              value={userId}
+              onChange={(e) => setUserId(e.target.value)}
+              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:border-purple-500 cursor-pointer"
+            >
+              {users.length === 0 ? (
+                <option value={source.owner?.id || ''}>
+                  {source.owner?.name || 'Pemilik Saat Ini'} ({source.owner?.email || ''})
+                </option>
+              ) : (
+                users.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.name} ({u.email}) — {u.role}
+                  </option>
+                ))
+              )}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">Nama Mempelai Pria</label>
+              <input
+                type="text"
+                value={groomName}
+                onChange={(e) => setGroomName(e.target.value)}
+                required
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-purple-500"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">Panggilan Pria (opsional)</label>
+              <input
+                type="text"
+                value={groomNickname}
+                onChange={(e) => setGroomNickname(e.target.value)}
+                placeholder="Misal: Yusuf"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-purple-500"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">Nama Mempelai Wanita</label>
+              <input
+                type="text"
+                value={brideName}
+                onChange={(e) => setBrideName(e.target.value)}
+                required
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-purple-500"
+              />
+            </div>
+            <div>
+              <label className="block font-semibold text-slate-700 mb-1">Panggilan Wanita (opsional)</label>
+              <input
+                type="text"
+                value={brideNickname}
+                onChange={(e) => setBrideNickname(e.target.value)}
+                placeholder="Misal: Cahya"
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-purple-500"
+              />
+            </div>
+          </div>
+
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2">
+            <span className="block font-semibold text-slate-700 text-[11px] uppercase tracking-wider">
+              Aset &amp; Bagian yang Ikut Disalin
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label className="flex items-center gap-2 text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={copyMedia}
+                  onChange={(e) => setCopyMedia(e.target.checked)}
+                  className="rounded accent-purple-600"
+                />
+                <span>Foto Utama, Sampul, Video &amp; Musik</span>
+              </label>
+              <label className="flex items-center gap-2 text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={copyGallery}
+                  onChange={(e) => setCopyGallery(e.target.checked)}
+                  className="rounded accent-purple-600"
+                />
+                <span>Album Galeri Foto</span>
+              </label>
+              <label className="flex items-center gap-2 text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={copyLoveStory}
+                  onChange={(e) => setCopyLoveStory(e.target.checked)}
+                  className="rounded accent-purple-600"
+                />
+                <span>Kisah Cinta (Love Story)</span>
+              </label>
+              <label className="flex items-center gap-2 text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={copyBankAccounts}
+                  onChange={(e) => setCopyBankAccounts(e.target.checked)}
+                  className="rounded accent-purple-600"
+                />
+                <span>Rekening Amplop Digital</span>
+              </label>
+            </div>
+            <div className="pt-2 mt-1 border-t border-slate-200">
+              <label className="flex items-center gap-2 text-slate-700 font-medium cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isPublished}
+                  onChange={(e) => setIsPublished(e.target.checked)}
+                  className="rounded accent-emerald-600"
+                />
+                <span>Langsung tayangkan undangan hasil copy (jika tidak dicentang akan berstatus Draft)</span>
+              </label>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-semibold cursor-pointer"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={duplicateInvitation.isPending}
+              className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold inline-flex items-center gap-2 shadow-sm disabled:opacity-50 cursor-pointer"
+            >
+              <CopyPlus className="w-4 h-4" />
+              <span>{duplicateInvitation.isPending ? 'Menyalin Undangan...' : 'Salin Undangan'}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+export default function AdminInvitationsTab({ showToast, isSuperAdmin: isSuperAdminProp }) {
+  const { user } = useAuth();
+  const isSuperAdmin = isSuperAdminProp ?? user?.role === 'superadmin';
   const { data: invitations = [], isLoading } = useInvitationsList();
   const quickUpdate = useQuickUpdateInvitation();
   const deleteInvitation = useDeleteInvitation();
@@ -31,6 +308,7 @@ export default function AdminInvitationsTab({ showToast }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [copiedId, setCopiedId] = useState(null);
+  const [duplicateTarget, setDuplicateTarget] = useState(null);
 
   const filteredInvitations = invitations.filter((inv) => {
     const q = searchQuery.toLowerCase();
@@ -360,6 +638,17 @@ export default function AdminInvitationsTab({ showToast }) {
 
                     <td className="py-4 px-4 text-right">
                       <div className="inline-flex items-center justify-end gap-1.5">
+                        {isSuperAdmin && (
+                          <button
+                            type="button"
+                            onClick={() => setDuplicateTarget(inv)}
+                            className="w-8 h-8 bg-indigo-50 hover:bg-indigo-100 text-indigo-600 rounded-lg inline-flex items-center justify-center transition-colors cursor-pointer"
+                            title="Copy / Duplikat Undangan"
+                          >
+                            <CopyPlus className="w-4 h-4" />
+                          </button>
+                        )}
+
                         <Link
                           to={`/dashboard?inv=${inv.id}`}
                           className="w-8 h-8 bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-lg inline-flex items-center justify-center transition-colors"
@@ -404,6 +693,18 @@ export default function AdminInvitationsTab({ showToast }) {
             </table>
           </div>
         </div>
+      )}
+
+      {isSuperAdmin && duplicateTarget && (
+        <DuplicateInvitationModal
+          source={duplicateTarget}
+          invitations={invitations}
+          onClose={() => setDuplicateTarget(null)}
+          onDuplicated={(created) => {
+            setDuplicateTarget(null);
+            showToast(`Undangan "/${created.slug}" berhasil disalin!`);
+          }}
+        />
       )}
     </div>
   );

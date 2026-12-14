@@ -168,7 +168,7 @@ export const TEMPLATE_SHOWCASE_META = {
         akad_title: 'AKAD NIKAH',
         resepsi_title: 'RESEPSI',
         gift_title: 'WEDDING GIFT',
-        gift_subtitle: 'Tanda Kasih',
+        gift_subtitle: '',
         gift_intro_text:
           'Doa restu Anda merupakan karunia yang sangat berarti bagi kami. Namun jika memberi adalah ungkapan tanda kasih, Anda dapat mengirimkan hadiah melalui:',
         physical_gift_title: 'Nadia & Dimas',

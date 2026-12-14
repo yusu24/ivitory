@@ -442,7 +442,7 @@ export default function AdminDashboardPage() {
           )}
 
           {activeTab === 'invitations' && (
-            <AdminInvitationsTab showToast={showToast} />
+            <AdminInvitationsTab showToast={showToast} isSuperAdmin={isSuperAdmin} />
           )}
 
           {activeTab === 'templates' && <TemplatesTab showToast={showToast} />}

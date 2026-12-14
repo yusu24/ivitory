@@ -148,7 +148,7 @@ export function InvitationCover({ visible, guestName, onOpen, weddingData }) {
               >
                 {weddingData.coverGuestLabel}
               </p>
-              <p className="mt-1 font-serif-display text-2xl sm:text-[26px] font-medium text-white leading-snug break-words">
+              <p className="mt-1 font-serif-display text-lg sm:text-xl font-medium text-white leading-snug break-words">
                 {guestName && String(guestName).trim()
                   ? guestName
                   : 'Bapak/Ibu Tamu Undangan'}
