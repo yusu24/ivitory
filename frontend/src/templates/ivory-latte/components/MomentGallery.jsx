@@ -332,9 +332,11 @@ export function MomentGallery({ weddingData, aboveBg, belowBg }) {
                 </AnimatePresence>
               </div>
 
-              <p className="mt-3 text-center font-serif-display italic text-lg text-white/90">
-                {currentPhoto.caption}
-              </p>
+              {currentPhoto.caption ? (
+                <p className="mt-3 text-center font-serif-display italic text-lg text-white/90">
+                  {currentPhoto.caption}
+                </p>
+              ) : null}
 
               <div className="mt-4 flex items-center gap-4">
                 <button

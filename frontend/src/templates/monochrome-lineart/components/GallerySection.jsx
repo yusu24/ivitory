@@ -167,15 +167,18 @@ export default function GallerySection({ photos = [] }) {
                 </div>
               </div>
 
-              {/* Bottom Caption Pill */}
-              <div className="pt-3 pb-1 px-1 flex items-center justify-between text-zinc-800">
-                <p className="text-[11px] font-editorial-serif italic truncate font-medium">
-                  {photo.caption || `Kenangan Bahagia #${idx + 1}`}
-                </p>
-                <span className="text-[9px] font-clean-sans uppercase tracking-widest text-zinc-400 pl-2 font-semibold">
-                  {photo.tag || 'Atelier'}
-                </span>
-              </div>
+              {(photo.caption?.trim() || photo.tag) && (
+                <div className="pt-3 pb-1 px-1 flex items-center justify-between text-zinc-800">
+                  <p className="text-[11px] font-editorial-serif italic truncate font-medium">
+                    {photo.caption?.trim() || ''}
+                  </p>
+                  {photo.tag && (
+                    <span className="text-[9px] font-clean-sans uppercase tracking-widest text-zinc-400 pl-2 font-semibold">
+                      {photo.tag}
+                    </span>
+                  )}
+                </div>
+              )}
             </motion.div>
           ))}
         </div>
@@ -250,9 +253,11 @@ export default function GallerySection({ photos = [] }) {
                   <span className="text-[10px] font-clean-sans uppercase tracking-[0.2em] text-zinc-400 font-semibold block">
                     Exhibition 0{selectedIndex + 1} / 0{galleryList.length}
                   </span>
-                  <p className="font-editorial-serif text-sm sm:text-base text-zinc-900 font-medium">
-                    {currentPhoto.caption || 'Momen Bahagia Mempelai'}
-                  </p>
+                  {currentPhoto.caption?.trim() && (
+                    <p className="font-editorial-serif text-sm sm:text-base text-zinc-900 font-medium">
+                      {currentPhoto.caption.trim()}
+                    </p>
+                  )}
                 </div>
 
                 {/* Mobile Prev/Next Buttons */}

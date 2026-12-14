@@ -360,12 +360,15 @@ export function buildWeddingData(invitation) {
       (p) => p?.url && !String(p.url).includes('/templates/ivory-latte/assets/')
     );
     if (isCustomGallery) {
-      const normalized = invitation.gallery_photos.map((p, idx) => ({
-        id: String(p.id || `moment-${idx + 1}`),
-        src: p.url,
-        alt: p.caption || `Momen ${coupleShortName} #${idx + 1}`,
-        caption: p.caption || `Momen Bahagia ${coupleShortName}`,
-      }));
+      const normalized = invitation.gallery_photos.map((p, idx) => {
+        const caption = typeof p.caption === 'string' ? p.caption.trim() : '';
+        return {
+          id: String(p.id || `moment-${idx + 1}`),
+          src: p.url,
+          alt: caption || `Momen ${coupleShortName} #${idx + 1}`,
+          caption,
+        };
+      });
       gallery = {
         isCustom: true,
         heroWide: normalized[0],
