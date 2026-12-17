@@ -86,11 +86,15 @@ export function WishesSection({
 
   const commentEntries = entries.filter((item) => item.wish && item.wish.trim().length > 0);
 
+  const showWishesBlock = weddingData.visibility?.show_wishes !== false;
+
   return (
     <section
       id="wishes"
       style={{ backgroundColor: wishesTheme.bg }}
-      className="relative -mt-[2px] px-6 pt-[66px] pb-12 overflow-x-clip"
+      className={`relative -mt-[2px] px-6 pb-12 overflow-x-clip ${
+        showWishesBlock ? 'pt-[66px]' : 'pt-6'
+      }`}
     >
       {hasTopTransition && (
         <div
@@ -101,7 +105,9 @@ export function WishesSection({
           className="pointer-events-none absolute inset-x-0 -top-[2px] h-48"
         />
       )}
-      <div className="relative z-10 text-center">
+      {showWishesBlock && (
+        <>
+          <div className="relative z-10 text-center">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -375,10 +381,14 @@ export function WishesSection({
           </div>
         )}
       </div>
+        </>
+      )}
 
       <footer
         style={{ borderColor: wishesTheme.divider }}
-        className="relative z-10 mt-12 pt-8 border-t text-center"
+        className={`relative z-10 text-center ${
+          showWishesBlock ? 'mt-12 pt-8 border-t' : 'mt-2 pt-4'
+        }`}
       >
         <p
           style={{ color: wishesTheme.secondary }}
@@ -394,12 +404,24 @@ export function WishesSection({
           {weddingData.coupleShortName}
         </p>
 
-        <p
-          style={{ color: wishesTheme.muted }}
-          className="mt-2 text-[11px] tracking-[0.22em] uppercase"
-        >
-          {weddingData.footerDateDisplay}
-        </p>
+        {weddingData.visibility?.show_footer_date !== false && (
+          <>
+            <p
+              style={{ color: wishesTheme.muted }}
+              className="mt-2 text-[11px] tracking-[0.22em] uppercase"
+            >
+              {weddingData.footerDateDisplay}
+            </p>
+            {weddingData.dateSecondaryDisplay && (
+              <p
+                style={{ color: wishesTheme.muted }}
+                className="mt-0.5 text-[10px] tracking-[0.16em] uppercase opacity-80"
+              >
+                {weddingData.dateSecondaryDisplay}
+              </p>
+            )}
+          </>
+        )}
 
         <button
           type="button"
@@ -414,7 +436,7 @@ export function WishesSection({
           className="mt-6 min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border hover:opacity-90 active:scale-[0.98] px-5 py-2 text-[11px] font-medium tracking-[0.16em] uppercase transition-all cursor-pointer"
         >
           <ArrowUp className="w-3.5 h-3.5" style={{ color: wishesTheme.accent }} />
-          <span>Kembali ke Atas</span>
+          <span>{weddingData.wishes?.backToTopLabel || 'Kembali ke Atas'}</span>
         </button>
 
         {/* Subtle Ivitory Brand Attribution (Uses Black or White Logo Matching Footer Background) */}

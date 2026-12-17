@@ -222,6 +222,37 @@ export function buildWeddingData(invitation) {
       },
       theme,
       heroScrollLabel: 'Gulir ke bawah',
+      heroLocationButtonLabel: 'Lokasi Acara',
+      coverDefaultGuestName: 'Bapak/Ibu Tamu Undangan',
+      coverDateDisplay: WEDDING_DATA.saveTheDateDisplay,
+      dateSecondaryDisplay: '',
+      saveTheDateTitle: 'Save The Date',
+      saveTheDateDateDisplay: WEDDING_DATA.saveTheDateDisplay,
+      coupleOrder: 'bride_first',
+      moment: { title: 'MOMENT' },
+      countdown: {
+        daysLabel: 'HARI',
+        hoursLabel: 'JAM',
+        minutesLabel: 'MENIT',
+        secondsLabel: 'DETIK',
+        expiredLabel: 'Hari bahagia telah tiba',
+      },
+      calendar: {
+        eventTitle: `Pernikahan ${WEDDING_DATA.coupleShortName}`,
+        eventDetails: `Akad Nikah (${WEDDING_DATA.celebration.akad.time}) & Resepsi (${WEDDING_DATA.celebration.resepsi.time}) Pernikahan ${WEDDING_DATA.bride.name} & ${WEDDING_DATA.groom.name}.`,
+        buttonLabel: 'Simpan ke Kalender',
+      },
+      celebration: {
+        ...WEDDING_DATA.celebration,
+        layoutMode: 'both',
+        locationButtonLabel: 'LOKASI',
+        venueIllustrationPreset: 'default',
+      },
+      rsvp: {
+        ...WEDDING_DATA.rsvp,
+        modalSubtitle: 'RSVP & Doa Restu',
+        modalTitle: 'Konfirmasi Kehadiran',
+      },
       bride: { ...WEDDING_DATA.bride, roleLabel: 'Mempelai Wanita' },
       groom: { ...WEDDING_DATA.groom, roleLabel: 'Mempelai Pria' },
       gift: {
@@ -236,6 +267,7 @@ export function buildWeddingData(invitation) {
         subtitle: 'Doa Restu untuk Mempelai',
         wallTitle: 'Komentar & Doa Tamu',
         buttonLabel: 'Kirim Ucapan',
+        backToTopLabel: 'Kembali ke Atas',
         emptyText:
           'Belum ada ucapan yang tertulis. Jadilah yang pertama mengirimkan doa restu untuk kedua mempelai.',
       },
@@ -252,13 +284,24 @@ export function buildWeddingData(invitation) {
         })),
       ].slice(0, 8),
       visibility: {
+        show_cover_gate: true,
+        show_cover_date: true,
+        show_hero_date: true,
+        show_opening_section: true,
+        show_couple_section: true,
+        show_floral_ornament: true,
         show_countdown: true,
+        show_celebration_section: true,
+        show_venue_illustration: true,
         show_gallery: true,
         show_amplop: true,
         show_gift_transfer: true,
         show_gift_physical: true,
         show_rsvp: true,
+        show_wishes: true,
+        show_footer_date: true,
         show_desktop_slideshow: true,
+        show_desktop_nav: true,
       },
     };
   }
@@ -294,6 +337,23 @@ export function buildWeddingData(invitation) {
       ? String(custom.hero_date_display).trim()
       : formatDateLongId(akadDate).toUpperCase();
   const heroDateDisplay = saveTheDateDisplay;
+  const coverDateDisplay =
+    custom.cover_date_display && String(custom.cover_date_display).trim() !== ''
+      ? String(custom.cover_date_display).trim()
+      : saveTheDateDisplay;
+  const saveTheDateSectionDateDisplay =
+    custom.save_the_date_date_display && String(custom.save_the_date_date_display).trim() !== ''
+      ? String(custom.save_the_date_date_display).trim()
+      : saveTheDateDisplay;
+  const footerDateDisplay =
+    custom.footer_date_display && String(custom.footer_date_display).trim() !== ''
+      ? String(custom.footer_date_display).trim()
+      : heroDateDisplay;
+  const dateSecondaryDisplay =
+    custom.date_secondary_display && String(custom.date_secondary_display).trim() !== ''
+      ? String(custom.date_secondary_display).trim()
+      : '';
+
   const akadDateDisplay =
     custom.akad_date_display && String(custom.akad_date_display).trim() !== ''
       ? String(custom.akad_date_display).trim()
@@ -302,7 +362,21 @@ export function buildWeddingData(invitation) {
     custom.resepsi_date_display && String(custom.resepsi_date_display).trim() !== ''
       ? String(custom.resepsi_date_display).trim()
       : formatDateLongId(resepsiDate).toUpperCase();
-  const targetDateIsoWib = `${akadDate}T${akadTimeRaw}:00+07:00`;
+
+  const countdownTargetMode = custom.countdown_target_mode || 'akad';
+  const countdownDate =
+    countdownTargetMode === 'resepsi'
+      ? resepsiDate
+      : countdownTargetMode === 'custom' && custom.countdown_custom_date
+        ? String(custom.countdown_custom_date).trim().slice(0, 10)
+        : akadDate;
+  const countdownTime =
+    countdownTargetMode === 'resepsi'
+      ? resepsiTimeRaw
+      : countdownTargetMode === 'custom' && custom.countdown_custom_time
+        ? String(custom.countdown_custom_time).trim().slice(0, 5)
+        : akadTimeRaw;
+  const targetDateIsoWib = `${countdownDate}T${countdownTime || '08:00'}:00+07:00`;
 
   const isPreviewSample = invitation.slug === 'nadia-dimas' && !invitation.id;
   const brideIg = formatInstagramHandle(
@@ -318,14 +392,19 @@ export function buildWeddingData(invitation) {
     !isPreviewSample && custom.groom_instagram !== undefined
   );
 
+  const locationMode = custom.celebration_location_mode || 'auto';
   const venueName =
-    invitation.resepsi_location ||
-    invitation.akad_location ||
-    WEDDING_DATA.celebration.venueName;
+    locationMode === 'akad'
+      ? invitation.akad_location || invitation.resepsi_location || WEDDING_DATA.celebration.venueName
+      : locationMode === 'resepsi'
+        ? invitation.resepsi_location || invitation.akad_location || WEDDING_DATA.celebration.venueName
+        : invitation.resepsi_location || invitation.akad_location || WEDDING_DATA.celebration.venueName;
   const rawAddress =
-    invitation.resepsi_address ||
-    invitation.akad_address ||
-    '';
+    locationMode === 'akad'
+      ? invitation.akad_address || invitation.resepsi_address || ''
+      : locationMode === 'resepsi'
+        ? invitation.resepsi_address || invitation.akad_address || ''
+        : invitation.resepsi_address || invitation.akad_address || '';
 
   let venueAddressLine1 = WEDDING_DATA.celebration.venueAddressLine1;
   let venueAddressLine2 = WEDDING_DATA.celebration.venueAddressLine2;
@@ -353,9 +432,11 @@ export function buildWeddingData(invitation) {
   }
 
   const mapsUrl =
-    invitation.resepsi_map_url ||
-    invitation.akad_map_url ||
-    WEDDING_DATA.celebration.mapsUrl;
+    locationMode === 'akad'
+      ? invitation.akad_map_url || invitation.resepsi_map_url || WEDDING_DATA.celebration.mapsUrl
+      : locationMode === 'resepsi'
+        ? invitation.resepsi_map_url || invitation.akad_map_url || WEDDING_DATA.celebration.mapsUrl
+        : invitation.resepsi_map_url || invitation.akad_map_url || WEDDING_DATA.celebration.mapsUrl;
 
   const akadTimeDisplay =
     akadTimeRaw === '08:00' && !custom.akad_time_display
@@ -440,6 +521,40 @@ export function buildWeddingData(invitation) {
   };
   const momentBgPhotoFilterClass = momentBgSlot?.grayscale ? 'filter grayscale contrast-115' : '';
 
+  const venueIllustrationSlot = photoSettings.venue_illustration || {};
+  const venueIllustrationPreset = custom.venue_illustration_preset || 'default';
+  const venueIllustrationScale = Number(venueIllustrationSlot?.scale ?? 100);
+  const venueIllustrationOpacity = Number(venueIllustrationSlot?.opacity ?? 88) / 100;
+  const venueIllustrationStyle = {
+    objectPosition: `${Number(venueIllustrationSlot?.x ?? 50)}% ${Number(venueIllustrationSlot?.y ?? 50)}%`,
+    opacity: Math.max(0.15, Math.min(1, venueIllustrationOpacity)),
+    maxWidth: `${Math.max(40, Math.min(140, venueIllustrationScale))}%`,
+  };
+  const venueIllustrationFilterClass = venueIllustrationSlot?.grayscale
+    ? 'filter grayscale contrast-115'
+    : '';
+
+  const floralOrnamentSlot = photoSettings.floral_ornament || {};
+  const floralOrnamentScale = Number(floralOrnamentSlot?.scale ?? 100);
+  const floralOrnamentOpacity = Number(floralOrnamentSlot?.opacity ?? 90) / 100;
+  const floralOrnamentStyle = {
+    opacity: Math.max(0.15, Math.min(1, floralOrnamentOpacity)),
+    width: `${Math.round(124 * Math.max(0.5, Math.min(1.5, floralOrnamentScale / 100)))}px`,
+  };
+  const floralOrnamentFilterClass = floralOrnamentSlot?.grayscale
+    ? 'filter grayscale contrast-115'
+    : '';
+
+  const celebrationLayoutMode = custom.celebration_layout_mode || 'both';
+  const resolvedAkadLabel = (custom.akad_title || WEDDING_DATA.celebration.akad.label).toUpperCase();
+  const resolvedResepsiLabel = (custom.resepsi_title || WEDDING_DATA.celebration.resepsi.label).toUpperCase();
+  const defaultCalendarDetails =
+    celebrationLayoutMode === 'akad_only'
+      ? `${resolvedAkadLabel} (${akadTimeDisplay}) — ${brideName} & ${groomName}.`
+      : celebrationLayoutMode === 'resepsi_only'
+        ? `${resolvedResepsiLabel} (${resepsiTimeDisplay}) — ${brideName} & ${groomName}.`
+        : `${resolvedAkadLabel} (${akadTimeDisplay}) & ${resolvedResepsiLabel} (${resepsiTimeDisplay}) — ${brideName} & ${groomName}.`;
+
   const seenSlideUrls = new Set();
   const desktopSlides = [];
   const pushDesktopSlide = (src, style, filterClass = '') => {
@@ -466,11 +581,35 @@ export function buildWeddingData(invitation) {
     monogram,
     heroKicker: custom.hero_subtitle || WEDDING_DATA.heroKicker,
     heroScrollLabel: custom.hero_scroll_label || 'Gulir ke bawah',
+    heroLocationButtonLabel: custom.hero_location_button_label || 'Lokasi Acara',
     coupleShortName,
+    coupleOrder: custom.couple_order || 'bride_first',
     targetDateIsoWib,
     saveTheDateDisplay,
     heroDateDisplay,
-    calendarDates: formatGoogleCalendarDates(akadDate, akadTimeRaw),
+    coverDateDisplay,
+    saveTheDateTitle: custom.save_the_date_title || 'Save The Date',
+    saveTheDateDateDisplay: saveTheDateSectionDateDisplay,
+    dateSecondaryDisplay,
+    calendarDates: formatGoogleCalendarDates(countdownDate, countdownTime),
+    countdown: {
+      daysLabel: custom.countdown_label_days || 'HARI',
+      hoursLabel: custom.countdown_label_hours || 'JAM',
+      minutesLabel: custom.countdown_label_minutes || 'MENIT',
+      secondsLabel: custom.countdown_label_seconds || 'DETIK',
+      expiredLabel: custom.countdown_expired_label || 'Hari bahagia telah tiba',
+    },
+    calendar: {
+      eventTitle:
+        custom.calendar_event_title && String(custom.calendar_event_title).trim() !== ''
+          ? String(custom.calendar_event_title).trim()
+          : `Pernikahan ${coupleShortName}`,
+      eventDetails:
+        custom.calendar_event_details && String(custom.calendar_event_details).trim() !== ''
+          ? String(custom.calendar_event_details).trim()
+          : defaultCalendarDetails,
+      buttonLabel: custom.calendar_button_label || 'Simpan ke Kalender',
+    },
     basmalahArabic: custom.opening_bismillah || WEDDING_DATA.basmalahArabic,
     openingGreeting:
       invitation.opening_text || custom.opening_text || WEDDING_DATA.openingGreeting,
@@ -499,13 +638,16 @@ export function buildWeddingData(invitation) {
     },
     celebration: {
       title: custom.event_title || WEDDING_DATA.celebration.title,
+      layoutMode: celebrationLayoutMode,
+      locationButtonLabel: custom.celebration_location_button_label || 'LOKASI',
+      venueIllustrationPreset,
       akad: {
-        label: (custom.akad_title || WEDDING_DATA.celebration.akad.label).toUpperCase(),
+        label: resolvedAkadLabel,
         date: akadDateDisplay,
         time: akadTimeDisplay,
       },
       resepsi: {
-        label: (custom.resepsi_title || WEDDING_DATA.celebration.resepsi.label).toUpperCase(),
+        label: resolvedResepsiLabel,
         date: resepsiDateDisplay,
         time: resepsiTimeDisplay,
       },
@@ -514,6 +656,9 @@ export function buildWeddingData(invitation) {
       venueAddressLine2,
       fullAddress,
       mapsUrl,
+    },
+    moment: {
+      title: custom.moment_title || 'MOMENT',
     },
     rsvp: {
       title: custom.rsvp_title || WEDDING_DATA.rsvp.title,
@@ -525,6 +670,8 @@ export function buildWeddingData(invitation) {
           ? custom.rsvp_deadline
           : saveTheDateDisplay,
       buttonLabel: custom.rsvp_button_label || WEDDING_DATA.rsvp.buttonLabel,
+      modalSubtitle: custom.rsvp_modal_subtitle || 'RSVP & Doa Restu',
+      modalTitle: custom.rsvp_modal_title || 'Konfirmasi Kehadiran',
     },
     assets: {
       heroPhoto,
@@ -534,8 +681,13 @@ export function buildWeddingData(invitation) {
       coverPhotoStyle,
       coverPhotoFilterClass,
       coverVideoUrl,
-      floralOrnament: WEDDING_DATA.assets.floralOrnament,
-      venueBuilding: WEDDING_DATA.assets.venueBuilding,
+      floralOrnament: invitation.floral_ornament_url || WEDDING_DATA.assets.floralOrnament,
+      floralOrnamentStyle,
+      floralOrnamentFilterClass,
+      venueBuilding: invitation.venue_illustration_url || WEDDING_DATA.assets.venueBuilding,
+      hasCustomVenueBuilding: Boolean(invitation.venue_illustration_url),
+      venueIllustrationStyle,
+      venueIllustrationFilterClass,
       momentBgPhoto,
       momentBgPhotoStyle,
       momentBgPhotoFilterClass,
@@ -571,22 +723,35 @@ export function buildWeddingData(invitation) {
       subtitle: custom.wishes_subtitle || 'Doa Restu untuk Mempelai',
       wallTitle: custom.wishes_wall_title || 'Komentar & Doa Tamu',
       buttonLabel: custom.wishes_button_label || 'Kirim Ucapan',
+      backToTopLabel: custom.wishes_back_to_top_label || 'Kembali ke Atas',
       emptyText:
         custom.wishes_empty_text ||
         `Belum ada ucapan yang tertulis. Jadilah yang pertama mengirimkan doa restu untuk ${coupleShortName}.`,
     },
     closingMessage: custom.closing_text || WEDDING_DATA.closingMessage,
-    footerDateDisplay: heroDateDisplay,
+    footerDateDisplay,
     coverButtonText: custom.cover_button_text || 'Buka Undangan',
     coverGuestLabel: custom.cover_guest_label || 'Kepada Yth. Bapak/Ibu/Saudara/i',
+    coverDefaultGuestName: custom.cover_default_guest_name || 'Bapak/Ibu Tamu Undangan',
     visibility: {
+      show_cover_gate: visSaved.show_cover_gate !== false,
+      show_cover_date: visSaved.show_cover_date !== false,
+      show_hero_date: visSaved.show_hero_date !== false,
+      show_opening_section: visSaved.show_opening_section !== false,
+      show_couple_section: visSaved.show_couple_section !== false,
+      show_floral_ornament: visSaved.show_floral_ornament !== false,
       show_countdown: visSaved.show_countdown !== false,
+      show_celebration_section: visSaved.show_celebration_section !== false,
+      show_venue_illustration: visSaved.show_venue_illustration !== false,
       show_gallery: visSaved.show_gallery !== false,
       show_amplop: visSaved.show_amplop !== false,
       show_gift_transfer: visSaved.show_gift_transfer !== false,
       show_gift_physical: visSaved.show_gift_physical !== false,
       show_rsvp: visSaved.show_rsvp !== false,
+      show_wishes: visSaved.show_wishes !== false,
+      show_footer_date: visSaved.show_footer_date !== false,
       show_desktop_slideshow: visSaved.show_desktop_slideshow !== false,
+      show_desktop_nav: visSaved.show_desktop_nav !== false,
     },
   };
 }

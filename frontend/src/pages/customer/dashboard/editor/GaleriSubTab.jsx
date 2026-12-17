@@ -18,6 +18,7 @@ import {
 } from '../../../../hooks/useAdminInvitations';
 import { useAddGalleryPhoto, useDeleteGalleryPhoto } from '../../../../hooks/useAdminChildResources';
 import {
+  VENUE_ILLUSTRATION_PRESETS,
   getTemplatePhotoSettingsDefaults,
   getTemplatePhotoSlotConfig,
   isIvoryLatteInvitation,
@@ -76,11 +77,27 @@ const IVORY_LATTE_PHOTO_SLOTS = [
     urlKey: 'moment_bg_photo_url',
     frameShape: 'rounded-2xl w-44 h-32',
   },
+  {
+    id: 'venue_illustration',
+    label: '4. Ilustrasi Gedung / Venue Acara',
+    desc: 'Ilustrasi di atas jadwal pada seksi The Celebration. Bisa pilih preset (Masjid/Pendopo/Gerbang), upload gambar sendiri, atau disembunyikan.',
+    urlKey: 'venue_illustration_url',
+    frameShape: 'rounded-2xl w-48 h-32',
+  },
+  {
+    id: 'floral_ornament',
+    label: '5. Ornamen Bunga Kartu Mempelai',
+    desc: 'Ornamen sudut pada kartu Mempelai Wanita & Pria. Bisa diganti gambar/kaligrafi sendiri atau diatur ukuran & transparansinya.',
+    urlKey: 'floral_ornament_url',
+    frameShape: 'rounded-2xl w-32 h-32',
+  },
 ];
 
 const MONOCHROME_FALLBACK_IMG = '/templates/minimal-monochrome/couple-dummy-lineart.jpg';
 const IVORY_LATTE_FALLBACK_IMG = '/templates/ivory-latte/assets/hero-hands.jpg';
 const IVORY_LATTE_MOMENT_BG_FALLBACK_IMG = '/templates/ivory-latte/assets/moment-bg.jpg';
+const IVORY_LATTE_VENUE_FALLBACK_IMG = '/templates/ivory-latte/assets/venue-sketch.png';
+const IVORY_LATTE_FLORAL_FALLBACK_IMG = '/templates/ivory-latte/assets/floral-ornament.png';
 
 function buildPhotoSettingsState(invitation) {
   const isIvoryLatte = isIvoryLatteInvitation(invitation);
@@ -89,6 +106,8 @@ function buildPhotoSettingsState(invitation) {
       hero: getTemplatePhotoSlotConfig(invitation, 'hero'),
       cover: getTemplatePhotoSlotConfig(invitation, 'cover'),
       moment_bg: getTemplatePhotoSlotConfig(invitation, 'moment_bg'),
+      venue_illustration: getTemplatePhotoSlotConfig(invitation, 'venue_illustration'),
+      floral_ornament: getTemplatePhotoSlotConfig(invitation, 'floral_ornament'),
     };
   }
   return {
@@ -113,9 +132,13 @@ export default function GaleriSubTab({ invitation, showToast }) {
   const [activeSlot, setActiveSlot] = useState(isIvoryLatte ? 'hero' : 'cover');
   const [caption, setCaption] = useState('');
   const [photoSettings, setPhotoSettings] = useState(() => buildPhotoSettingsState(invitation));
+  const [venuePreset, setVenuePreset] = useState(
+    () => invitation?.custom_texts?.venue_illustration_preset || 'default'
+  );
 
   useEffect(() => {
     setPhotoSettings(buildPhotoSettingsState(invitation));
+    setVenuePreset(invitation?.custom_texts?.venue_illustration_preset || 'default');
     setActiveSlot((prev) => {
       const validIds = (isIvoryLatte ? IVORY_LATTE_PHOTO_SLOTS : MONOCHROME_PHOTO_SLOTS).map((s) => s.id);
       return validIds.includes(prev) ? prev : validIds[0];
@@ -130,6 +153,12 @@ export default function GaleriSubTab({ invitation, showToast }) {
     if (isIvoryLatte) {
       if (slotId === 'moment_bg') {
         return invitation.moment_bg_photo_url || IVORY_LATTE_MOMENT_BG_FALLBACK_IMG;
+      }
+      if (slotId === 'venue_illustration') {
+        return invitation.venue_illustration_url || IVORY_LATTE_VENUE_FALLBACK_IMG;
+      }
+      if (slotId === 'floral_ornament') {
+        return invitation.floral_ornament_url || IVORY_LATTE_FLORAL_FALLBACK_IMG;
       }
       if (slotId === 'hero') {
         return invitation.hero_image_url || IVORY_LATTE_FALLBACK_IMG;
@@ -167,6 +196,9 @@ export default function GaleriSubTab({ invitation, showToast }) {
       ...prev,
       [slotKey]: { ...def },
     }));
+    if (slotKey === 'venue_illustration') {
+      setVenuePreset('default');
+    }
     showToast('Posisi & tampilan dikembalikan ke default. Klik Simpan untuk menerapkan.');
   };
 
@@ -176,7 +208,9 @@ export default function GaleriSubTab({ invitation, showToast }) {
         ? invitation.photo_settings
         : {}),
     };
-    const slotKeys = isIvoryLatte ? ['hero', 'cover', 'moment_bg'] : ['cover', 'hero', 'bride', 'groom'];
+    const slotKeys = isIvoryLatte
+      ? ['hero', 'cover', 'moment_bg', 'venue_illustration', 'floral_ornament']
+      : ['cover', 'hero', 'bride', 'groom'];
     for (const slot of slotKeys) {
       const s = photoSettings[slot];
       if (!s) continue;
@@ -184,6 +218,7 @@ export default function GaleriSubTab({ invitation, showToast }) {
         scale: Number(s.scale ?? 100),
         x: Number(s.x ?? 50),
         y: Number(s.y ?? 50),
+        ...(s.opacity !== undefined ? { opacity: Number(s.opacity) } : {}),
         fit: s.fit || 'cover',
         grayscale: Boolean(s.grayscale),
       };
@@ -200,6 +235,13 @@ export default function GaleriSubTab({ invitation, showToast }) {
       bride_parents: invitation.bride_parents ?? '',
       opening_text: invitation.opening_text ?? '',
       photo_settings: cleanSettings,
+      ...(isIvoryLatte
+        ? {
+            custom_texts: {
+              venue_illustration_preset: venuePreset || 'default',
+            },
+          }
+        : {}),
       akad_date: invitation.akad_date,
       akad_time: invitation.akad_time?.slice(0, 5) || '08:00',
       akad_location: invitation.akad_location,
@@ -220,6 +262,20 @@ export default function GaleriSubTab({ invitation, showToast }) {
     if (!file) return;
     try {
       await uploadSlotPhoto.mutateAsync({ slot: currentSlotMeta.id, file });
+      if (currentSlotMeta.id === 'venue_illustration' && venuePreset !== 'default') {
+        setVenuePreset('default');
+        await updateInvitation.mutateAsync({
+          slug: invitation.slug,
+          template_id: invitation.template_id ?? invitation.template?.id ?? 1,
+          groom_name: invitation.groom_name,
+          groom_nickname: invitation.groom_nickname ?? '',
+          groom_parents: invitation.groom_parents ?? '',
+          bride_name: invitation.bride_name,
+          bride_nickname: invitation.bride_nickname ?? '',
+          bride_parents: invitation.bride_parents ?? '',
+          custom_texts: { venue_illustration_preset: 'default' },
+        });
+      }
       showToast(`${currentSlotMeta.label} berhasil diunggah!`);
     } catch (err) {
       showToast(err?.response?.data?.message || 'Gagal mengunggah foto. Periksa ukuran/format file.');
@@ -321,7 +377,7 @@ export default function GaleriSubTab({ invitation, showToast }) {
         </div>
 
         {/* Slot Selector Tabs */}
-        <div className={`grid grid-cols-1 ${isIvoryLatte ? 'sm:grid-cols-3' : 'sm:grid-cols-4'} gap-2`}>
+        <div className={`grid grid-cols-1 ${isIvoryLatte ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-4'} gap-2`}>
           {photoSlots.map((slot) => (
             <button
               key={slot.id}
@@ -378,16 +434,38 @@ export default function GaleriSubTab({ invitation, showToast }) {
                     currentCfg.grayscale ? 'filter grayscale contrast-115' : ''
                   }`}
                 />
+              ) : isIvoryLatte &&
+                currentSlotMeta.id === 'venue_illustration' &&
+                venuePreset !== 'default' ? (
+                <div className="w-full h-full flex flex-col items-center justify-center p-3 text-center bg-[#FAF7F2]">
+                  <span className="text-[11px] font-semibold text-[#5C3D28]">
+                    {VENUE_ILLUSTRATION_PRESETS.find((p) => p.id === venuePreset)?.label ||
+                      venuePreset}
+                  </span>
+                  <span className="text-[10px] text-[#736156] mt-1 leading-tight">
+                    {venuePreset === 'none'
+                      ? 'Ilustrasi disembunyikan'
+                      : 'Siluet arsitektur otomatis mengikuti warna tema aktif'}
+                  </span>
+                </div>
               ) : (
                 <img
                   src={getSlotPreviewUrl(currentSlotMeta.id)}
                   alt={currentSlotMeta.label}
                   style={
                     isIvoryLatte
-                      ? {
-                          objectFit: 'cover',
-                          objectPosition: `${currentCfg.x}% ${currentCfg.y}%`,
-                        }
+                      ? currentSlotMeta.id === 'venue_illustration' ||
+                        currentSlotMeta.id === 'floral_ornament'
+                        ? {
+                            objectFit: 'contain',
+                            objectPosition: `${currentCfg.x}% ${currentCfg.y}%`,
+                            opacity: Number(currentCfg.opacity ?? 90) / 100,
+                            transform: `scale(${Number(currentCfg.scale ?? 100) / 100})`,
+                          }
+                        : {
+                            objectFit: 'cover',
+                            objectPosition: `${currentCfg.x}% ${currentCfg.y}%`,
+                          }
                       : {
                           objectFit: currentCfg.fit,
                           objectPosition: `${currentCfg.x}% ${currentCfg.y}%`,
@@ -476,16 +554,58 @@ export default function GaleriSubTab({ invitation, showToast }) {
               </button>
             </div>
 
-            {!isIvoryLatte && (
+            {isIvoryLatte && currentSlotMeta.id === 'venue_illustration' && (
+              <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+                <label className="block text-[11px] font-semibold text-slate-700">
+                  Pilih Preset Ilustrasi Lokasi (Seksi Celebration)
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                  {VENUE_ILLUSTRATION_PRESETS.map((preset) => (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => setVenuePreset(preset.id)}
+                      className={`p-2 rounded-lg border text-left transition-all cursor-pointer ${
+                        venuePreset === preset.id
+                          ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                          : 'bg-white text-slate-700 border-slate-200 hover:border-purple-300'
+                      }`}
+                    >
+                      <span className="block text-[11px] font-semibold truncate">
+                        {preset.label}
+                      </span>
+                      <span
+                        className={`block text-[10px] leading-tight mt-0.5 ${
+                          venuePreset === preset.id ? 'text-purple-100' : 'text-slate-400'
+                        }`}
+                      >
+                        {preset.desc}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+                {invitation.venue_illustration_url && venuePreset !== 'default' && (
+                  <p className="text-[10.5px] text-amber-700">
+                    Catatan: Pilih &ldquo;Gedung Bawaan&rdquo; atau unggah ulang gambar jika ingin menampilkan gambar ilustrasi kustom Anda.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {(!isIvoryLatte ||
+              currentSlotMeta.id === 'venue_illustration' ||
+              currentSlotMeta.id === 'floral_ornament') && (
               <div>
                 <div className="flex justify-between text-[11px] mb-1">
-                  <span className="text-slate-600 font-medium">Perbesar / Perkecil (Zoom)</span>
+                  <span className="text-slate-600 font-medium">
+                    {isIvoryLatte ? 'Ukuran / Skala Ilustrasi' : 'Perbesar / Perkecil (Zoom)'}
+                  </span>
                   <span className="font-semibold text-purple-600">{currentCfg.scale}%</span>
                 </div>
                 <input
                   type="range"
-                  min="50"
-                  max="220"
+                  min={isIvoryLatte ? '40' : '50'}
+                  max={isIvoryLatte ? '140' : '220'}
                   step="1"
                   value={currentCfg.scale}
                   onChange={(e) => updateSlotField('scale', Number(e.target.value))}
@@ -493,6 +613,28 @@ export default function GaleriSubTab({ invitation, showToast }) {
                 />
               </div>
             )}
+
+            {isIvoryLatte &&
+              (currentSlotMeta.id === 'venue_illustration' ||
+                currentSlotMeta.id === 'floral_ornament') && (
+                <div>
+                  <div className="flex justify-between text-[11px] mb-1">
+                    <span className="text-slate-600 font-medium">Ketebalan / Transparansi (Opacity)</span>
+                    <span className="font-semibold text-purple-600">
+                      {currentCfg.opacity ?? 90}%
+                    </span>
+                  </div>
+                  <input
+                    type="range"
+                    min="15"
+                    max="100"
+                    step="1"
+                    value={currentCfg.opacity ?? 90}
+                    onChange={(e) => updateSlotField('opacity', Number(e.target.value))}
+                    className="w-full accent-purple-600 cursor-pointer"
+                  />
+                </div>
+              )}
 
             {/* Horizontal X Slider */}
             <div>

@@ -21,6 +21,7 @@ export function CountdownTimer({
   compact = false,
   expiredDateLabel = 'MINGGU, 21 MARET 2027',
   theme,
+  labels,
 }) {
   const countdownTheme = theme?.sections?.countdown;
   const isDarkCountdown = Boolean(countdownTheme?.isDark);
@@ -43,11 +44,12 @@ export function CountdownTimer({
   }, [targetIso]);
 
   const units = [
-    { label: 'HARI', value: String(timeLeft.days).padStart(2, '0') },
-    { label: 'JAM', value: String(timeLeft.hours).padStart(2, '0') },
-    { label: 'MENIT', value: String(timeLeft.minutes).padStart(2, '0') },
-    { label: 'DETIK', value: String(timeLeft.seconds).padStart(2, '0') },
+    { label: labels?.daysLabel || 'HARI', value: String(timeLeft.days).padStart(2, '0') },
+    { label: labels?.hoursLabel || 'JAM', value: String(timeLeft.hours).padStart(2, '0') },
+    { label: labels?.minutesLabel || 'MENIT', value: String(timeLeft.minutes).padStart(2, '0') },
+    { label: labels?.secondsLabel || 'DETIK', value: String(timeLeft.seconds).padStart(2, '0') },
   ];
+  const expiredPrefix = labels?.expiredLabel || 'Hari bahagia telah tiba';
 
   if (compact) {
     return (
@@ -121,7 +123,7 @@ export function CountdownTimer({
           style={{ color: labelText }}
           className="mt-4 text-xs font-serif-display italic"
         >
-          Hari bahagia telah tiba — {expiredDateLabel}
+          {expiredPrefix} — {expiredDateLabel}
         </p>
       )}
     </div>

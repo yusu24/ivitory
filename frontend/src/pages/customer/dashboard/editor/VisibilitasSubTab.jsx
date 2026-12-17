@@ -8,6 +8,48 @@ import {
 
 const ALL_SECTIONS = [
   {
+    key: 'show_cover_gate',
+    label: 'Layar Sampul Pembuka (Cover)',
+    desc: 'Layar penutup awal sebelum tombol Buka Undangan diklik.',
+    emoji: '🚪',
+    templates: ['ivory-latte'],
+  },
+  {
+    key: 'show_cover_date',
+    label: 'Tanggal di Layar Sampul',
+    desc: 'Tampilkan atau sembunyikan tanggal pada layar sampul awal.',
+    emoji: '🗓️',
+    templates: ['ivory-latte'],
+  },
+  {
+    key: 'show_hero_date',
+    label: 'Tanggal di Halaman Utama (Hero)',
+    desc: 'Tampilkan atau sembunyikan tanggal pada tampilan awal setelah sampul.',
+    emoji: '📆',
+    templates: ['ivory-latte'],
+  },
+  {
+    key: 'show_opening_section',
+    label: 'Seksi Pembuka & Ayat Suci',
+    desc: 'Lafadz Basmalah, salam pembuka, dan kutipan ayat/hadits.',
+    emoji: '🕌',
+    templates: ['ivory-latte'],
+  },
+  {
+    key: 'show_couple_section',
+    label: 'Seksi Profil Kedua Mempelai',
+    desc: 'Kartu nama kedua mempelai dan nama orang tua.',
+    emoji: '💑',
+    templates: ['ivory-latte'],
+  },
+  {
+    key: 'show_floral_ornament',
+    label: 'Ornamen Bunga Kartu Mempelai',
+    desc: 'Hiasan bunga sudut pada kartu profil mempelai.',
+    emoji: '🌸',
+    templates: ['ivory-latte'],
+  },
+  {
     key: 'show_dresscode',
     label: 'Panduan Busana (Dress Code)',
     desc: 'Box palet warna busana di seksi Rangkaian Acara.',
@@ -20,6 +62,20 @@ const ALL_SECTIONS = [
     desc: 'Timeline perjalanan cinta kedua mempelai.',
     emoji: '📖',
     templates: ['monochrome-lineart'],
+  },
+  {
+    key: 'show_celebration_section',
+    label: 'Seksi Jadwal & Lokasi Acara',
+    desc: 'Seksi The Celebration (jadwal acara, alamat & tombol lokasi).',
+    emoji: '📍',
+    templates: ['ivory-latte'],
+  },
+  {
+    key: 'show_venue_illustration',
+    label: 'Ilustrasi Gedung / Venue Acara',
+    desc: 'Gambar ilustrasi di atas jadwal pada seksi The Celebration.',
+    emoji: '🏛️',
+    templates: ['ivory-latte'],
   },
   {
     key: 'show_gallery',
@@ -54,16 +110,37 @@ const ALL_SECTIONS = [
     emoji: '📝',
   },
   {
+    key: 'show_wishes',
+    label: 'Formulir & Dinding Ucapan Tamu',
+    desc: 'Sembunyikan kolom komentar/doa jika hanya ingin menampilkan penutup.',
+    emoji: '💌',
+    templates: ['ivory-latte'],
+  },
+  {
     key: 'show_countdown',
     label: 'Hitung Mundur (Countdown)',
     desc: 'Penghitung hari menuju hari bahagia.',
     emoji: '⏳',
   },
   {
+    key: 'show_footer_date',
+    label: 'Tanggal di Bagian Penutup (Footer)',
+    desc: 'Tanggal acara di bawah nama mempelai pada bagian akhir undangan.',
+    emoji: '📌',
+    templates: ['ivory-latte'],
+  },
+  {
     key: 'show_desktop_slideshow',
     label: 'Slide Foto Latar PC (Desktop)',
     desc: 'Putar bergantian foto Hero & Album Galeri secara halus di panel kiri layar PC.',
     emoji: '🎞️',
+    templates: ['ivory-latte'],
+  },
+  {
+    key: 'show_desktop_nav',
+    label: 'Menu Navigasi Cepat PC',
+    desc: 'Tautan navigasi bagian di pojok kanan atas panel PC.',
+    emoji: '🧭',
     templates: ['ivory-latte'],
   },
 ];
@@ -235,7 +312,7 @@ export default function VisibilitasSubTab({ invitation, showToast }) {
         <span className="text-blue-500 text-base shrink-0">💡</span>
         <p className="text-[11px] text-blue-700 leading-relaxed">
           {isIvoryLatte
-            ? 'Pada tema Ivory & Latte Editorial, kolom Ucapan & Doa tetap tampil di bagian bawah undangan sementara tombol modal RSVP dikontrol melalui sakelar Konfirmasi Kehadiran.'
+            ? 'Pada tema Ivory & Latte Editorial, menonaktifkan Formulir & Dinding Ucapan hanya menyembunyikan kolom komentar tamu sambil tetap menampilkan salam penutup & footer undangan. Semua data yang tersimpan tidak akan hilang.'
             : 'Perubahan visibilitas hanya mempengaruhi tampilan undangan online. Data yang sudah dimasukkan (rekening, foto galeri, dll.) tetap tersimpan dan akan muncul kembali saat seksi diaktifkan lagi.'}
         </p>
       </div>

@@ -123,12 +123,24 @@ export function InvitationCover({ visible, guestName, onOpen, weddingData }) {
               className="mx-auto mt-5 h-px w-20"
             />
 
-            <p
-              style={{ color: palette.champagne }}
-              className="mt-4 text-xs sm:text-[13px] tracking-[0.24em] uppercase font-medium"
-            >
-              {weddingData.saveTheDateDisplay}
-            </p>
+            {weddingData.visibility?.show_cover_date !== false && (
+              <div className="mt-4">
+                <p
+                  style={{ color: palette.champagne }}
+                  className="text-xs sm:text-[13px] tracking-[0.24em] uppercase font-medium"
+                >
+                  {weddingData.coverDateDisplay || weddingData.saveTheDateDisplay}
+                </p>
+                {weddingData.dateSecondaryDisplay && (
+                  <p
+                    style={{ color: hexWithAlpha(palette.champagne, 0.8) }}
+                    className="mt-1 text-[10.5px] sm:text-[11px] tracking-[0.18em] uppercase"
+                  >
+                    {weddingData.dateSecondaryDisplay}
+                  </p>
+                )}
+              </div>
+            )}
           </motion.div>
 
           {/* Bottom Guest Greeting + Primary Open CTA */}
@@ -151,7 +163,7 @@ export function InvitationCover({ visible, guestName, onOpen, weddingData }) {
               <p className="mt-1 font-serif-display text-lg sm:text-xl font-medium text-white leading-snug break-words">
                 {guestName && String(guestName).trim()
                   ? guestName
-                  : 'Bapak/Ibu Tamu Undangan'}
+                  : weddingData.coverDefaultGuestName || 'Bapak/Ibu Tamu Undangan'}
               </p>
             </div>
 

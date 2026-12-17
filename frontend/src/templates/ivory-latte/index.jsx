@@ -31,6 +31,7 @@ import { WishesSection } from './components/WishesSection';
 import { InvitationCover } from './components/InvitationCover';
 import { MusicPlayer } from './components/MusicPlayer';
 import { AutoPlayVideo } from './components/AutoPlayVideo';
+import { VenueIllustration } from './components/VenueIllustration';
 
 function InstagramIcon({ className = 'w-3.5 h-3.5 shrink-0' }) {
   return (
@@ -92,15 +93,22 @@ export default function IvoryLatteTemplate({
   const weddingData = useMemo(() => buildWeddingData(invitation), [invitation]);
   const theme = weddingData.theme;
   const vis = weddingData.visibility;
-  const coverOpen = !isOpen;
+  const coverOpen = vis.show_cover_gate !== false && !isOpen;
   const isLiveApi = Boolean(slug && slug !== 'preview');
   const isPreview = !isLiveApi;
 
   const showGiftSection =
     vis.show_amplop && (vis.show_gift_transfer || vis.show_gift_physical);
+  const aboveCoupleBg = theme.sections.opening.bg;
+  const aboveCountdownBg = vis.show_couple_section
+    ? theme.sections.couple.bg
+    : aboveCoupleBg;
   const aboveCelebrationBg = vis.show_countdown
     ? theme.sections.countdown.bg
-    : theme.sections.couple.bg;
+    : aboveCountdownBg;
+  const celebrationOrAboveBg = vis.show_celebration_section
+    ? theme.sections.celebration.bg
+    : aboveCelebrationBg;
   const belowMomentBg = vis.show_rsvp
     ? theme.sections.attendance.bg
     : showGiftSection
@@ -110,7 +118,7 @@ export default function IvoryLatteTemplate({
     ? theme.sections.attendance.bg
     : vis.show_gallery
       ? theme.sections.moment.bg
-      : theme.sections.celebration.bg;
+      : celebrationOrAboveBg;
   const aboveGiftIsMoment = !vis.show_rsvp && vis.show_gallery;
   const aboveWishesBg = showGiftSection
     ? theme.sections.gift.bg
@@ -118,14 +126,25 @@ export default function IvoryLatteTemplate({
       ? theme.sections.attendance.bg
       : vis.show_gallery
         ? theme.sections.moment.bg
-        : theme.sections.celebration.bg;
+        : celebrationOrAboveBg;
   const aboveWishesIsMoment = !showGiftSection && !vis.show_rsvp && vis.show_gallery;
   const hasOpeningToCoupleTransition =
     theme.sections.opening.bg !== theme.sections.couple.bg;
   const hasCoupleToCountdownTransition =
-    theme.sections.couple.bg !== theme.sections.countdown.bg;
+    aboveCountdownBg !== theme.sections.countdown.bg;
   const hasCelebrationToAttendanceTransition =
-    !vis.show_gallery && theme.sections.celebration.bg !== theme.sections.attendance.bg;
+    !vis.show_gallery && celebrationOrAboveBg !== theme.sections.attendance.bg;
+
+  const coupleCards =
+    weddingData.coupleOrder === 'groom_first'
+      ? [
+          { key: 'groom', person: weddingData.groom, isLeft: true },
+          { key: 'bride', person: weddingData.bride, isLeft: false },
+        ]
+      : [
+          { key: 'bride', person: weddingData.bride, isLeft: true },
+          { key: 'groom', person: weddingData.groom, isLeft: false },
+        ];
 
   const defaultMusic = '/templates/ivory-latte/audio/wedding-song.mp3';
   const musicSource = invitation?.music_url || defaultMusic;
@@ -522,21 +541,30 @@ export default function IvoryLatteTemplate({
             >
               {weddingData.monogram}
             </span>
-            <nav
-              aria-label="Navigasi bagian undangan"
-              className="flex items-center gap-5 text-xs tracking-[0.14em] uppercase text-white/80"
-            >
-              {NAV_LINKS.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="hover:opacity-100 opacity-85 transition-opacity whitespace-nowrap shrink-0 py-1"
-                  style={{ color: theme.palette.champagne }}
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
+            {vis.show_desktop_nav && (
+              <nav
+                aria-label="Navigasi bagian undangan"
+                className="flex items-center gap-5 text-xs tracking-[0.14em] uppercase text-white/80"
+              >
+                {NAV_LINKS.filter((link) => {
+                  if (link.href === '#couple') return vis.show_couple_section;
+                  if (link.href === '#celebration') return vis.show_celebration_section;
+                  if (link.href === '#moment') return vis.show_gallery;
+                  if (link.href === '#gift') return showGiftSection;
+                  if (link.href === '#wishes') return vis.show_wishes;
+                  return true;
+                }).map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className="hover:opacity-100 opacity-85 transition-opacity whitespace-nowrap shrink-0 py-1"
+                    style={{ color: theme.palette.champagne }}
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </nav>
+            )}
           </div>
 
           <div className="relative z-10 max-w-lg">
@@ -574,14 +602,17 @@ export default function IvoryLatteTemplate({
                 {weddingData.coupleShortName}
               </motion.h1>
             </motion.div>
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              animate={coverOpen ? { opacity: 0, y: 14 } : { opacity: 1, y: 0 }}
-              transition={{ duration: 0.75, delay: coverOpen ? 0 : 0.5, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-4 text-xs tracking-[0.22em] uppercase text-white/85 leading-relaxed"
-            >
-              {weddingData.saveTheDateDisplay} · {weddingData.celebration.venueName}
-            </motion.p>
+            {vis.show_hero_date && (
+              <motion.p
+                initial={{ opacity: 0, y: 14 }}
+                animate={coverOpen ? { opacity: 0, y: 14 } : { opacity: 1, y: 0 }}
+                transition={{ duration: 0.75, delay: coverOpen ? 0 : 0.5, ease: [0.16, 1, 0.3, 1] }}
+                className="mt-4 text-xs tracking-[0.22em] uppercase text-white/85 leading-relaxed"
+              >
+                {weddingData.saveTheDateDisplay} · {weddingData.celebration.venueName}
+                {weddingData.dateSecondaryDisplay ? ` · ${weddingData.dateSecondaryDisplay}` : ''}
+              </motion.p>
+            )}
 
             {weddingData.visibility.show_countdown && (
               <motion.div
@@ -595,6 +626,7 @@ export default function IvoryLatteTemplate({
                   compact
                   expiredDateLabel={weddingData.heroDateDisplay}
                   theme={theme}
+                  labels={weddingData.countdown}
                 />
               </motion.div>
             )}
@@ -622,7 +654,7 @@ export default function IvoryLatteTemplate({
               className="min-h-[44px] inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-6 py-2.5 text-xs font-medium tracking-[0.16em] uppercase text-white hover:bg-white/20 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <MapPin className="w-4 h-4" />
-              <span>Lokasi Acara</span>
+              <span>{weddingData.heroLocationButtonLabel}</span>
             </button>
 
             {!weddingData.assets.coverVideoUrl && desktopSlides.length > 1 && (
@@ -746,37 +778,55 @@ export default function IvoryLatteTemplate({
                   </motion.h2>
                 </motion.div>
 
-                <motion.div
-                  aria-hidden="true"
-                  initial={{ scaleX: 0, opacity: 0 }}
-                  animate={
-                    coverOpen
-                      ? { scaleX: 0, opacity: 0 }
-                      : { scaleX: 1, opacity: 1 }
-                  }
-                  transition={{ duration: 0.75, delay: coverOpen ? 0 : 0.56, ease: [0.16, 1, 0.3, 1] }}
-                  style={{
-                    background: `linear-gradient(to right, transparent, ${hexWithAlpha(theme.palette.champagne, 0.8)}, transparent)`,
-                  }}
-                  className="mt-5 h-px w-16 origin-center"
-                />
+                {vis.show_hero_date && (
+                  <>
+                    <motion.div
+                      aria-hidden="true"
+                      initial={{ scaleX: 0, opacity: 0 }}
+                      animate={
+                        coverOpen
+                          ? { scaleX: 0, opacity: 0 }
+                          : { scaleX: 1, opacity: 1 }
+                      }
+                      transition={{ duration: 0.75, delay: coverOpen ? 0 : 0.56, ease: [0.16, 1, 0.3, 1] }}
+                      style={{
+                        background: `linear-gradient(to right, transparent, ${hexWithAlpha(theme.palette.champagne, 0.8)}, transparent)`,
+                      }}
+                      className="mt-5 h-px w-16 origin-center"
+                    />
 
-                <motion.p
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={
-                    coverOpen
-                      ? { opacity: 0, y: 16 }
-                      : { opacity: 1, y: 0 }
-                  }
-                  transition={{ duration: 0.8, delay: coverOpen ? 0 : 0.66, ease: [0.16, 1, 0.3, 1] }}
-                  className="mt-4 text-[11.5px] tracking-[0.26em] uppercase font-medium text-white/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
-                >
-                  {weddingData.saveTheDateDisplay}
-                </motion.p>
+                    <motion.p
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={
+                        coverOpen
+                          ? { opacity: 0, y: 16 }
+                          : { opacity: 1, y: 0 }
+                      }
+                      transition={{ duration: 0.8, delay: coverOpen ? 0 : 0.66, ease: [0.16, 1, 0.3, 1] }}
+                      className="mt-4 text-[11.5px] tracking-[0.26em] uppercase font-medium text-white/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
+                    >
+                      {weddingData.saveTheDateDisplay}
+                    </motion.p>
+                    {weddingData.dateSecondaryDisplay && (
+                      <motion.p
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={
+                          coverOpen
+                            ? { opacity: 0, y: 12 }
+                            : { opacity: 1, y: 0 }
+                        }
+                        transition={{ duration: 0.75, delay: coverOpen ? 0 : 0.74, ease: [0.16, 1, 0.3, 1] }}
+                        className="mt-1 text-[10.5px] tracking-[0.2em] uppercase text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]"
+                      >
+                        {weddingData.dateSecondaryDisplay}
+                      </motion.p>
+                    )}
+                  </>
+                )}
               </div>
 
               <motion.a
-                href="#opening-greeting"
+                href={vis.show_opening_section ? '#opening-greeting' : '#couple'}
                 initial={{ opacity: 0, y: 14 }}
                 animate={
                   coverOpen
@@ -802,330 +852,238 @@ export default function IvoryLatteTemplate({
           </section>
 
           {/* Opening Greeting & Verse */}
-          <section
-            id="opening-greeting"
-            style={{ backgroundColor: theme.sections.opening.bg }}
-            className="relative -mt-[2px] px-7 pt-[30px] pb-9 text-center"
-          >
-            <motion.p
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.35 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              dir="rtl"
-              lang="ar"
-              style={{ color: theme.sections.opening.heading }}
-              className="font-arabic text-[24px] leading-relaxed"
+          {vis.show_opening_section && (
+            <section
+              id="opening-greeting"
+              style={{ backgroundColor: theme.sections.opening.bg }}
+              className="relative -mt-[2px] px-7 pt-[30px] pb-9 text-center"
             >
-              {weddingData.basmalahArabic}
-            </motion.p>
-
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.35 }}
-              transition={{ duration: 0.75, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-              style={{ color: theme.sections.opening.text }}
-              className="mt-5 font-serif-display italic text-[14.5px] leading-[1.65] whitespace-pre-line"
-            >
-              {weddingData.openingGreeting}
-            </motion.p>
-
-            <motion.p
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.45 }}
-              transition={{ duration: 0.65, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              style={{ color: theme.sections.opening.secondary }}
-              className="mt-5 font-serif-display italic text-[13.5px] tracking-[0.04em]"
-            >
-              {weddingData.verseRef}
-            </motion.p>
-          </section>
-
-          {/* The Happy Couple (Photo-less Editorial Stationery Showcase) */}
-          <section
-            id="couple"
-            ref={coupleRef}
-            style={{ backgroundColor: theme.sections.couple.bg }}
-            className={`relative -mt-[2px] px-6 pb-14 overflow-x-clip ${hasOpeningToCoupleTransition ? 'pt-20' : 'pt-[10px]'}`}
-          >
-            {hasOpeningToCoupleTransition && (
-              <div
-                aria-hidden="true"
-                style={{
-                  background: buildCosineTransition(
-                    theme.sections.opening.bg,
-                    theme.sections.couple.bg
-                  ),
-                }}
-                className="pointer-events-none absolute inset-x-0 -top-[2px] h-24"
-              />
-            )}
-            <div className="relative z-10 text-center px-2">
-              <motion.h2
+              <motion.p
                 initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.35 }}
-                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-                style={{ color: theme.sections.couple.heading }}
-                className="font-serif-display text-[25px] font-normal"
+                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                dir="rtl"
+                lang="ar"
+                style={{ color: theme.sections.opening.heading }}
+                className="font-arabic text-[24px] leading-relaxed"
               >
-                {weddingData.coupleSectionTitle}
-              </motion.h2>
+                {weddingData.basmalahArabic}
+              </motion.p>
+
               <motion.p
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.35 }}
-                transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-                style={{ color: theme.sections.couple.secondary }}
-                className="mt-2.5 text-[11.5px] leading-[1.65] max-w-[340px] mx-auto"
+                transition={{ duration: 0.75, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+                style={{ color: theme.sections.opening.text }}
+                className="mt-5 font-serif-display italic text-[14.5px] leading-[1.65] whitespace-pre-line"
               >
-                {weddingData.coupleSectionLead}
+                {weddingData.openingGreeting}
               </motion.p>
-            </div>
 
-            {/* Bride Stationery Card */}
-            <motion.div
-              initial={{ opacity: 0, x: -42, y: 12 }}
-              whileInView={{ opacity: 1, x: 0, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 mt-9 mx-auto max-w-[350px]"
-            >
-              {/* Layer 1: Offset architectural hairline frame */}
-              <motion.div
-                aria-hidden="true"
-                style={{
-                  ...(prefersReducedMotion ? undefined : { y: coupleFrameY }),
-                  borderColor: theme.coupleCard.frameBorder,
-                }}
-                className="pointer-events-none absolute -top-2 -left-2 right-2 bottom-2 rounded-t-[48px] rounded-b-2xl border will-change-transform"
-              />
-
-              {/* Layer 2: Primary stationery card */}
-              <motion.div
-                style={{
-                  ...(prefersReducedMotion ? undefined : { y: coupleCardY }),
-                  background: `linear-gradient(to bottom, ${theme.coupleCard.from}, ${theme.coupleCard.to})`,
-                  borderColor: theme.coupleCard.border,
-                  boxShadow: theme.coupleCard.shadow,
-                }}
-                className="relative rounded-t-[44px] rounded-b-2xl border px-6 pt-8 pb-6 text-center will-change-transform"
+              <motion.p
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.45 }}
+                transition={{ duration: 0.65, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                style={{ color: theme.sections.opening.secondary }}
+                className="mt-5 font-serif-display italic text-[13.5px] tracking-[0.04em]"
               >
-                <p
+                {weddingData.verseRef}
+              </motion.p>
+            </section>
+          )}
+
+          {/* The Happy Couple (Photo-less Editorial Stationery Showcase) */}
+          {vis.show_couple_section && (
+            <section
+              id="couple"
+              ref={coupleRef}
+              style={{ backgroundColor: theme.sections.couple.bg }}
+              className={`relative -mt-[2px] px-6 pb-14 overflow-x-clip ${hasOpeningToCoupleTransition ? 'pt-20' : 'pt-[10px]'}`}
+            >
+              {hasOpeningToCoupleTransition && (
+                <div
+                  aria-hidden="true"
                   style={{
-                    color: theme.coupleCard.badgeText,
-                    backgroundColor: theme.coupleCard.isBadgePill
-                      ? theme.coupleCard.badgeBg
-                      : 'transparent',
-                    borderColor: theme.coupleCard.isBadgePill
-                      ? theme.coupleCard.badgeBorder
-                      : 'transparent',
+                    background: buildCosineTransition(
+                      theme.sections.opening.bg,
+                      theme.sections.couple.bg
+                    ),
                   }}
-                  className={
-                    theme.coupleCard.isBadgePill
-                      ? 'inline-block rounded-full border px-3.5 py-1 text-[10px] tracking-[0.26em] uppercase font-medium shadow-xs'
-                      : 'text-[10px] tracking-[0.28em] uppercase font-medium'
-                  }
+                  className="pointer-events-none absolute inset-x-0 -top-[2px] h-24"
+                />
+              )}
+              <div className="relative z-10 text-center px-2">
+                <motion.h2
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.35 }}
+                  transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                  style={{ color: theme.sections.couple.heading }}
+                  className="font-serif-display text-[25px] font-normal"
                 >
-                  {weddingData.bride.roleLabel}
-                </p>
-
-                <h3
-                  style={{ color: theme.coupleCard.heading }}
-                  className="mt-2.5 font-script text-[35px] leading-[1.15]"
+                  {weddingData.coupleSectionTitle}
+                </motion.h2>
+                <motion.p
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.35 }}
+                  transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                  style={{ color: theme.sections.couple.secondary }}
+                  className="mt-2.5 text-[11.5px] leading-[1.65] max-w-[340px] mx-auto"
                 >
-                  {weddingData.bride.name}
-                </h3>
+                  {weddingData.coupleSectionLead}
+                </motion.p>
+              </div>
 
-                <p style={{ color: theme.coupleCard.muted }} className="mt-2 text-[11px]">
-                  {weddingData.bride.childLabel}
-                </p>
-                <p
-                  style={{ color: theme.coupleCard.heading }}
-                  className="mt-0.5 text-[12px] font-semibold"
-                >
-                  {weddingData.bride.parents}
-                </p>
-
-                {weddingData.bride.quote && weddingData.bride.quote.trim() !== '' && (
-                  <>
-                    <div
+              {coupleCards.map((card, cardIdx) => (
+                <div key={card.key}>
+                  {cardIdx === 1 && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.85 }}
+                      whileInView={{ opacity: 1, scale: 1 }}
+                      viewport={{ once: true, amount: 0.4 }}
+                      transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
                       aria-hidden="true"
-                      style={{ backgroundColor: theme.coupleCard.divider }}
-                      className="mx-auto my-3.5 h-px w-12"
+                      className="relative z-10 my-6 flex items-center justify-center gap-4 max-w-[220px] mx-auto"
+                    >
+                      <span
+                        style={{
+                          background: `linear-gradient(to right, transparent, ${theme.sections.couple.divider})`,
+                        }}
+                        className="h-px flex-1"
+                      />
+                      <span
+                        style={{ color: theme.sections.couple.accent }}
+                        className="font-serif-display italic text-[34px] leading-none"
+                      >
+                        &amp;
+                      </span>
+                      <span
+                        style={{
+                          background: `linear-gradient(to left, transparent, ${theme.sections.couple.divider})`,
+                        }}
+                        className="h-px flex-1"
+                      />
+                    </motion.div>
+                  )}
+
+                  <motion.div
+                    initial={{ opacity: 0, x: card.isLeft ? -42 : 42, y: 12 }}
+                    whileInView={{ opacity: 1, x: 0, y: 0 }}
+                    viewport={{ once: true, amount: 0.25 }}
+                    transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                    className={`relative z-10 mx-auto max-w-[350px] ${cardIdx === 0 ? 'mt-9' : ''}`}
+                  >
+                    <motion.div
+                      aria-hidden="true"
+                      style={{
+                        ...(prefersReducedMotion ? undefined : { y: coupleFrameY }),
+                        borderColor: theme.coupleCard.frameBorder,
+                      }}
+                      className={`pointer-events-none absolute -top-2 bottom-2 rounded-t-[48px] rounded-b-2xl border will-change-transform ${
+                        card.isLeft ? '-left-2 right-2' : '-right-2 left-2'
+                      }`}
                     />
 
-                    <p
-                      style={{ color: theme.coupleCard.text }}
-                      className="font-serif-display italic text-[13px] leading-[1.55] max-w-[270px] mx-auto"
+                    <motion.div
+                      style={{
+                        ...(prefersReducedMotion ? undefined : { y: coupleCardY }),
+                        background: `linear-gradient(to bottom, ${theme.coupleCard.from}, ${theme.coupleCard.to})`,
+                        borderColor: theme.coupleCard.border,
+                        boxShadow: theme.coupleCard.shadow,
+                      }}
+                      className="relative rounded-t-[44px] rounded-b-2xl border px-6 pt-8 pb-6 text-center will-change-transform"
                     >
-                      {weddingData.bride.quote}
-                    </p>
-                  </>
-                )}
+                      <p
+                        style={{
+                          color: theme.coupleCard.badgeText,
+                          backgroundColor: theme.coupleCard.isBadgePill
+                            ? theme.coupleCard.badgeBg
+                            : 'transparent',
+                          borderColor: theme.coupleCard.isBadgePill
+                            ? theme.coupleCard.badgeBorder
+                            : 'transparent',
+                        }}
+                        className={
+                          theme.coupleCard.isBadgePill
+                            ? 'inline-block rounded-full border px-3.5 py-1 text-[10px] tracking-[0.26em] uppercase font-medium shadow-xs'
+                            : 'text-[10px] tracking-[0.28em] uppercase font-medium'
+                        }
+                      >
+                        {card.person.roleLabel}
+                      </p>
 
-                {weddingData.bride.instagramHandle && (
-                  <a
-                    href={weddingData.bride.instagramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ color: theme.coupleCard.linkText }}
-                    className="mt-2 inline-flex min-h-[44px] items-center justify-center gap-1.5 text-[11.5px] font-medium hover:opacity-75 transition-opacity"
-                  >
-                    <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{weddingData.bride.instagramHandle}</span>
-                  </a>
-                )}
-              </motion.div>
+                      <h3
+                        style={{ color: theme.coupleCard.heading }}
+                        className="mt-2.5 font-script text-[35px] leading-[1.15]"
+                      >
+                        {card.person.name}
+                      </h3>
 
-              {/* Layer 3: Tucked botanical watercolor corner */}
-              <motion.img
-                style={prefersReducedMotion ? undefined : { y: floralParallaxY }}
-                src={weddingData.assets.floralOrnament}
-                alt=""
-                aria-hidden="true"
-                referrerPolicy="no-referrer"
-                className="pointer-events-none select-none absolute -bottom-7 -left-6 w-[124px] max-w-none opacity-90 drop-shadow-sm will-change-transform"
-              />
-            </motion.div>
+                      <p style={{ color: theme.coupleCard.muted }} className="mt-2 text-[11px]">
+                        {card.person.childLabel}
+                      </p>
+                      <p
+                        style={{ color: theme.coupleCard.heading }}
+                        className="mt-0.5 text-[12px] font-semibold"
+                      >
+                        {card.person.parents}
+                      </p>
 
-            {/* Editorial Ampersand Connector */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.85 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-              aria-hidden="true"
-              className="relative z-10 my-6 flex items-center justify-center gap-4 max-w-[220px] mx-auto"
-            >
-              <span
-                style={{
-                  background: `linear-gradient(to right, transparent, ${theme.sections.couple.divider})`,
-                }}
-                className="h-px flex-1"
-              />
-              <span
-                style={{ color: theme.sections.couple.accent }}
-                className="font-serif-display italic text-[34px] leading-none"
-              >
-                &amp;
-              </span>
-              <span
-                style={{
-                  background: `linear-gradient(to left, transparent, ${theme.sections.couple.divider})`,
-                }}
-                className="h-px flex-1"
-              />
-            </motion.div>
+                      {card.person.quote && card.person.quote.trim() !== '' && (
+                        <>
+                          <div
+                            aria-hidden="true"
+                            style={{ backgroundColor: theme.coupleCard.divider }}
+                            className="mx-auto my-3.5 h-px w-12"
+                          />
 
-            {/* Groom Stationery Card */}
-            <motion.div
-              initial={{ opacity: 0, x: 42, y: 12 }}
-              whileInView={{ opacity: 1, x: 0, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 mx-auto max-w-[350px]"
-            >
-              {/* Layer 1: Offset architectural hairline frame (mirrored) */}
-              <motion.div
-                aria-hidden="true"
-                style={{
-                  ...(prefersReducedMotion ? undefined : { y: coupleFrameY }),
-                  borderColor: theme.coupleCard.frameBorder,
-                }}
-                className="pointer-events-none absolute -top-2 -right-2 left-2 bottom-2 rounded-t-[48px] rounded-b-2xl border will-change-transform"
-              />
+                          <p
+                            style={{ color: theme.coupleCard.text }}
+                            className="font-serif-display italic text-[13px] leading-[1.55] max-w-[270px] mx-auto"
+                          >
+                            {card.person.quote}
+                          </p>
+                        </>
+                      )}
 
-              {/* Layer 2: Primary stationery card */}
-              <motion.div
-                style={{
-                  ...(prefersReducedMotion ? undefined : { y: coupleCardY }),
-                  background: `linear-gradient(to bottom, ${theme.coupleCard.from}, ${theme.coupleCard.to})`,
-                  borderColor: theme.coupleCard.border,
-                  boxShadow: theme.coupleCard.shadow,
-                }}
-                className="relative rounded-t-[44px] rounded-b-2xl border px-6 pt-8 pb-6 text-center will-change-transform"
-              >
-                <p
-                  style={{
-                    color: theme.coupleCard.badgeText,
-                    backgroundColor: theme.coupleCard.isBadgePill
-                      ? theme.coupleCard.badgeBg
-                      : 'transparent',
-                    borderColor: theme.coupleCard.isBadgePill
-                      ? theme.coupleCard.badgeBorder
-                      : 'transparent',
-                  }}
-                  className={
-                    theme.coupleCard.isBadgePill
-                      ? 'inline-block rounded-full border px-3.5 py-1 text-[10px] tracking-[0.26em] uppercase font-medium shadow-xs'
-                      : 'text-[10px] tracking-[0.28em] uppercase font-medium'
-                  }
-                >
-                  {weddingData.groom.roleLabel}
-                </p>
+                      {card.person.instagramHandle && (
+                        <a
+                          href={card.person.instagramUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ color: theme.coupleCard.linkText }}
+                          className="mt-2 inline-flex min-h-[44px] items-center justify-center gap-1.5 text-[11.5px] font-medium hover:opacity-75 transition-opacity"
+                        >
+                          <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
+                          <span>{card.person.instagramHandle}</span>
+                        </a>
+                      )}
+                    </motion.div>
 
-                <h3
-                  style={{ color: theme.coupleCard.heading }}
-                  className="mt-2.5 font-script text-[36px] leading-[1.15]"
-                >
-                  {weddingData.groom.name}
-                </h3>
-
-                <p style={{ color: theme.coupleCard.muted }} className="mt-2 text-[11px]">
-                  {weddingData.groom.childLabel}
-                </p>
-                <p
-                  style={{ color: theme.coupleCard.heading }}
-                  className="mt-0.5 text-[12px] font-semibold"
-                >
-                  {weddingData.groom.parents}
-                </p>
-
-                {weddingData.groom.quote && weddingData.groom.quote.trim() !== '' && (
-                  <>
-                    <div
-                      aria-hidden="true"
-                      style={{ backgroundColor: theme.coupleCard.divider }}
-                      className="mx-auto my-3.5 h-px w-12"
-                    />
-
-                    <p
-                      style={{ color: theme.coupleCard.text }}
-                      className="font-serif-display italic text-[13px] leading-[1.55] max-w-[270px] mx-auto"
-                    >
-                      {weddingData.groom.quote}
-                    </p>
-                  </>
-                )}
-
-                {weddingData.groom.instagramHandle && (
-                  <a
-                    href={weddingData.groom.instagramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ color: theme.coupleCard.linkText }}
-                    className="mt-2 inline-flex min-h-[44px] items-center justify-center gap-1.5 text-[11.5px] font-medium hover:opacity-75 transition-opacity"
-                  >
-                    <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{weddingData.groom.instagramHandle}</span>
-                  </a>
-                )}
-              </motion.div>
-
-              {/* Layer 3: Tucked botanical watercolor corner (mirrored) */}
-              <motion.img
-                style={prefersReducedMotion ? undefined : { y: floralParallaxY }}
-                src={weddingData.assets.floralOrnament}
-                alt=""
-                aria-hidden="true"
-                referrerPolicy="no-referrer"
-                className="pointer-events-none select-none absolute -bottom-7 -right-6 w-[124px] max-w-none opacity-90 -scale-x-100 drop-shadow-sm will-change-transform"
-              />
-            </motion.div>
-          </section>
+                    {vis.show_floral_ornament && (
+                      <motion.img
+                        style={{
+                          ...(prefersReducedMotion ? undefined : { y: floralParallaxY }),
+                          ...(weddingData.assets.floralOrnamentStyle || {}),
+                        }}
+                        src={weddingData.assets.floralOrnament}
+                        alt=""
+                        aria-hidden="true"
+                        referrerPolicy="no-referrer"
+                        className={`pointer-events-none select-none absolute -bottom-7 max-w-none drop-shadow-sm will-change-transform ${
+                          card.isLeft ? '-left-6' : '-right-6 -scale-x-100'
+                        } ${weddingData.assets.floralOrnamentFilterClass || ''}`}
+                      />
+                    )}
+                  </motion.div>
+                </div>
+              ))}
+            </section>
+          )}
 
           {/* Save The Date / Live WIB Countdown */}
           {weddingData.visibility.show_countdown && (
@@ -1139,7 +1097,7 @@ export default function IvoryLatteTemplate({
                   aria-hidden="true"
                   style={{
                     background: buildCosineTransition(
-                      theme.sections.couple.bg,
+                      aboveCountdownBg,
                       theme.sections.countdown.bg
                     ),
                   }}
@@ -1155,7 +1113,7 @@ export default function IvoryLatteTemplate({
                   style={{ color: theme.sections.countdown.heading }}
                   className="font-serif-display text-[22px] font-normal"
                 >
-                  Save The Date
+                  {weddingData.saveTheDateTitle}
                 </motion.h2>
                 <motion.p
                   initial={{ opacity: 0, y: 14 }}
@@ -1163,10 +1121,20 @@ export default function IvoryLatteTemplate({
                   viewport={{ once: true, amount: 0.35 }}
                   transition={{ duration: 0.65, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
                   style={{ color: theme.sections.countdown.secondary }}
-                  className="mt-1.5 mb-7 text-[11px] tracking-[0.26em] uppercase"
+                  className={`mt-1.5 text-[11px] tracking-[0.26em] uppercase ${
+                    weddingData.dateSecondaryDisplay ? 'mb-1' : 'mb-7'
+                  }`}
                 >
-                  {weddingData.saveTheDateDisplay}
+                  {weddingData.saveTheDateDateDisplay || weddingData.saveTheDateDisplay}
                 </motion.p>
+                {weddingData.dateSecondaryDisplay && (
+                  <p
+                    style={{ color: theme.sections.countdown.muted }}
+                    className="mb-7 text-[10px] tracking-[0.18em] uppercase"
+                  >
+                    {weddingData.dateSecondaryDisplay}
+                  </p>
+                )}
               </div>
 
               <div className="relative z-10">
@@ -1174,6 +1142,7 @@ export default function IvoryLatteTemplate({
                   targetIso={weddingData.targetDateIsoWib}
                   expiredDateLabel={weddingData.heroDateDisplay}
                   theme={theme}
+                  labels={weddingData.countdown}
                 />
               </div>
 
@@ -1186,9 +1155,9 @@ export default function IvoryLatteTemplate({
               >
                 <a
                   href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(
-                    `Pernikahan ${weddingData.coupleShortName}`
+                    weddingData.calendar.eventTitle
                   )}&dates=${weddingData.calendarDates}&details=${encodeURIComponent(
-                    `Akad Nikah (${weddingData.celebration.akad.time}) & Resepsi (${weddingData.celebration.resepsi.time}) Pernikahan ${weddingData.bride.name} & ${weddingData.groom.name}.`
+                    weddingData.calendar.eventDetails
                   )}&location=${encodeURIComponent(weddingData.celebration.fullAddress)}`}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -1203,175 +1172,222 @@ export default function IvoryLatteTemplate({
                     className="w-3.5 h-3.5"
                     style={{ color: theme.sections.countdown.accent }}
                   />
-                  <span>Simpan ke Kalender</span>
+                  <span>{weddingData.calendar.buttonLabel}</span>
                 </a>
               </motion.div>
             </section>
           )}
 
           {/* The Celebration (Venue & Schedule) with smooth cosine-eased theme transition */}
-          <section
-            id="celebration"
-            ref={celebrationRef}
-            style={{ backgroundColor: theme.sections.celebration.bg }}
-            className="relative -mt-[2px] pt-[98px] pb-12 text-center overflow-x-clip"
-          >
-            <div
-              aria-hidden="true"
-              style={{
-                background: buildCosineTransition(
-                  aboveCelebrationBg,
-                  theme.sections.celebration.bg
-                ),
-              }}
-              className="pointer-events-none absolute inset-x-0 -top-[2px] h-48"
-            />
-            <motion.h2
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-              style={{ color: theme.sections.celebration.heading }}
-              className="relative z-10 font-serif-display text-[23px] font-normal px-6"
+          {vis.show_celebration_section && (
+            <section
+              id="celebration"
+              ref={celebrationRef}
+              style={{ backgroundColor: theme.sections.celebration.bg }}
+              className="relative -mt-[2px] pt-[98px] pb-12 text-center overflow-x-clip"
             >
-              {weddingData.celebration.title}
-            </motion.h2>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.97 }}
-              whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 mt-5 px-2"
-            >
-              <motion.img
-                style={prefersReducedMotion ? undefined : { y: venueParallaxY, scale: venueScale }}
-                src={weddingData.assets.venueBuilding}
-                alt={`Ilustrasi gedung ${weddingData.celebration.venueName}`}
-                referrerPolicy="no-referrer"
-                className={`w-full h-auto object-contain mx-auto [mask-image:linear-gradient(to_bottom,black_82%,transparent_100%)] will-change-transform ${
-                  theme.sections.celebration.isDark
-                    ? 'opacity-90 drop-shadow-[0_12px_28px_rgba(0,0,0,0.4)]'
-                    : 'mix-blend-multiply opacity-85'
-                }`}
-              />
-            </motion.div>
-
-            <div className="relative z-10 mt-5 px-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-              <motion.div
-                initial={{ opacity: 0, x: -34 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <p
-                  style={{ color: theme.sections.celebration.secondary }}
-                  className="text-[11px] tracking-[0.22em] uppercase"
-                >
-                  {weddingData.celebration.akad.label}
-                </p>
-                <p
-                  style={{ color: theme.sections.celebration.heading }}
-                  className="mt-1 text-[11px] tracking-[0.14em] uppercase font-medium"
-                >
-                  {weddingData.celebration.akad.date}
-                </p>
-                <p
-                  style={{ color: theme.sections.celebration.secondary }}
-                  className="mt-0.5 text-[10.5px] tabular-nums"
-                >
-                  {weddingData.celebration.akad.time}
-                </p>
-              </motion.div>
-
-              <motion.span
-                initial={{ opacity: 0, scale: 0.85 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              <div
                 aria-hidden="true"
+                style={{
+                  background: buildCosineTransition(
+                    aboveCelebrationBg,
+                    theme.sections.celebration.bg
+                  ),
+                }}
+                className="pointer-events-none absolute inset-x-0 -top-[2px] h-48"
+              />
+              <motion.h2
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
                 style={{ color: theme.sections.celebration.heading }}
-                className="font-serif-display text-[42px] leading-none px-2"
+                className="relative z-10 font-serif-display text-[23px] font-normal px-6"
               >
-                &amp;
-              </motion.span>
+                {weddingData.celebration.title}
+              </motion.h2>
+
+              <VenueIllustration
+                weddingData={weddingData}
+                prefersReducedMotion={prefersReducedMotion}
+                venueParallaxY={venueParallaxY}
+                venueScale={venueScale}
+              />
+
+              {weddingData.celebration.layoutMode === 'akad_only' ? (
+                <div className="relative z-10 mt-5 px-6">
+                  <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <p
+                      style={{ color: theme.sections.celebration.secondary }}
+                      className="text-[11px] tracking-[0.22em] uppercase"
+                    >
+                      {weddingData.celebration.akad.label}
+                    </p>
+                    <p
+                      style={{ color: theme.sections.celebration.heading }}
+                      className="mt-1 text-[12px] tracking-[0.14em] uppercase font-medium"
+                    >
+                      {weddingData.celebration.akad.date}
+                    </p>
+                    <p
+                      style={{ color: theme.sections.celebration.secondary }}
+                      className="mt-0.5 text-[11px] tabular-nums"
+                    >
+                      {weddingData.celebration.akad.time}
+                    </p>
+                  </motion.div>
+                </div>
+              ) : weddingData.celebration.layoutMode === 'resepsi_only' ? (
+                <div className="relative z-10 mt-5 px-6">
+                  <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <p
+                      style={{ color: theme.sections.celebration.secondary }}
+                      className="text-[11px] tracking-[0.22em] uppercase"
+                    >
+                      {weddingData.celebration.resepsi.label}
+                    </p>
+                    <p
+                      style={{ color: theme.sections.celebration.heading }}
+                      className="mt-1 text-[12px] tracking-[0.14em] uppercase font-medium"
+                    >
+                      {weddingData.celebration.resepsi.date}
+                    </p>
+                    <p
+                      style={{ color: theme.sections.celebration.secondary }}
+                      className="mt-0.5 text-[11px] tabular-nums"
+                    >
+                      {weddingData.celebration.resepsi.time}
+                    </p>
+                  </motion.div>
+                </div>
+              ) : (
+                <div className="relative z-10 mt-5 px-5 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+                  <motion.div
+                    initial={{ opacity: 0, x: -34 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <p
+                      style={{ color: theme.sections.celebration.secondary }}
+                      className="text-[11px] tracking-[0.22em] uppercase"
+                    >
+                      {weddingData.celebration.akad.label}
+                    </p>
+                    <p
+                      style={{ color: theme.sections.celebration.heading }}
+                      className="mt-1 text-[11px] tracking-[0.14em] uppercase font-medium"
+                    >
+                      {weddingData.celebration.akad.date}
+                    </p>
+                    <p
+                      style={{ color: theme.sections.celebration.secondary }}
+                      className="mt-0.5 text-[10.5px] tabular-nums"
+                    >
+                      {weddingData.celebration.akad.time}
+                    </p>
+                  </motion.div>
+
+                  <motion.span
+                    initial={{ opacity: 0, scale: 0.85 }}
+                    whileInView={{ opacity: 1, scale: 1 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                    aria-hidden="true"
+                    style={{ color: theme.sections.celebration.heading }}
+                    className="font-serif-display text-[42px] leading-none px-2"
+                  >
+                    &amp;
+                  </motion.span>
+
+                  <motion.div
+                    initial={{ opacity: 0, x: 34 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <p
+                      style={{ color: theme.sections.celebration.secondary }}
+                      className="text-[11px] tracking-[0.22em] uppercase"
+                    >
+                      {weddingData.celebration.resepsi.label}
+                    </p>
+                    <p
+                      style={{ color: theme.sections.celebration.heading }}
+                      className="mt-1 text-[11px] tracking-[0.14em] uppercase font-medium"
+                    >
+                      {weddingData.celebration.resepsi.date}
+                    </p>
+                    <p
+                      style={{ color: theme.sections.celebration.secondary }}
+                      className="mt-0.5 text-[10.5px] tabular-nums"
+                    >
+                      {weddingData.celebration.resepsi.time}
+                    </p>
+                  </motion.div>
+                </div>
+              )}
 
               <motion.div
-                initial={{ opacity: 0, x: 34 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.35 }}
+                transition={{ duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+                style={{ color: theme.sections.celebration.heading }}
+                className="relative z-10 mt-6 px-6"
               >
+                <p className="text-[12px] font-semibold">{weddingData.celebration.venueName}</p>
                 <p
                   style={{ color: theme.sections.celebration.secondary }}
-                  className="text-[11px] tracking-[0.22em] uppercase"
+                  className="mt-1 text-[11px] leading-[1.55]"
                 >
-                  {weddingData.celebration.resepsi.label}
-                </p>
-                <p
-                  style={{ color: theme.sections.celebration.heading }}
-                  className="mt-1 text-[11px] tracking-[0.14em] uppercase font-medium"
-                >
-                  {weddingData.celebration.resepsi.date}
-                </p>
-                <p
-                  style={{ color: theme.sections.celebration.secondary }}
-                  className="mt-0.5 text-[10.5px] tabular-nums"
-                >
-                  {weddingData.celebration.resepsi.time}
+                  {weddingData.celebration.venueAddressLine1}
+                  {weddingData.celebration.venueAddressLine2 && (
+                    <>
+                      <br />
+                      {weddingData.celebration.venueAddressLine2}
+                    </>
+                  )}
                 </p>
               </motion.div>
-            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.35 }}
-              transition={{ duration: 0.65, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-              style={{ color: theme.sections.celebration.heading }}
-              className="relative z-10 mt-6 px-6"
-            >
-              <p className="text-[12px] font-semibold">{weddingData.celebration.venueName}</p>
-              <p
-                style={{ color: theme.sections.celebration.secondary }}
-                className="mt-1 text-[11px] leading-[1.55]"
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.35 }}
+                transition={{ duration: 0.6, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                className="relative z-10 mt-5"
               >
-                {weddingData.celebration.venueAddressLine1}
-                {weddingData.celebration.venueAddressLine2 && (
-                  <>
-                    <br />
-                    {weddingData.celebration.venueAddressLine2}
-                  </>
-                )}
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.35 }}
-              transition={{ duration: 0.6, delay: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 mt-5"
-            >
-              <button
-                type="button"
-                onClick={() => setLocationOpen(true)}
-                style={{
-                  backgroundColor: theme.palette.champagne,
-                  color: '#231A15',
-                }}
-                className="min-h-[44px] inline-flex items-center justify-center rounded-full hover:brightness-95 active:scale-[0.98] px-10 py-2.5 text-[11px] font-medium tracking-[0.22em] uppercase shadow-[0_2px_8px_rgba(62,38,24,0.14)] transition-all cursor-pointer"
-              >
-                LOKASI
-              </button>
-            </motion.div>
-          </section>
+                <button
+                  type="button"
+                  onClick={() => setLocationOpen(true)}
+                  style={{
+                    backgroundColor: theme.palette.champagne,
+                    color: '#231A15',
+                  }}
+                  className="min-h-[44px] inline-flex items-center justify-center rounded-full hover:brightness-95 active:scale-[0.98] px-10 py-2.5 text-[11px] font-medium tracking-[0.22em] uppercase shadow-[0_2px_8px_rgba(62,38,24,0.14)] transition-all cursor-pointer"
+                >
+                  {weddingData.celebration.locationButtonLabel}
+                </button>
+              </motion.div>
+            </section>
+          )}
 
           {/* MOMENT Photo Gallery */}
           {weddingData.visibility.show_gallery && (
             <MomentGallery
               weddingData={weddingData}
-              aboveBg={theme.sections.celebration.bg}
+              aboveBg={celebrationOrAboveBg}
               belowBg={belowMomentBg}
             />
           )}
@@ -1390,7 +1406,7 @@ export default function IvoryLatteTemplate({
                   aria-hidden="true"
                   style={{
                     background: buildCosineTransition(
-                      theme.sections.celebration.bg,
+                      celebrationOrAboveBg,
                       theme.sections.attendance.bg
                     ),
                   }}
@@ -1470,7 +1486,7 @@ export default function IvoryLatteTemplate({
             />
           )}
 
-          {/* Guest Comments & Prayers Section */}
+          {/* Guest Comments, Prayers & Closing Footer */}
           <WishesSection
             entries={guestEntries}
             onAddEntry={handleAddGuestEntry}
@@ -1500,6 +1516,8 @@ export default function IvoryLatteTemplate({
           coupleShortName={weddingData.coupleShortName}
           defaultName={guestName || ''}
           theme={theme}
+          modalSubtitle={weddingData.rsvp.modalSubtitle}
+          modalTitle={weddingData.rsvp.modalTitle}
         />
       </div>
     </MotionConfig>

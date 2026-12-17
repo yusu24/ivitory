@@ -162,7 +162,7 @@ export function MomentGallery({ weddingData, aboveBg, belowBg }) {
           style={{ color: momentTheme.heading }}
           className="text-center font-serif-display text-[28px] tracking-[0.28em] font-normal mb-7"
         >
-          MOMENT
+          {weddingData.moment?.title || 'MOMENT'}
         </motion.h2>
 
         {/* Top wide photo */}

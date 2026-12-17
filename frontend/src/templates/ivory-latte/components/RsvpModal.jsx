@@ -10,6 +10,8 @@ export function RsvpModal({
   coupleShortName = 'Nadia & Dimas',
   defaultName = '',
   theme,
+  modalSubtitle = 'RSVP & Doa Restu',
+  modalTitle = 'Konfirmasi Kehadiran',
 }) {
   const accent = theme?.palette?.accent || '#8B644B';
   const [name, setName] = useState(defaultName);
@@ -107,13 +109,13 @@ export function RsvpModal({
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-[11px] tracking-[0.2em] uppercase text-[#736156]">
-                  RSVP &amp; Doa Restu
+                  {modalSubtitle}
                 </p>
                 <h3
                   id="rsvp-modal-title"
                   className="mt-1 font-serif-display text-2xl font-medium text-[#2F241E]"
                 >
-                  Konfirmasi Kehadiran
+                  {modalTitle}
                 </h3>
               </div>
               <button

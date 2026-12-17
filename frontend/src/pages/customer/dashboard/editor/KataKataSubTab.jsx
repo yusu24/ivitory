@@ -8,10 +8,12 @@ import {
   Calendar,
   Gift,
   MessageSquare,
+  Sparkles,
 } from 'lucide-react';
 import { useUpdateInvitation } from '../../../../hooks/useAdminInvitations';
 import {
   COVER_BG_THEMES,
+  WALIMATUL_URSY_TEXT_PRESET,
   getDefaultTextsForTemplate,
   getTemplateSlug,
   getTemplateTexts,
@@ -42,6 +44,17 @@ export default function KataKataSubTab({ invitation, showToast }) {
     if (confirm(`Kembalikan seluruh kata-kata ke teks bawaan (default) tema ${themeLabel}?`)) {
       setTexts({ ...getDefaultTextsForTemplate(templateSlug) });
       showToast('Teks dikembalikan ke default. Klik Simpan untuk menerapkan.');
+    }
+  };
+
+  const handleApplyWalimatulUrsyPreset = () => {
+    if (
+      confirm(
+        "Terapkan preset kata-kata Walimatul 'Ursy? Data nama mempelai, orang tua, tanggal, dan lokasi tetap aman, lalu Anda tetap bisa mengubah teksnya sesuka hati."
+      )
+    ) {
+      setTexts((prev) => ({ ...prev, ...WALIMATUL_URSY_TEXT_PRESET }));
+      showToast("Preset Walimatul 'Ursy diterapkan! Klik Simpan Kata-Kata untuk menyimpan.");
     }
   };
 
@@ -86,7 +99,17 @@ export default function KataKataSubTab({ invitation, showToast }) {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {isIvoryLatte && (
+            <button
+              type="button"
+              onClick={handleApplyWalimatulUrsyPreset}
+              className="px-3.5 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+              <span>Preset Walimatul &apos;Ursy</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={handleResetDefault}
@@ -193,11 +216,29 @@ export default function KataKataSubTab({ invitation, showToast }) {
             placeholder="Kosongkan untuk otomatis, atau ketik misal: 20 - 21 Maret 2027"
           />
           {isIvoryLatte && (
-            <TextField
-              label="Teks Panah Bawah Hero"
-              value={texts.hero_scroll_label}
-              onChange={(v) => handleChange('hero_scroll_label', v)}
-            />
+            <>
+              <TextField
+                label="Baris Tanggal Tambahan / Hijriah (Opsional)"
+                value={texts.date_secondary_display}
+                onChange={(v) => handleChange('date_secondary_display', v)}
+                placeholder="misal: 12 Syawal 1448 H"
+              />
+              <TextField
+                label="Nama Tamu Default (Jika Link Tanpa Nama)"
+                value={texts.cover_default_guest_name}
+                onChange={(v) => handleChange('cover_default_guest_name', v)}
+              />
+              <TextField
+                label="Teks Panah Bawah Hero"
+                value={texts.hero_scroll_label}
+                onChange={(v) => handleChange('hero_scroll_label', v)}
+              />
+              <TextField
+                label="Label Tombol Lokasi di Layar PC (Desktop)"
+                value={texts.hero_location_button_label}
+                onChange={(v) => handleChange('hero_location_button_label', v)}
+              />
+            </>
           )}
           {!isIvoryLatte && (
             <TextField
@@ -267,12 +308,25 @@ export default function KataKataSubTab({ invitation, showToast }) {
           <Users className="w-3.5 h-3.5" />
           3. Seksi Profil Kedua Mempelai
         </h5>
-        <div className={`grid grid-cols-1 ${!isIvoryLatte ? 'md:grid-cols-2' : ''} gap-3`}>
+        <div className={`grid grid-cols-1 ${isIvoryLatte ? 'md:grid-cols-2' : ''} gap-3`}>
           <TextField
             label="Judul Seksi Mempelai"
             value={texts.couple_title}
             onChange={(v) => handleChange('couple_title', v)}
           />
+          {isIvoryLatte && (
+            <div>
+              <label className="text-slate-500 block mb-1">Urutan Tampil Kartu Mempelai</label>
+              <select
+                value={texts.couple_order || 'bride_first'}
+                onChange={(e) => handleChange('couple_order', e.target.value)}
+                className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800 cursor-pointer"
+              >
+                <option value="bride_first">Mempelai Wanita di atas, Pria di bawah</option>
+                <option value="groom_first">Mempelai Pria di atas, Wanita di bawah</option>
+              </select>
+            </div>
+          )}
           {!isIvoryLatte && (
             <TextField
               label="Sub-judul Kaligrafi Mempelai"
@@ -434,6 +488,16 @@ export default function KataKataSubTab({ invitation, showToast }) {
                 onChange={(v) => handleChange('resepsi_time_display', v)}
                 placeholder="misal: 09:00 - 12:00 WIB (kosongkan untuk otomatis)"
               />
+              <TextField
+                label="Label Tombol Lokasi Acara"
+                value={texts.celebration_location_button_label}
+                onChange={(v) => handleChange('celebration_location_button_label', v)}
+              />
+              <TextField
+                label="Judul Seksi Galeri Foto"
+                value={texts.moment_title}
+                onChange={(v) => handleChange('moment_title', v)}
+              />
             </>
           ) : (
             <>
@@ -450,6 +514,66 @@ export default function KataKataSubTab({ invitation, showToast }) {
             </>
           )}
         </div>
+        {isIvoryLatte && (
+          <details className="bg-white/80 border border-slate-200 rounded-xl p-3 mt-2">
+            <summary className="cursor-pointer font-semibold text-slate-700 select-none">
+              Kustomisasi Seksi Hitung Mundur (Save The Date) &amp; Google Calendar
+            </summary>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
+              <TextField
+                label="Judul Seksi Save The Date"
+                value={texts.save_the_date_title}
+                onChange={(v) => handleChange('save_the_date_title', v)}
+              />
+              <TextField
+                label="Teks Tombol Simpan ke Kalender"
+                value={texts.calendar_button_label}
+                onChange={(v) => handleChange('calendar_button_label', v)}
+              />
+              <TextField
+                label="Judul Acara di Google Calendar (Opsional)"
+                value={texts.calendar_event_title}
+                onChange={(v) => handleChange('calendar_event_title', v)}
+                placeholder="Kosongkan untuk otomatis, misal: Walimatul Ursy..."
+              />
+              <TextField
+                label="Teks Saat Waktu Acara Sudah Tiba"
+                value={texts.countdown_expired_label}
+                onChange={(v) => handleChange('countdown_expired_label', v)}
+              />
+              <div className="md:col-span-2">
+                <TextField
+                  label="Catatan / Deskripsi di Google Calendar (Opsional)"
+                  value={texts.calendar_event_details}
+                  onChange={(v) => handleChange('calendar_event_details', v)}
+                  placeholder="Kosongkan untuk otomatis mengikuti jadwal acara"
+                />
+              </div>
+              <div className="md:col-span-2 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <TextField
+                  label="Label Hari"
+                  value={texts.countdown_label_days}
+                  onChange={(v) => handleChange('countdown_label_days', v)}
+                />
+                <TextField
+                  label="Label Jam"
+                  value={texts.countdown_label_hours}
+                  onChange={(v) => handleChange('countdown_label_hours', v)}
+                />
+                <TextField
+                  label="Label Menit"
+                  value={texts.countdown_label_minutes}
+                  onChange={(v) => handleChange('countdown_label_minutes', v)}
+                />
+                <TextField
+                  label="Label Detik"
+                  value={texts.countdown_label_seconds}
+                  onChange={(v) => handleChange('countdown_label_seconds', v)}
+                />
+              </div>
+            </div>
+          </details>
+        )}
       </div>
 
       {/* 5. Amplop Digital & Kado Fisik */}
@@ -583,6 +707,27 @@ export default function KataKataSubTab({ invitation, showToast }) {
               label="Teks Tombol Kirim Ucapan"
               value={texts.wishes_button_label}
               onChange={(v) => handleChange('wishes_button_label', v)}
+            />
+            <TextField
+              label="Sub-judul Pop-up Modal RSVP"
+              value={texts.rsvp_modal_subtitle}
+              onChange={(v) => handleChange('rsvp_modal_subtitle', v)}
+            />
+            <TextField
+              label="Judul Pop-up Modal RSVP"
+              value={texts.rsvp_modal_title}
+              onChange={(v) => handleChange('rsvp_modal_title', v)}
+            />
+            <TextField
+              label="Teks Tombol Kembali ke Atas (Footer)"
+              value={texts.wishes_back_to_top_label}
+              onChange={(v) => handleChange('wishes_back_to_top_label', v)}
+            />
+            <TextField
+              label="Tanggal Khusus di Footer (Opsional)"
+              value={texts.footer_date_display}
+              onChange={(v) => handleChange('footer_date_display', v)}
+              placeholder="Kosongkan untuk ikut tampilan awal"
             />
             <div className="md:col-span-2">
               <TextField

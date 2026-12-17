@@ -79,7 +79,7 @@ class InvitationController extends Controller
                 Storage::disk('public')->delete($invitation->{$col});
             }
         }
-        foreach (['moment_bg_path', 'cover_video_path'] as $settingKey) {
+        foreach (['moment_bg_path', 'cover_video_path', 'venue_illustration_path', 'floral_ornament_path'] as $settingKey) {
             $path = $invitation->photo_settings[$settingKey] ?? null;
             if ($path) {
                 Storage::disk('public')->delete($path);
@@ -163,24 +163,28 @@ class InvitationController extends Controller
                 $photoSettings = is_array($invitation->photo_settings) ? $invitation->photo_settings : [];
 
                 if ($copyMedia) {
-                    if (! empty($photoSettings['moment_bg_path'])) {
-                        $copiedMomentBg = $copyPublicFile($photoSettings['moment_bg_path'], 'invitations/moment_bg_');
-                        if ($copiedMomentBg) {
-                            $photoSettings['moment_bg_path'] = $copiedMomentBg;
-                        } else {
-                            unset($photoSettings['moment_bg_path']);
-                        }
-                    }
-                    if (! empty($photoSettings['cover_video_path'])) {
-                        $copiedCoverVideo = $copyPublicFile($photoSettings['cover_video_path'], 'invitations/cover_video_');
-                        if ($copiedCoverVideo) {
-                            $photoSettings['cover_video_path'] = $copiedCoverVideo;
-                        } else {
-                            unset($photoSettings['cover_video_path']);
+                    foreach ([
+                        'moment_bg_path' => 'invitations/moment_bg_',
+                        'cover_video_path' => 'invitations/cover_video_',
+                        'venue_illustration_path' => 'invitations/venue_illustration_',
+                        'floral_ornament_path' => 'invitations/floral_ornament_',
+                    ] as $settingKey => $prefix) {
+                        if (! empty($photoSettings[$settingKey])) {
+                            $copiedFile = $copyPublicFile($photoSettings[$settingKey], $prefix);
+                            if ($copiedFile) {
+                                $photoSettings[$settingKey] = $copiedFile;
+                            } else {
+                                unset($photoSettings[$settingKey]);
+                            }
                         }
                     }
                 } else {
-                    unset($photoSettings['moment_bg_path'], $photoSettings['cover_video_path']);
+                    unset(
+                        $photoSettings['moment_bg_path'],
+                        $photoSettings['cover_video_path'],
+                        $photoSettings['venue_illustration_path'],
+                        $photoSettings['floral_ornament_path']
+                    );
                 }
 
                 $groomNameChanged = isset($data['groom_name']) && $data['groom_name'] !== $invitation->groom_name;
@@ -299,20 +303,37 @@ class InvitationController extends Controller
         return $this->uploadSlotPhoto($request, $invitation, 'cover');
     }
 
-    public function uploadSlotPhoto(Request $request, Invitation $invitation, string $slot)
+    /**
+     * Resolve media slot mapping for column-based vs photo_settings-based slots.
+     */
+    private function resolveMediaSlot(string $slot): array
     {
-        $this->authorize('update', $invitation);
-
         $slotMap = [
             'cover' => 'cover_photo_path',
             'hero' => 'hero_photo_path',
             'bride' => 'bride_photo_path',
             'groom' => 'groom_photo_path',
         ];
-        $isMomentBg = $slot === 'moment_bg';
-        $isCoverVideo = $slot === 'cover_video';
+        $settingsImageSlots = [
+            'moment_bg' => 'moment_bg_path',
+            'venue_illustration' => 'venue_illustration_path',
+            'floral_ornament' => 'floral_ornament_path',
+        ];
 
-        abort_unless(isset($slotMap[$slot]) || $isMomentBg || $isCoverVideo, 422, 'Slot media tidak valid.');
+        return [
+            'column' => $slotMap[$slot] ?? null,
+            'settingKey' => $settingsImageSlots[$slot] ?? null,
+            'isCoverVideo' => $slot === 'cover_video',
+        ];
+    }
+
+    public function uploadSlotPhoto(Request $request, Invitation $invitation, string $slot)
+    {
+        $this->authorize('update', $invitation);
+
+        ['column' => $column, 'settingKey' => $settingPathKey, 'isCoverVideo' => $isCoverVideo] = $this->resolveMediaSlot($slot);
+
+        abort_unless($column || $settingPathKey || $isCoverVideo, 422, 'Slot media tidak valid.');
 
         $photoSettings = is_array($invitation->photo_settings) ? $invitation->photo_settings : [];
 
@@ -343,12 +364,11 @@ class InvitationController extends Controller
             $fileInputKey => ['required', 'image', 'mimes:jpeg,jpg,png,webp', 'max:6144'],
         ]);
 
-        if ($isMomentBg) {
-            if (!empty($photoSettings['moment_bg_path'])) {
-                Storage::disk('public')->delete($photoSettings['moment_bg_path']);
+        if ($settingPathKey) {
+            if (! empty($photoSettings[$settingPathKey])) {
+                Storage::disk('public')->delete($photoSettings[$settingPathKey]);
             }
         } else {
-            $column = $slotMap[$slot];
             if ($invitation->{$column}) {
                 Storage::disk('public')->delete($invitation->{$column});
             }
@@ -371,11 +391,11 @@ class InvitationController extends Controller
             Storage::disk('public')->putFileAs('', $file, $path);
         }
 
-        if ($isMomentBg) {
-            $photoSettings['moment_bg_path'] = $path;
+        if ($settingPathKey) {
+            $photoSettings[$settingPathKey] = $path;
             $invitation->update(['photo_settings' => $photoSettings]);
         } else {
-            $invitation->update([$slotMap[$slot] => $path]);
+            $invitation->update([$column => $path]);
         }
         $invitation->load(['loveStoryItems', 'galleryPhotos', 'bankAccounts', 'user', 'template']);
 
@@ -386,16 +406,9 @@ class InvitationController extends Controller
     {
         $this->authorize('update', $invitation);
 
-        $slotMap = [
-            'cover' => 'cover_photo_path',
-            'hero' => 'hero_photo_path',
-            'bride' => 'bride_photo_path',
-            'groom' => 'groom_photo_path',
-        ];
-        $isMomentBg = $slot === 'moment_bg';
-        $isCoverVideo = $slot === 'cover_video';
+        ['column' => $column, 'settingKey' => $settingPathKey, 'isCoverVideo' => $isCoverVideo] = $this->resolveMediaSlot($slot);
 
-        abort_unless(isset($slotMap[$slot]) || $isMomentBg || $isCoverVideo, 422, 'Slot media tidak valid.');
+        abort_unless($column || $settingPathKey || $isCoverVideo, 422, 'Slot media tidak valid.');
 
         if ($isCoverVideo) {
             $photoSettings = is_array($invitation->photo_settings) ? $invitation->photo_settings : [];
@@ -404,15 +417,14 @@ class InvitationController extends Controller
                 unset($photoSettings['cover_video_path']);
                 $invitation->update(['photo_settings' => $photoSettings]);
             }
-        } elseif ($isMomentBg) {
+        } elseif ($settingPathKey) {
             $photoSettings = is_array($invitation->photo_settings) ? $invitation->photo_settings : [];
-            if (!empty($photoSettings['moment_bg_path'])) {
-                Storage::disk('public')->delete($photoSettings['moment_bg_path']);
-                unset($photoSettings['moment_bg_path']);
+            if (! empty($photoSettings[$settingPathKey])) {
+                Storage::disk('public')->delete($photoSettings[$settingPathKey]);
+                unset($photoSettings[$settingPathKey]);
                 $invitation->update(['photo_settings' => $photoSettings]);
             }
         } else {
-            $column = $slotMap[$slot];
             if ($invitation->{$column}) {
                 Storage::disk('public')->delete($invitation->{$column});
                 $invitation->update([$column => null]);

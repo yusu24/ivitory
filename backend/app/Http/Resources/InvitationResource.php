@@ -33,6 +33,12 @@ class InvitationResource extends JsonResource
             'moment_bg_photo_url' => !empty($this->photo_settings['moment_bg_path'])
                 ? asset('storage/' . $this->photo_settings['moment_bg_path'])
                 : null,
+            'venue_illustration_url' => !empty($this->photo_settings['venue_illustration_path'])
+                ? asset('storage/' . $this->photo_settings['venue_illustration_path'])
+                : null,
+            'floral_ornament_url' => !empty($this->photo_settings['floral_ornament_path'])
+                ? asset('storage/' . $this->photo_settings['floral_ornament_path'])
+                : null,
 
             'opening_text' => $this->opening_text,
             'custom_texts' => $this->custom_texts ?? (object) [],

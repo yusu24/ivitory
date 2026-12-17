@@ -105,19 +105,34 @@ export function LocationModal({ open, onClose, weddingData }) {
               </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-3 text-xs text-[#4A3B32]">
-              <div className="rounded-xl bg-white/85 p-3 border border-[#B69378]/30">
-                <p className="tracking-[0.14em] uppercase text-[#736156]">
-                  {weddingData.celebration.akad.label}
-                </p>
-                <p className="mt-1 font-medium text-[#231A15]">{weddingData.celebration.akad.time}</p>
-              </div>
-              <div className="rounded-xl bg-white/85 p-3 border border-[#B69378]/30">
-                <p className="tracking-[0.14em] uppercase text-[#736156]">
-                  {weddingData.celebration.resepsi.label}
-                </p>
-                <p className="mt-1 font-medium text-[#231A15]">{weddingData.celebration.resepsi.time}</p>
-              </div>
+            <div
+              className={`mt-4 grid gap-3 text-xs text-[#4A3B32] ${
+                weddingData.celebration.layoutMode === 'akad_only' ||
+                weddingData.celebration.layoutMode === 'resepsi_only'
+                  ? 'grid-cols-1'
+                  : 'grid-cols-2'
+              }`}
+            >
+              {weddingData.celebration.layoutMode !== 'resepsi_only' && (
+                <div className="rounded-xl bg-white/85 p-3 border border-[#B69378]/30">
+                  <p className="tracking-[0.14em] uppercase text-[#736156]">
+                    {weddingData.celebration.akad.label}
+                  </p>
+                  <p className="mt-1 font-medium text-[#231A15]">
+                    {weddingData.celebration.akad.time}
+                  </p>
+                </div>
+              )}
+              {weddingData.celebration.layoutMode !== 'akad_only' && (
+                <div className="rounded-xl bg-white/85 p-3 border border-[#B69378]/30">
+                  <p className="tracking-[0.14em] uppercase text-[#736156]">
+                    {weddingData.celebration.resepsi.label}
+                  </p>
+                  <p className="mt-1 font-medium text-[#231A15]">
+                    {weddingData.celebration.resepsi.time}
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="mt-6 flex flex-col sm:flex-row gap-3">

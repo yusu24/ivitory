@@ -19,13 +19,40 @@ export default function AcaraSubTab({ invitation, showToast }) {
   }, [invitation]);
 
   const buildPayload = (state) => {
-    const { hero_date_display, akad_date_display, resepsi_date_display, ...rest } = state;
+    const {
+      hero_date_display,
+      cover_date_display,
+      date_secondary_display,
+      save_the_date_date_display,
+      footer_date_display,
+      akad_date_display,
+      resepsi_date_display,
+      countdown_target_mode,
+      countdown_custom_date,
+      countdown_custom_time,
+      celebration_layout_mode,
+      celebration_location_mode,
+      ...rest
+    } = state;
     return {
       ...rest,
       custom_texts: {
         hero_date_display: hero_date_display ?? '',
         akad_date_display: akad_date_display ?? '',
         resepsi_date_display: resepsi_date_display ?? '',
+        ...(isIvoryLatte
+          ? {
+              cover_date_display: cover_date_display ?? '',
+              date_secondary_display: date_secondary_display ?? '',
+              save_the_date_date_display: save_the_date_date_display ?? '',
+              footer_date_display: footer_date_display ?? '',
+              countdown_target_mode: countdown_target_mode || 'akad',
+              countdown_custom_date: countdown_custom_date ?? '',
+              countdown_custom_time: countdown_custom_time ?? '',
+              celebration_layout_mode: celebration_layout_mode || 'both',
+              celebration_location_mode: celebration_location_mode || 'auto',
+            }
+          : {}),
       },
     };
   };
@@ -250,6 +277,91 @@ export default function AcaraSubTab({ invitation, showToast }) {
             />
           </Field>
         </div>
+
+        {isIvoryLatte && (
+          <div className="pt-2 border-t border-slate-200/70 space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <Field label="Baris Tanggal Tambahan / Hijriah (Opsional)">
+                <input
+                  type="text"
+                  value={form.date_secondary_display}
+                  onChange={(e) => setForm({ ...form, date_secondary_display: e.target.value })}
+                  placeholder="misal: 12 Syawal 1448 H"
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800"
+                />
+              </Field>
+              <Field label="Target Hitung Mundur (Countdown) & Kalender">
+                <select
+                  value={form.countdown_target_mode}
+                  onChange={(e) => setForm({ ...form, countdown_target_mode: e.target.value })}
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800 cursor-pointer"
+                >
+                  <option value="akad">Ikuti Tanggal &amp; Jam Akad (Default)</option>
+                  <option value="resepsi">Ikuti Tanggal &amp; Jam Resepsi / Walimah</option>
+                  <option value="custom">Tanggal &amp; Jam Kustom Sendiri</option>
+                </select>
+              </Field>
+            </div>
+
+            {form.countdown_target_mode === 'custom' && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 bg-white p-3 rounded-xl border border-slate-200">
+                <Field label="Tanggal Target Countdown Kustom">
+                  <input
+                    type="date"
+                    value={form.countdown_custom_date}
+                    onChange={(e) => setForm({ ...form, countdown_custom_date: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800"
+                  />
+                </Field>
+                <Field label="Jam Target Countdown Kustom (WIB)">
+                  <input
+                    type="time"
+                    value={form.countdown_custom_time}
+                    onChange={(e) => setForm({ ...form, countdown_custom_time: e.target.value })}
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800"
+                  />
+                </Field>
+              </div>
+            )}
+
+            <details className="bg-white/80 border border-slate-200 rounded-xl p-3">
+              <summary className="cursor-pointer font-semibold text-slate-700 select-none">
+                Sesuaikan Tanggal Secara Terpisah per Bagian (Sampul / Save The Date / Footer)
+              </summary>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+                <Field label="Tanggal Khusus di Sampul (Cover)">
+                  <input
+                    type="text"
+                    value={form.cover_date_display}
+                    onChange={(e) => setForm({ ...form, cover_date_display: e.target.value })}
+                    placeholder="Kosongkan agar ikut tampilan awal"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800"
+                  />
+                </Field>
+                <Field label="Tanggal Khusus di Save The Date">
+                  <input
+                    type="text"
+                    value={form.save_the_date_date_display}
+                    onChange={(e) =>
+                      setForm({ ...form, save_the_date_date_display: e.target.value })
+                    }
+                    placeholder="Kosongkan agar ikut tampilan awal"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800"
+                  />
+                </Field>
+                <Field label="Tanggal Khusus di Footer">
+                  <input
+                    type="text"
+                    value={form.footer_date_display}
+                    onChange={(e) => setForm({ ...form, footer_date_display: e.target.value })}
+                    placeholder="Kosongkan agar ikut tampilan awal"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800"
+                  />
+                </Field>
+              </div>
+            </details>
+          </div>
+        )}
       </div>
 
       {/* Akad / Acara Utama */}
@@ -321,9 +433,39 @@ export default function AcaraSubTab({ invitation, showToast }) {
           Resepsi Pernikahan (Opsional)
         </h4>
         {isIvoryLatte && (
-          <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
-            Pada tema <strong>Ivory &amp; Latte Editorial</strong>, Akad &amp; Resepsi ditampilkan dalam satu seksi perayaan (The Celebration). Tanggal &amp; waktu Akad dan Resepsi dapat diisi berbeda dan akan tampil di masing-masing kolom. Jika Nama Tempat / Alamat Resepsi diisi, lokasi tersebut akan diprioritaskan sebagai lokasi acara utama.
-          </p>
+          <div className="space-y-3">
+            <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+              Pada tema <strong>Ivory &amp; Latte Editorial</strong>, Akad &amp; Resepsi ditampilkan dalam satu seksi perayaan. Anda dapat memilih tampilkan 2 sesi berdampingan atau 1 sesi saja (misalnya khusus Walimatul Ursy), serta menentukan lokasi mana yang diprioritaskan.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <Field label="Mode Jumlah Acara di Seksi Celebration">
+                <select
+                  value={form.celebration_layout_mode}
+                  onChange={(e) =>
+                    setForm({ ...form, celebration_layout_mode: e.target.value })
+                  }
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800 cursor-pointer"
+                >
+                  <option value="both">2 Acara (Akad &amp; Resepsi berdampingan)</option>
+                  <option value="akad_only">1 Acara Saja — Gunakan Data Acara 1 (Akad)</option>
+                  <option value="resepsi_only">1 Acara Saja — Gunakan Data Acara 2 (Resepsi)</option>
+                </select>
+              </Field>
+              <Field label="Prioritas Lokasi &amp; Peta Utama">
+                <select
+                  value={form.celebration_location_mode}
+                  onChange={(e) =>
+                    setForm({ ...form, celebration_location_mode: e.target.value })
+                  }
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800 cursor-pointer"
+                >
+                  <option value="auto">Otomatis (Resepsi jika diisi, lalu Akad)</option>
+                  <option value="akad">Selalu Gunakan Lokasi Akad</option>
+                  <option value="resepsi">Selalu Gunakan Lokasi Resepsi</option>
+                </select>
+              </Field>
+            </div>
+          </div>
         )}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <Field label="Tanggal Resepsi">
@@ -433,6 +575,15 @@ function toForm(invitation) {
     bride_parents: invitation.bride_parents ?? '',
     opening_text: invitation.opening_text || getDefaultOpeningText(invitation),
     hero_date_display: custom.hero_date_display ?? '',
+    cover_date_display: custom.cover_date_display ?? '',
+    date_secondary_display: custom.date_secondary_display ?? '',
+    save_the_date_date_display: custom.save_the_date_date_display ?? '',
+    footer_date_display: custom.footer_date_display ?? '',
+    countdown_target_mode: custom.countdown_target_mode || 'akad',
+    countdown_custom_date: custom.countdown_custom_date ?? '',
+    countdown_custom_time: custom.countdown_custom_time ?? '',
+    celebration_layout_mode: custom.celebration_layout_mode || 'both',
+    celebration_location_mode: custom.celebration_location_mode || 'auto',
     akad_date: invitation.akad_date ?? '',
     akad_date_display: custom.akad_date_display ?? '',
     akad_time: invitation.akad_time?.slice(0, 5) ?? '',
