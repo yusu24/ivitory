@@ -178,6 +178,7 @@ export default function GuestsTab({ invitationId, showToast }) {
 
   const fileInputRef = useRef(null);
   const templateTextareaRef = useRef(null);
+  const broadcastPanelRef = useRef(null);
   const broadcastAbortRef = useRef(false);
   const broadcastPauseRef = useRef(false);
 
@@ -200,6 +201,8 @@ export default function GuestsTab({ invitationId, showToast }) {
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [sideFilter, setSideFilter] = useState('all');
   const [sentFilter, setSentFilter] = useState('all');
+  const [selectedGuestIds, setSelectedGuestIds] = useState([]);
+  const [isBulkUpdatingSide, setIsBulkUpdatingSide] = useState(false);
 
   // WA Message Template Editor State
   const [showTemplateEditor, setShowTemplateEditor] = useState(false);
@@ -218,6 +221,8 @@ export default function GuestsTab({ invitationId, showToast }) {
   // Auto-Broadcast (Blast) State
   const [showBroadcastPanel, setShowBroadcastPanel] = useState(false);
   const [broadcastMode, setBroadcastMode] = useState('auto_blast'); // 'auto_blast' | 'rapid_queue'
+  const [broadcastSelectionMode, setBroadcastSelectionMode] = useState('filter'); // 'filter' | 'manual'
+  const [broadcastChecklistSearch, setBroadcastChecklistSearch] = useState('');
   const [broadcastTargetFilter, setBroadcastTargetFilter] = useState('unsent'); // 'unsent' | 'all'
   const [broadcastSideFilter, setBroadcastSideFilter] = useState('all'); // 'all' | 'bride' | 'groom' | 'both'
   const [broadcastCategoryFilter, setBroadcastCategoryFilter] = useState('all');
@@ -516,7 +521,56 @@ export default function GuestsTab({ invitationId, showToast }) {
 
   const handleDelete = (guest) => {
     deleteGuest.mutate(guest.id);
+    setSelectedGuestIds((prev) => prev.filter((id) => id !== guest.id));
     showToast('Tamu berhasil dihapus');
+  };
+
+  const toggleGuestSelection = (guestId) => {
+    setSelectedGuestIds((prev) =>
+      prev.includes(guestId)
+        ? prev.filter((id) => id !== guestId)
+        : [...prev, guestId]
+    );
+  };
+
+  const selectGuestsInList = (list) => {
+    const idsToAdd = list.map((g) => g.id);
+    setSelectedGuestIds((prev) => Array.from(new Set([...prev, ...idsToAdd])));
+  };
+
+  const deselectGuestsInList = (list) => {
+    const removeSet = new Set(list.map((g) => g.id));
+    setSelectedGuestIds((prev) => prev.filter((id) => !removeSet.has(id)));
+  };
+
+  const handleBulkChangeSide = async (nextSide) => {
+    const selected = guests.filter((g) => selectedGuestIds.includes(g.id));
+    const toUpdate = selected.filter((g) => (g.side || 'both') !== nextSide);
+    if (toUpdate.length === 0) {
+      showToast('Semua tamu terpilih sudah berada di pihak mempelai tersebut.');
+      return;
+    }
+
+    setIsBulkUpdatingSide(true);
+    try {
+      for (const guest of toUpdate) {
+        await updateGuest.mutateAsync({ id: guest.id, side: nextSide });
+      }
+      showToast(
+        `${toUpdate.length} tamu terpilih ditandai sebagai ${getSideLabel(nextSide, brideShortName, groomShortName, true)}.`
+      );
+    } finally {
+      setIsBulkUpdatingSide(false);
+    }
+  };
+
+  const handleOpenBroadcastForSelected = () => {
+    setBroadcastSelectionMode('manual');
+    setShowBroadcastPanel(true);
+    setRapidQueueIndex(0);
+    setTimeout(() => {
+      broadcastPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
   };
 
   const handleCopyLink = (guest) => {
@@ -557,8 +611,15 @@ export default function GuestsTab({ invitationId, showToast }) {
 
   const sentCount = guests.filter((g) => g.status_sent).length;
 
-  // Target guests for broadcast
-  const broadcastCandidates = guests.filter((g) => {
+  const existingGuestIdSet = new Set(guests.map((g) => g.id));
+  const validSelectedGuestIds = selectedGuestIds.filter((id) => existingGuestIdSet.has(id));
+  const selectedIdSet = new Set(validSelectedGuestIds);
+
+  const allFilteredSelected =
+    filteredGuests.length > 0 && filteredGuests.every((g) => selectedIdSet.has(g.id));
+
+  // Target pool based on filters
+  const filteredBroadcastPool = guests.filter((g) => {
     const matchStatus = broadcastTargetFilter === 'unsent' ? !g.status_sent : true;
     const guestSide = g.side || 'both';
     const matchSide = broadcastSideFilter === 'all' || guestSide === broadcastSideFilter;
@@ -566,6 +627,24 @@ export default function GuestsTab({ invitationId, showToast }) {
       broadcastCategoryFilter === 'all' || g.category === broadcastCategoryFilter;
     return matchStatus && matchSide && matchCat;
   });
+
+  const checklistSearchNorm = broadcastChecklistSearch.trim().toLowerCase();
+  const checklistCandidates = filteredBroadcastPool.filter((g) => {
+    if (!checklistSearchNorm) return true;
+    return (
+      g.name.toLowerCase().includes(checklistSearchNorm) ||
+      (g.phone ?? '').includes(checklistSearchNorm) ||
+      getSideLabel(g.side || 'both', brideShortName, groomShortName, true)
+        .toLowerCase()
+        .includes(checklistSearchNorm)
+    );
+  });
+
+  // Target guests for broadcast (either all matching filters or manually checked guests)
+  const broadcastCandidates =
+    broadcastSelectionMode === 'manual'
+      ? guests.filter((g) => selectedIdSet.has(g.id))
+      : filteredBroadcastPool;
 
   const broadcastGuestsWithPhone = broadcastCandidates.filter(
     (g) => (g.phone ?? '').replace(/[^0-9]/g, '').length >= 8
@@ -590,8 +669,12 @@ export default function GuestsTab({ invitationId, showToast }) {
   };
 
   const handleStartAutoBroadcast = async () => {
+    if (broadcastSelectionMode === 'manual' && validSelectedGuestIds.length === 0) {
+      showToast('Centang minimal 1 tamu terlebih dahulu pada daftar centang.');
+      return;
+    }
     if (broadcastGuestsWithPhone.length === 0) {
-      showToast('Tidak ada tamu dengan nomor WhatsApp yang siap di-broadcast.');
+      showToast('Tidak ada tamu terpilih dengan nomor WhatsApp yang siap di-broadcast.');
       return;
     }
 
@@ -863,7 +946,10 @@ export default function GuestsTab({ invitationId, showToast }) {
 
         {/* Auto-Broadcast Massal Panel */}
         {showBroadcastPanel && (
-          <div className="bg-gradient-to-br from-emerald-50/90 via-teal-50/60 to-white border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xs">
+          <div
+            ref={broadcastPanelRef}
+            className="bg-gradient-to-br from-emerald-50/90 via-teal-50/60 to-white border-2 border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-4 shadow-xs"
+          >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-emerald-600 text-white rounded-full text-[10px] font-bold uppercase tracking-wider mb-1">
@@ -927,6 +1013,154 @@ export default function GuestsTab({ invitationId, showToast }) {
                   </p>
                 </div>
               </button>
+            </div>
+
+            {/* Target Selection Mode: By Filter vs Manual Checkboxes (Mode Centang) */}
+            <div className="bg-white border border-emerald-200/80 rounded-2xl p-3 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-800">
+                  Pilih Target Penerima Broadcast:
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isBroadcasting}
+                    onClick={() => {
+                      setBroadcastSelectionMode('filter');
+                      setRapidQueueIndex(0);
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border disabled:opacity-50 ${
+                      broadcastSelectionMode === 'filter'
+                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }`}
+                  >
+                    Semua Sesuai Filter ({filteredBroadcastPool.length} Tamu)
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isBroadcasting}
+                    onClick={() => {
+                      setBroadcastSelectionMode('manual');
+                      setRapidQueueIndex(0);
+                    }}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer border disabled:opacity-50 ${
+                      broadcastSelectionMode === 'manual'
+                        ? 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                        : 'bg-purple-50 text-purple-800 border-purple-200 hover:bg-purple-100'
+                    }`}
+                  >
+                    ✓ Mode Centang Tamu ({validSelectedGuestIds.length} Dipilih)
+                  </button>
+                </div>
+              </div>
+
+              {broadcastSelectionMode === 'manual' && (
+                <div className="border-t border-slate-100 pt-3 space-y-2.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div className="relative flex-1 max-w-xs">
+                      <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={broadcastChecklistSearch}
+                        onChange={(e) => setBroadcastChecklistSearch(e.target.value)}
+                        placeholder="Cari nama tamu / pihak di daftar centang..."
+                        disabled={isBroadcasting}
+                        className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-purple-500"
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={isBroadcasting || checklistCandidates.length === 0}
+                        onClick={() => selectGuestsInList(checklistCandidates)}
+                        className="px-2.5 py-1.5 bg-purple-50 hover:bg-purple-100 text-purple-800 border border-purple-200 rounded-lg text-[11px] font-bold cursor-pointer disabled:opacity-50"
+                      >
+                        Centang Semua yang Tampil ({checklistCandidates.length})
+                      </button>
+                      <button
+                        type="button"
+                        disabled={isBroadcasting || checklistCandidates.length === 0}
+                        onClick={() => deselectGuestsInList(checklistCandidates)}
+                        className="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                      >
+                        Lepas Centang Tampil
+                      </button>
+                      {validSelectedGuestIds.length > 0 && (
+                        <button
+                          type="button"
+                          disabled={isBroadcasting}
+                          onClick={() => setSelectedGuestIds([])}
+                          className="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+                        >
+                          Kosongkan ({validSelectedGuestIds.length})
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <p className="text-[11px] text-slate-500">
+                    Centang siapa saja yang ingin di-broadcast sekarang. Gunakan filter <strong>Pihak Mempelai</strong>, <strong>Status</strong>, dan <strong>Kategori</strong> di bawah untuk menyaring daftar centang ini dengan cepat.
+                  </p>
+
+                  <div className="max-h-60 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 bg-slate-50/40">
+                    {checklistCandidates.length === 0 ? (
+                      <div className="py-6 text-center text-xs text-slate-400">
+                        Tidak ada tamu yang cocok dengan filter / pencarian saat ini.
+                      </div>
+                    ) : (
+                      checklistCandidates.map((guest) => {
+                        const isChecked = selectedIdSet.has(guest.id);
+                        const sideCfg =
+                          SIDE_OPTIONS.find((s) => s.id === (guest.side || 'both')) ||
+                          SIDE_OPTIONS[0];
+                        return (
+                          <label
+                            key={guest.id}
+                            className={`flex items-center justify-between gap-3 px-3 py-2 text-xs cursor-pointer transition-colors ${
+                              isChecked ? 'bg-purple-50/70' : 'hover:bg-white'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <input
+                                type="checkbox"
+                                checked={isChecked}
+                                disabled={isBroadcasting}
+                                onChange={() => toggleGuestSelection(guest.id)}
+                                className="w-4 h-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500 cursor-pointer shrink-0"
+                              />
+                              <span className="font-bold text-slate-900 truncate">
+                                {guest.name}
+                              </span>
+                              <span
+                                className={`px-2 py-0.5 border rounded-full text-[10px] font-semibold shrink-0 ${sideCfg.badgeClass}`}
+                              >
+                                {getSideLabel(guest.side || 'both', brideShortName, groomShortName, false)}
+                              </span>
+                            </div>
+
+                            <div className="flex items-center gap-2 shrink-0">
+                              <span className="hidden md:inline text-[11px] font-mono text-slate-500">
+                                {guest.phone || 'Tanpa No. WA'}
+                              </span>
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                                  guest.status_sent
+                                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                    : 'bg-amber-50 text-amber-700 border border-amber-200'
+                                }`}
+                              >
+                                {guest.status_sent ? '✓ Terkirim' : '⏳ Belum'}
+                              </span>
+                            </div>
+                          </label>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Filter Target Tamu & Jeda */}
@@ -1799,6 +2033,63 @@ export default function GuestsTab({ invitationId, showToast }) {
           </div>
         </div>
 
+        {/* Bulk Selection Bar (Mode Centang dari Tabel) */}
+        {validSelectedGuestIds.length > 0 && (
+          <div className="bg-purple-50 border border-purple-200 rounded-2xl p-3 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="px-2.5 py-1 bg-purple-600 text-white rounded-full text-xs font-bold">
+                ✓ {validSelectedGuestIds.length} Tamu Dicentang
+              </span>
+              <span className="text-xs text-purple-900 font-medium">
+                Pilih aksi untuk tamu yang dicentang:
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleOpenBroadcastForSelected}
+                className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold inline-flex items-center gap-1.5 shadow-xs cursor-pointer"
+              >
+                <Zap className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
+                <span>Broadcast {validSelectedGuestIds.length} Tamu Ini</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={isBulkUpdatingSide}
+                onClick={() => handleBulkChangeSide('bride')}
+                className="px-2.5 py-1.5 bg-pink-50 hover:bg-pink-100 text-pink-800 border border-pink-200 rounded-xl text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+              >
+                Tandai {getSideLabel('bride', brideShortName, groomShortName, false)}
+              </button>
+              <button
+                type="button"
+                disabled={isBulkUpdatingSide}
+                onClick={() => handleBulkChangeSide('groom')}
+                className="px-2.5 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+              >
+                Tandai {getSideLabel('groom', brideShortName, groomShortName, false)}
+              </button>
+              <button
+                type="button"
+                disabled={isBulkUpdatingSide}
+                onClick={() => handleBulkChangeSide('both')}
+                className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-[11px] font-semibold cursor-pointer disabled:opacity-50"
+              >
+                Tandai Bersama
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedGuestIds([])}
+                className="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-500 border border-slate-200 rounded-xl text-[11px] font-semibold cursor-pointer"
+              >
+                Batal Pilih
+              </button>
+            </div>
+          </div>
+        )}
+
         {isLoading && (
           <p className="text-sm text-slate-400 py-6 text-center">Memuat daftar tamu...</p>
         )}
@@ -1807,38 +2098,70 @@ export default function GuestsTab({ invitationId, showToast }) {
           <>
             {/* Mobile View: Ergonomic Cards for Sending via HP */}
             <div className="sm:hidden space-y-3">
-              {filteredGuests.map((guest) => (
+              {filteredGuests.length > 0 && (
+                <div className="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+                  <label className="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={allFilteredSelected}
+                      onChange={() =>
+                        allFilteredSelected
+                          ? deselectGuestsInList(filteredGuests)
+                          : selectGuestsInList(filteredGuests)
+                      }
+                      className="w-4 h-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500 cursor-pointer"
+                    />
+                    <span>Centang Semua yang Tampil ({filteredGuests.length})</span>
+                  </label>
+                </div>
+              )}
+              {filteredGuests.map((guest) => {
+                const isChecked = selectedIdSet.has(guest.id);
+                return (
                 <div
                   key={guest.id}
-                  className="bg-slate-50/90 border border-slate-200 rounded-2xl p-3.5 space-y-3"
+                  className={`border rounded-2xl p-3.5 space-y-3 transition-colors ${
+                    isChecked
+                      ? 'bg-purple-50/70 border-purple-300'
+                      : 'bg-slate-50/90 border-slate-200'
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="font-bold text-slate-900 text-sm truncate">{guest.name}</p>
-                      <div className="flex flex-wrap items-center gap-1.5 mt-1">
-                        <select
-                          value={guest.side || 'both'}
-                          onChange={(e) => handleChangeGuestSide(guest, e.target.value)}
-                          aria-label={`Pihak mempelai untuk ${guest.name}`}
-                          className={`px-2 py-0.5 border rounded-full text-[10px] font-semibold cursor-pointer ${
-                            (SIDE_OPTIONS.find((s) => s.id === (guest.side || 'both')) || SIDE_OPTIONS[0])
-                              .badgeClass
-                          }`}
-                        >
-                          <option value="both">Bersama</option>
-                          <option value="bride">
-                            {getSideLabel('bride', brideShortName, groomShortName, false)}
-                          </option>
-                          <option value="groom">
-                            {getSideLabel('groom', brideShortName, groomShortName, false)}
-                          </option>
-                        </select>
-                        <span className="px-2 py-0.5 bg-white border border-slate-200 text-purple-700 rounded-full text-[10px] font-semibold">
-                          {guest.category}
-                        </span>
-                        <span className="text-[11px] font-mono text-slate-500">
-                          {guest.phone || 'Pilih Kontak di WA'}
-                        </span>
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => toggleGuestSelection(guest.id)}
+                        aria-label={`Pilih ${guest.name} untuk broadcast`}
+                        className="w-4 h-4 mt-1 rounded border-slate-300 text-purple-600 focus:ring-purple-500 cursor-pointer shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <p className="font-bold text-slate-900 text-sm truncate">{guest.name}</p>
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                          <select
+                            value={guest.side || 'both'}
+                            onChange={(e) => handleChangeGuestSide(guest, e.target.value)}
+                            aria-label={`Pihak mempelai untuk ${guest.name}`}
+                            className={`px-2 py-0.5 border rounded-full text-[10px] font-semibold cursor-pointer ${
+                              (SIDE_OPTIONS.find((s) => s.id === (guest.side || 'both')) || SIDE_OPTIONS[0])
+                                .badgeClass
+                            }`}
+                          >
+                            <option value="both">Tamu Bersama</option>
+                            <option value="bride">
+                              Tamu {getSideLabel('bride', brideShortName, groomShortName, false)}
+                            </option>
+                            <option value="groom">
+                              Tamu {getSideLabel('groom', brideShortName, groomShortName, false)}
+                            </option>
+                          </select>
+                          <span className="px-2 py-0.5 bg-white border border-slate-200 text-purple-700 rounded-full text-[10px] font-semibold">
+                            {guest.category}
+                          </span>
+                          <span className="text-[11px] font-mono text-slate-500">
+                            {guest.phone || 'Pilih Kontak di WA'}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
@@ -1924,7 +2247,8 @@ export default function GuestsTab({ invitationId, showToast }) {
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
               {filteredGuests.length === 0 && (
                 <div className="py-10 text-center text-xs text-slate-400">
                   Belum ada tamu ditambahkan atau cocok dengan filter.
@@ -1937,8 +2261,22 @@ export default function GuestsTab({ invitationId, showToast }) {
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px]">
+                    <th className="py-3 px-3 w-10">
+                      <input
+                        type="checkbox"
+                        checked={allFilteredSelected}
+                        onChange={() =>
+                          allFilteredSelected
+                            ? deselectGuestsInList(filteredGuests)
+                            : selectGuestsInList(filteredGuests)
+                        }
+                        aria-label="Pilih semua tamu yang tampil"
+                        title="Centang / lepas semua tamu yang tampil"
+                        className="w-4 h-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500 cursor-pointer"
+                      />
+                    </th>
                     <th className="py-3 px-3">Nama Tamu</th>
-                    <th className="py-3 px-3">Pihak Mempelai</th>
+                    <th className="py-3 px-3">Tamu Pihak (Siapa)</th>
                     <th className="py-3 px-3">Kategori</th>
                     <th className="py-3 px-3">Nomor WhatsApp</th>
                     <th className="py-3 px-3 text-center">Status Sebar</th>
@@ -1946,8 +2284,24 @@ export default function GuestsTab({ invitationId, showToast }) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {filteredGuests.map((guest) => (
-                    <tr key={guest.id} className="hover:bg-slate-50 transition-colors">
+                  {filteredGuests.map((guest) => {
+                    const isChecked = selectedIdSet.has(guest.id);
+                    return (
+                    <tr
+                      key={guest.id}
+                      className={`transition-colors ${
+                        isChecked ? 'bg-purple-50/60 hover:bg-purple-50' : 'hover:bg-slate-50'
+                      }`}
+                    >
+                      <td className="py-3.5 px-3">
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={() => toggleGuestSelection(guest.id)}
+                          aria-label={`Centang ${guest.name} untuk broadcast`}
+                          className="w-4 h-4 rounded border-slate-300 text-purple-600 focus:ring-purple-500 cursor-pointer"
+                        />
+                      </td>
                       <td className="py-3.5 px-3 font-bold text-slate-800">{guest.name}</td>
                       <td className="py-3.5 px-3">
                         <select
@@ -2055,10 +2409,11 @@ export default function GuestsTab({ invitationId, showToast }) {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                   {filteredGuests.length === 0 && (
                     <tr>
-                      <td colSpan={6} className="py-10 text-center text-slate-400">
+                      <td colSpan={7} className="py-10 text-center text-slate-400">
                         Belum ada tamu ditambahkan atau cocok dengan filter.
                       </td>
                     </tr>

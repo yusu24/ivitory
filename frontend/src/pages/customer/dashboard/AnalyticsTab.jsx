@@ -31,6 +31,18 @@ const ATTENDANCE_BADGES = {
   },
 };
 
+const SIDE_BADGE_CLASSES = {
+  bride: 'bg-pink-50 text-pink-700 border-pink-200',
+  groom: 'bg-sky-50 text-sky-700 border-sky-200',
+  both: 'bg-slate-100 text-slate-700 border-slate-200',
+};
+
+function getSideLabel(sideId, brideShort = '', groomShort = '') {
+  if (sideId === 'bride') return brideShort ? `Wanita (${brideShort})` : 'Pihak Wanita';
+  if (sideId === 'groom') return groomShort ? `Pria (${groomShort})` : 'Pihak Pria';
+  return 'Bersama';
+}
+
 function normalizeGuestName(name) {
   return String(name || '')
     .trim()
@@ -57,7 +69,26 @@ export default function AnalyticsTab({ invitationId }) {
   const { data: rsvpData, isLoading: isRsvpLoading } = useAdminRsvpList(invitationId);
 
   const [activeTab, setActiveTab] = useState('all');
+  const [sideFilter, setSideFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+
+  const brideShortName =
+    invitation?.bride_nickname ||
+    (invitation?.bride_name ? String(invitation.bride_name).split(' ')[0] : '');
+  const groomShortName =
+    invitation?.groom_nickname ||
+    (invitation?.groom_name ? String(invitation.groom_name).split(' ')[0] : '');
+
+  const guestSideByName = useMemo(() => {
+    const map = new Map();
+    for (const g of guests) {
+      const key = normalizeGuestName(g.name);
+      if (key && !map.has(key)) {
+        map.set(key, g.side || 'both');
+      }
+    }
+    return map;
+  }, [guests]);
 
   const entries = useMemo(() => rsvpData?.data ?? [], [rsvpData]);
 
@@ -101,17 +132,24 @@ export default function AnalyticsTab({ invitationId }) {
       if (activeTab !== 'all' && activeTab !== 'unconfirmed' && e.attendance !== activeTab) {
         return false;
       }
+      if (sideFilter !== 'all') {
+        const matchedSide = guestSideByName.get(normalizeGuestName(e.guest_name)) || null;
+        if (matchedSide !== sideFilter) return false;
+      }
       if (!q) return true;
       return (
         (e.guest_name ?? '').toLowerCase().includes(q) ||
         (e.message ?? '').toLowerCase().includes(q)
       );
     });
-  }, [entries, activeTab, searchQuery]);
+  }, [entries, activeTab, sideFilter, guestSideByName, searchQuery]);
 
   const filteredUnconfirmed = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return stats.unconfirmedGuests.filter((g) => {
+      if (sideFilter !== 'all' && (g.side || 'both') !== sideFilter) {
+        return false;
+      }
       if (!q) return true;
       return (
         (g.name ?? '').toLowerCase().includes(q) ||
@@ -119,15 +157,16 @@ export default function AnalyticsTab({ invitationId }) {
         (g.phone ?? '').toLowerCase().includes(q)
       );
     });
-  }, [stats.unconfirmedGuests, searchQuery]);
+  }, [stats.unconfirmedGuests, sideFilter, searchQuery]);
 
   const handleExportCsv = () => {
     if (activeTab === 'unconfirmed') {
       if (filteredUnconfirmed.length === 0) return;
-      const headers = ['No', 'Nama Tamu', 'Kategori', 'No HP', 'Status Undangan'];
+      const headers = ['No', 'Nama Tamu', 'Tamu Pihak', 'Kategori', 'No HP', 'Status Undangan'];
       const rows = filteredUnconfirmed.map((g, idx) => [
         idx + 1,
         `"${(g.name || '').replace(/"/g, '""')}"`,
+        `"${getSideLabel(g.side || 'both', brideShortName, groomShortName).replace(/"/g, '""')}"`,
         `"${(g.category || '-').replace(/"/g, '""')}"`,
         `"${(g.phone || '-').replace(/"/g, '""')}"`,
         g.status_sent ? 'Sudah Dikirim' : 'Belum Dikirim',
@@ -138,16 +177,21 @@ export default function AnalyticsTab({ invitationId }) {
     }
 
     if (filteredRsvpRows.length === 0) return;
-    const headers = ['No', 'Nama Tamu', 'Status Kehadiran', 'Jumlah Tamu', 'Sumber', 'Ucapan', 'Waktu Konfirmasi'];
-    const rows = filteredRsvpRows.map((e, idx) => [
-      idx + 1,
-      `"${(e.guest_name || '').replace(/"/g, '""')}"`,
-      ATTENDANCE_BADGES[e.attendance]?.label || e.attendance,
-      e.attendance === 'tidak_hadir' ? 0 : Number(e.guest_count) || 1,
-      e.source === 'qr_paper' ? 'QR Undangan Kertas' : 'Undangan Digital',
-      `"${(e.message || '').replace(/"/g, '""')}"`,
-      `"${formatDateTimeId(e.created_at)}"`,
-    ]);
+    const headers = ['No', 'Nama Tamu', 'Tamu Pihak', 'Status Kehadiran', 'Jumlah Tamu', 'Sumber', 'Ucapan', 'Waktu Konfirmasi'];
+    const rows = filteredRsvpRows.map((e, idx) => {
+      const matchedSide = guestSideByName.get(normalizeGuestName(e.guest_name));
+      const sideText = matchedSide ? getSideLabel(matchedSide, brideShortName, groomShortName) : '-';
+      return [
+        idx + 1,
+        `"${(e.guest_name || '').replace(/"/g, '""')}"`,
+        `"${sideText.replace(/"/g, '""')}"`,
+        ATTENDANCE_BADGES[e.attendance]?.label || e.attendance,
+        e.attendance === 'tidak_hadir' ? 0 : Number(e.guest_count) || 1,
+        e.source === 'qr_paper' ? 'QR Undangan Kertas' : 'Undangan Digital',
+        `"${(e.message || '').replace(/"/g, '""')}"`,
+        `"${formatDateTimeId(e.created_at)}"`,
+      ];
+    });
     const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
     downloadCsv(csv, `statistik-kehadiran-${invitationId}.csv`);
   };
@@ -361,19 +405,32 @@ export default function AnalyticsTab({ invitationId }) {
             ))}
           </div>
 
-          <div className="relative w-full lg:w-64">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={
-                activeTab === 'unconfirmed'
-                  ? 'Cari nama tamu / kategori...'
-                  : 'Cari nama tamu / ucapan...'
-              }
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-purple-500"
-            />
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
+            <select
+              value={sideFilter}
+              onChange={(e) => setSideFilter(e.target.value)}
+              className="w-full sm:w-44 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-purple-500 cursor-pointer"
+            >
+              <option value="all">Semua Pihak Tamu</option>
+              <option value="bride">{getSideLabel('bride', brideShortName, groomShortName)}</option>
+              <option value="groom">{getSideLabel('groom', brideShortName, groomShortName)}</option>
+              <option value="both">Bersama / Umum</option>
+            </select>
+
+            <div className="relative w-full sm:w-64">
+              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={
+                  activeTab === 'unconfirmed'
+                    ? 'Cari nama tamu / kategori...'
+                    : 'Cari nama tamu / ucapan...'
+                }
+                className="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-purple-500"
+              />
+            </div>
           </div>
         </div>
 
@@ -387,6 +444,7 @@ export default function AnalyticsTab({ invitationId }) {
                 <tr>
                   <th className="py-3 px-4 w-12">No</th>
                   <th className="py-3 px-4">Nama Tamu</th>
+                  <th className="py-3 px-4">Tamu Pihak</th>
                   <th className="py-3 px-4">Kategori</th>
                   <th className="py-3 px-4">No. WhatsApp</th>
                   <th className="py-3 px-4">Status Broadcast</th>
@@ -395,17 +453,28 @@ export default function AnalyticsTab({ invitationId }) {
               <tbody className="divide-y divide-slate-100">
                 {filteredUnconfirmed.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 px-4 text-center text-slate-400">
+                    <td colSpan={6} className="py-8 px-4 text-center text-slate-400">
                       {guests.length === 0
                         ? 'Belum ada tamu di Daftar Broadcast.'
                         : 'Semua tamu di daftar broadcast sudah memberikan konfirmasi atau tidak cocok dengan pencarian.'}
                     </td>
                   </tr>
                 ) : (
-                  filteredUnconfirmed.map((guest, idx) => (
+                  filteredUnconfirmed.map((guest, idx) => {
+                    const gSide = guest.side || 'both';
+                    return (
                     <tr key={guest.id} className="hover:bg-slate-50/70">
                       <td className="py-3 px-4 text-slate-400 tabular-nums">{idx + 1}</td>
                       <td className="py-3 px-4 font-semibold text-slate-800">{guest.name}</td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span
+                          className={`inline-flex px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold border ${
+                            SIDE_BADGE_CLASSES[gSide] || SIDE_BADGE_CLASSES.both
+                          }`}
+                        >
+                          {getSideLabel(gSide, brideShortName, groomShortName)}
+                        </span>
+                      </td>
                       <td className="py-3 px-4 text-slate-600">{guest.category || '-'}</td>
                       <td className="py-3 px-4 text-slate-600 tabular-nums">
                         {guest.phone || '-'}
@@ -422,7 +491,8 @@ export default function AnalyticsTab({ invitationId }) {
                         </span>
                       </td>
                     </tr>
-                  ))
+                    );
+                  })
                 )}
               </tbody>
             </table>
@@ -434,6 +504,7 @@ export default function AnalyticsTab({ invitationId }) {
                 <tr>
                   <th className="py-3 px-4 w-12">No</th>
                   <th className="py-3 px-4">Nama Tamu</th>
+                  <th className="py-3 px-4">Tamu Pihak</th>
                   <th className="py-3 px-4">Status Kehadiran</th>
                   <th className="py-3 px-4">Jumlah</th>
                   <th className="py-3 px-4">Sumber</th>
@@ -444,7 +515,7 @@ export default function AnalyticsTab({ invitationId }) {
               <tbody className="divide-y divide-slate-100">
                 {filteredRsvpRows.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-8 px-4 text-center text-slate-400">
+                    <td colSpan={8} className="py-8 px-4 text-center text-slate-400">
                       {entries.length === 0
                         ? 'Belum ada tamu yang mengisi konfirmasi kehadiran (RSVP).'
                         : 'Tidak ada data konfirmasi yang cocok dengan filter / pencarian.'}
@@ -456,11 +527,25 @@ export default function AnalyticsTab({ invitationId }) {
                       ATTENDANCE_BADGES[entry.attendance] ?? ATTENDANCE_BADGES.hadir;
                     const paxCount =
                       entry.attendance === 'tidak_hadir' ? 0 : Number(entry.guest_count) || 1;
+                    const matchedSide = guestSideByName.get(normalizeGuestName(entry.guest_name));
                     return (
                       <tr key={entry.id} className="hover:bg-slate-50/70 align-top">
                         <td className="py-3 px-4 text-slate-400 tabular-nums">{idx + 1}</td>
                         <td className="py-3 px-4 font-semibold text-slate-800 whitespace-nowrap">
                           {entry.guest_name}
+                        </td>
+                        <td className="py-3 px-4 whitespace-nowrap">
+                          {matchedSide ? (
+                            <span
+                              className={`inline-flex px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold border ${
+                                SIDE_BADGE_CLASSES[matchedSide] || SIDE_BADGE_CLASSES.both
+                              }`}
+                            >
+                              {getSideLabel(matchedSide, brideShortName, groomShortName)}
+                            </span>
+                          ) : (
+                            <span className="text-slate-400 text-[11px]">-</span>
+                          )}
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap">
                           <span
