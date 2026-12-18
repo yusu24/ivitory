@@ -24,6 +24,10 @@ class RsvpController extends Controller
             $query->where('source', $source);
         }
 
+        if ($request->boolean('all') || $request->query('per_page') === 'all') {
+            return RsvpEntryResource::collection($query->get());
+        }
+
         return RsvpEntryResource::collection($query->paginate(20));
     }
 

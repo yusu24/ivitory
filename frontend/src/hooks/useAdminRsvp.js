@@ -5,7 +5,7 @@ export function useAdminRsvpList(invitationId) {
   return useQuery({
     queryKey: ['admin', 'invitations', invitationId, 'rsvp'],
     queryFn: async () =>
-      (await api.get(`/api/admin/invitations/${invitationId}/rsvp`)).data,
+      (await api.get(`/api/admin/invitations/${invitationId}/rsvp`, { params: { all: 1 } })).data,
     enabled: !!invitationId,
   });
 }
