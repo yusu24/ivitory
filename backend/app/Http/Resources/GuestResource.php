@@ -14,6 +14,7 @@ class GuestResource extends JsonResource
             'name' => $this->name,
             'phone' => $this->phone,
             'category' => $this->category,
+            'side' => $this->side ?? 'both',
             'status_sent' => $this->status_sent,
             'created_at' => $this->created_at?->toIso8601String(),
         ];

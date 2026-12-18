@@ -45,6 +45,53 @@ const CATEGORIES = [
   'Tetangga',
 ];
 
+const SIDE_OPTIONS = [
+  { id: 'both', shortLabel: 'Bersama', badgeClass: 'bg-slate-100 text-slate-700 border-slate-200' },
+  { id: 'bride', shortLabel: 'Mempelai Wanita', badgeClass: 'bg-pink-50 text-pink-700 border-pink-200' },
+  { id: 'groom', shortLabel: 'Mempelai Pria', badgeClass: 'bg-sky-50 text-sky-700 border-sky-200' },
+];
+
+function getSideLabel(sideId, brideShort = '', groomShort = '', full = true) {
+  if (sideId === 'bride') {
+    if (!full) return brideShort ? `Wanita (${brideShort})` : 'Pihak Wanita';
+    return brideShort ? `Mempelai Wanita (${brideShort})` : 'Mempelai Wanita';
+  }
+  if (sideId === 'groom') {
+    if (!full) return groomShort ? `Pria (${groomShort})` : 'Pihak Pria';
+    return groomShort ? `Mempelai Pria (${groomShort})` : 'Mempelai Pria';
+  }
+  return full ? 'Bersama / Umum' : 'Bersama';
+}
+
+function parseExcelSide(raw, brideShort = '', groomShort = '') {
+  const val = String(raw ?? '').trim().toLowerCase();
+  if (!val) return '';
+  if (
+    val.includes('wanita') ||
+    val.includes('perempuan') ||
+    val.includes('bride') ||
+    val.includes('cewek') ||
+    val.includes('istri') ||
+    (brideShort && val === brideShort.toLowerCase())
+  ) {
+    return 'bride';
+  }
+  if (
+    val.includes('pria') ||
+    val.includes('laki') ||
+    val.includes('groom') ||
+    val.includes('cowok') ||
+    val.includes('suami') ||
+    (groomShort && val === groomShort.toLowerCase())
+  ) {
+    return 'groom';
+  }
+  if (val.includes('bersama') || val.includes('umum') || val.includes('both') || val.includes('semua')) {
+    return 'both';
+  }
+  return '';
+}
+
 const DELAY_PRESETS = [
   { id: 'instant', label: 'Instan (1 detik / tamu)', minSec: 1, maxSec: 1 },
   { id: 'fast', label: 'Cepat (3 – 5 detik / tamu)', minSec: 3, maxSec: 5 },
@@ -137,12 +184,22 @@ export default function GuestsTab({ invitationId, showToast }) {
   const storageKey = `invitory_wa_template_${invitationId}`;
   const gatewayStorageKey = `invitory_wa_gateway_${invitationId}`;
 
+  const brideShortName =
+    invitation?.bride_nickname ||
+    (invitation?.bride_name ? String(invitation.bride_name).split(' ')[0] : '');
+  const groomShortName =
+    invitation?.groom_nickname ||
+    (invitation?.groom_name ? String(invitation.groom_name).split(' ')[0] : '');
+
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [category, setCategory] = useState(CATEGORIES[0]);
+  const [side, setSide] = useState('both');
   const [copiedId, setCopiedId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
+  const [sideFilter, setSideFilter] = useState('all');
+  const [sentFilter, setSentFilter] = useState('all');
 
   // WA Message Template Editor State
   const [showTemplateEditor, setShowTemplateEditor] = useState(false);
@@ -162,6 +219,7 @@ export default function GuestsTab({ invitationId, showToast }) {
   const [showBroadcastPanel, setShowBroadcastPanel] = useState(false);
   const [broadcastMode, setBroadcastMode] = useState('auto_blast'); // 'auto_blast' | 'rapid_queue'
   const [broadcastTargetFilter, setBroadcastTargetFilter] = useState('unsent'); // 'unsent' | 'all'
+  const [broadcastSideFilter, setBroadcastSideFilter] = useState('all'); // 'all' | 'bride' | 'groom' | 'both'
   const [broadcastCategoryFilter, setBroadcastCategoryFilter] = useState('all');
   const [delayPresetId, setDelayPresetId] = useState('safe');
   const [showGatewayConfig, setShowGatewayConfig] = useState(false);
@@ -228,7 +286,8 @@ export default function GuestsTab({ invitationId, showToast }) {
   const [showExcelModal, setShowExcelModal] = useState(false);
   const [excelFileName, setExcelFileName] = useState('');
   const [excelPreviewRows, setExcelPreviewRows] = useState([]);
-  const [defaultExcelCategory, setDefaultExcelCategory] = useState(CATEGORIES[0]);
+  const [defaultExcelCategory] = useState(CATEGORIES[0]);
+  const [defaultExcelSide, setDefaultExcelSide] = useState('both');
 
   const handleSaveWaTemplate = () => {
     try {
@@ -273,6 +332,7 @@ export default function GuestsTab({ invitationId, showToast }) {
       name: name.trim(),
       phone: normalizePhone(phone) || null,
       category,
+      side,
     });
     setName('');
     setPhone('');
@@ -285,26 +345,30 @@ export default function GuestsTab({ invitationId, showToast }) {
         'Nama Tamu': 'Bpk. H. Ahmad & Keluarga',
         'Nomor WhatsApp': '081234567890',
         Kategori: 'Keluarga Besar',
+        'Pihak Mempelai': 'Mempelai Wanita',
       },
       {
         'Nama Tamu': 'Ibu Hj. Siti Aminah',
         'Nomor WhatsApp': '085712345678',
         Kategori: 'Keluarga Besar',
+        'Pihak Mempelai': 'Mempelai Pria',
       },
       {
         'Nama Tamu': 'Dimas Kurniawan & Partner',
         'Nomor WhatsApp': '081398765432',
         Kategori: 'Sahabat / Teman Dekat',
+        'Pihak Mempelai': 'Bersama',
       },
       {
         'Nama Tamu': 'dr. Rina Permata, Sp.A',
         'Nomor WhatsApp': '081122334455',
         Kategori: 'Rekan Kerja / VIP',
+        'Pihak Mempelai': 'Mempelai Wanita',
       },
     ];
 
     const worksheet = XLSX.utils.json_to_sheet(sampleData);
-    worksheet['!cols'] = [{ wch: 32 }, { wch: 20 }, { wch: 24 }];
+    worksheet['!cols'] = [{ wch: 32 }, { wch: 20 }, { wch: 24 }, { wch: 20 }];
 
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, worksheet, 'Daftar Tamu');
@@ -323,6 +387,7 @@ export default function GuestsTab({ invitationId, showToast }) {
       'Nama Tamu': g.name,
       'Nomor WhatsApp': g.phone || '',
       Kategori: g.category || 'Keluarga Besar',
+      'Pihak Mempelai': getSideLabel(g.side || 'both', brideShortName, groomShortName, true),
       'Status Sebar WA': g.status_sent ? 'Sudah Terkirim' : 'Belum Dikirim',
       'Link Personal Undangan': `${window.location.origin}/${invitation.slug}?to=${encodeURIComponent(g.name)}`,
     }));
@@ -333,6 +398,7 @@ export default function GuestsTab({ invitationId, showToast }) {
       { wch: 32 },
       { wch: 18 },
       { wch: 22 },
+      { wch: 24 },
       { wch: 18 },
       { wch: 55 },
     ];
@@ -376,17 +442,22 @@ export default function GuestsTab({ invitationId, showToast }) {
         const catKey =
           keys.find((k) => /kategori|category|grup|group|keterangan/i.test(k)) ??
           keys[2];
+        const sideKey =
+          keys.find((k) => /pihak|mempelai|side|undangan/i.test(k) && k !== nameKey && k !== catKey) ??
+          keys[3];
 
         const rawName = String(row[nameKey] ?? '').trim();
         if (!rawName || /^nama(\s+tamu)?$/i.test(rawName)) continue;
 
         const rawPhone = phoneKey ? normalizePhone(row[phoneKey]) : '';
         const rawCat = catKey ? String(row[catKey] ?? '').trim() : '';
+        const parsedSide = sideKey ? parseExcelSide(row[sideKey], brideShortName, groomShortName) : '';
 
         parsed.push({
           name: rawName,
           phone: rawPhone || '',
           category: rawCat || defaultExcelCategory,
+          side: parsedSide || defaultExcelSide,
         });
       }
 
@@ -419,6 +490,7 @@ export default function GuestsTab({ invitationId, showToast }) {
         name: r.name.trim(),
         phone: normalizePhone(r.phone) || null,
         category: r.category?.trim() || defaultExcelCategory,
+        side: r.side || defaultExcelSide || 'both',
       }))
       .filter((r) => r.name.length > 0);
 
@@ -433,6 +505,13 @@ export default function GuestsTab({ invitationId, showToast }) {
 
   const handleToggleSent = (guest) => {
     updateGuest.mutate({ id: guest.id, status_sent: !guest.status_sent });
+  };
+
+  const handleChangeGuestSide = (guest, nextSide) => {
+    updateGuest.mutate({ id: guest.id, side: nextSide });
+    showToast(
+      `Tamu "${guest.name}" dipindahkan ke ${getSideLabel(nextSide, brideShortName, groomShortName, true)}.`
+    );
   };
 
   const handleDelete = (guest) => {
@@ -459,12 +538,21 @@ export default function GuestsTab({ invitationId, showToast }) {
   const sampleGuestForPreview = guests[0] || { name: 'Bpk. H. Ahmad & Keluarga' };
   const liveMessagePreview = buildWaMessage(waTemplate, sampleGuestForPreview, invitation);
 
+  const brideCount = guests.filter((g) => g.side === 'bride').length;
+  const groomCount = guests.filter((g) => g.side === 'groom').length;
+  const bothCount = guests.filter((g) => !g.side || g.side === 'both').length;
+
   const filteredGuests = guests.filter((g) => {
     const matchesSearch =
       g.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       (g.phone ?? '').includes(searchQuery);
     const matchesCat = categoryFilter === 'all' || g.category === categoryFilter;
-    return matchesSearch && matchesCat;
+    const guestSide = g.side || 'both';
+    const matchesSide = sideFilter === 'all' || guestSide === sideFilter;
+    const matchesSent =
+      sentFilter === 'all' ||
+      (sentFilter === 'sent' ? g.status_sent : !g.status_sent);
+    return matchesSearch && matchesCat && matchesSide && matchesSent;
   });
 
   const sentCount = guests.filter((g) => g.status_sent).length;
@@ -472,9 +560,11 @@ export default function GuestsTab({ invitationId, showToast }) {
   // Target guests for broadcast
   const broadcastCandidates = guests.filter((g) => {
     const matchStatus = broadcastTargetFilter === 'unsent' ? !g.status_sent : true;
+    const guestSide = g.side || 'both';
+    const matchSide = broadcastSideFilter === 'all' || guestSide === broadcastSideFilter;
     const matchCat =
       broadcastCategoryFilter === 'all' || g.category === broadcastCategoryFilter;
-    return matchStatus && matchCat;
+    return matchStatus && matchSide && matchCat;
   });
 
   const broadcastGuestsWithPhone = broadcastCandidates.filter(
@@ -505,6 +595,13 @@ export default function GuestsTab({ invitationId, showToast }) {
       return;
     }
 
+    if (!gatewayToken.trim()) {
+      const okSim = confirm(
+        'Token WhatsApp Gateway (Fonnte/Wablas) belum diisi.\n\nJika dilanjutkan tanpa Token, sistem hanya berjalan dalam Mode Simulasi (menandai status Terkirim di dashboard tanpa mengirim pesan ke WhatsApp tamu — kecuali jika token sudah diatur di .env server).\n\nUntuk kirim langsung lewat WhatsApp HP/Web tanpa gateway, gunakan "Mode 2: Antrean Cepat 1-Tombol".\n\nLanjutkan sekarang?'
+      );
+      if (!okSim) return;
+    }
+
     const queue = [...broadcastGuestsWithPhone];
     const preset = DELAY_PRESETS.find((p) => p.id === delayPresetId) || DELAY_PRESETS[2];
 
@@ -517,6 +614,7 @@ export default function GuestsTab({ invitationId, showToast }) {
     setBroadcastLogs([]);
 
     let successCount = 0;
+    let simCount = 0;
 
     for (let i = 0; i < queue.length; i++) {
       if (broadcastAbortRef.current) break;
@@ -540,14 +638,16 @@ export default function GuestsTab({ invitationId, showToast }) {
       });
 
       try {
-        await sendGuestWhatsapp.mutateAsync({
+        const resp = await sendGuestWhatsapp.mutateAsync({
           id: currentGuest.id,
           message: messageText,
-          provider: gatewayToken.trim() ? gatewayProvider : 'simulation',
+          provider: gatewayProvider,
           api_token: gatewayToken.trim() || null,
           gateway_url: gatewayUrl.trim() || null,
         });
 
+        const deliveryMode = resp?.meta?.mode || 'simulation';
+        if (deliveryMode === 'simulation') simCount++;
         successCount++;
         setBroadcastCompleted(i + 1);
         setBroadcastLogs((prev) => [
@@ -556,6 +656,7 @@ export default function GuestsTab({ invitationId, showToast }) {
             name: currentGuest.name,
             phone: currentGuest.phone,
             status: 'success',
+            mode: deliveryMode,
             time: timeStr,
           },
           ...prev,
@@ -598,9 +699,14 @@ export default function GuestsTab({ invitationId, showToast }) {
 
     if (broadcastAbortRef.current) {
       setBroadcastStatusText(
-        `Broadcast dihentikan. Berhasil terkirim ke ${successCount} dari ${queue.length} tamu.`
+        `Broadcast dihentikan. Berhasil diproses ${successCount} dari ${queue.length} tamu.`
       );
-      showToast(`Broadcast dihentikan (${successCount} terkirim).`);
+      showToast(`Broadcast dihentikan (${successCount} diproses).`);
+    } else if (simCount === successCount && simCount > 0) {
+      setBroadcastStatusText(
+        `Simulasi selesai (${successCount} tamu ditandai terkirim). Hubungkan Token WA Gateway agar pesan benar-benar masuk ke WA tamu.`
+      );
+      showToast(`Mode Simulasi selesai (${successCount} tamu ditandai terkirim).`);
     } else {
       setBroadcastStatusText(
         `🎉 Selesai! Berhasil mengirim broadcast ke ${successCount} dari ${queue.length} tamu.`
@@ -824,7 +930,31 @@ export default function GuestsTab({ invitationId, showToast }) {
             </div>
 
             {/* Filter Target Tamu & Jeda */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white border border-emerald-200/80 rounded-2xl p-3.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-white border border-emerald-200/80 rounded-2xl p-3.5">
+              <div>
+                <label className="text-[11px] font-bold text-slate-600 block mb-1">
+                  Filter Undangan Mempelai
+                </label>
+                <select
+                  value={broadcastSideFilter}
+                  onChange={(e) => {
+                    setBroadcastSideFilter(e.target.value);
+                    setRapidQueueIndex(0);
+                  }}
+                  disabled={isBroadcasting}
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-800"
+                >
+                  <option value="all">Semua Pihak ({guests.length})</option>
+                  <option value="bride">
+                    {getSideLabel('bride', brideShortName, groomShortName, true)} ({brideCount})
+                  </option>
+                  <option value="groom">
+                    {getSideLabel('groom', brideShortName, groomShortName, true)} ({groomCount})
+                  </option>
+                  <option value="both">Bersama / Umum ({bothCount})</option>
+                </select>
+              </div>
+
               <div>
                 <label className="text-[11px] font-bold text-slate-600 block mb-1">
                   Target Status Tamu
@@ -908,12 +1038,12 @@ export default function GuestsTab({ invitationId, showToast }) {
                         Status Mesin Pengirim:{' '}
                         {gatewayToken.trim()
                           ? `Terhubung ke ${gatewayProvider.toUpperCase()} Gateway`
-                          : 'Mode Simulasi / Server Internal Aktif'}
+                          : 'Belum Terhubung ke Gateway (Mode Simulasi)'}
                       </span>
                       <span className="text-slate-500 block text-[11px]">
                         {gatewayToken.trim()
                           ? 'Pesan dikirim langsung via API WhatsApp Gateway ke nomor tujuan.'
-                          : 'Berjalan otomatis & menandai status terkirim. Klik "Atur WA Gateway" jika ingin menghubungkan Token Fonnte/Wablas.'}
+                          : 'Mode Simulasi hanya menandai status Terkirim (tidak mengirim WA sungguhan). Klik "Atur WA Gateway" untuk isi Token Fonnte/Wablas, atau pakai Mode 2 (Antrean Cepat) untuk kirim gratis via WA HP/Web.'}
                       </span>
                     </div>
                   </div>
@@ -1099,11 +1229,17 @@ export default function GuestsTab({ invitationId, showToast }) {
                               </div>
                               <span
                                 className={`text-[10px] font-semibold shrink-0 ${
-                                  log.status === 'success' ? 'text-emerald-700' : 'text-rose-600'
+                                  log.status === 'success'
+                                    ? log.mode === 'simulation'
+                                      ? 'text-amber-700'
+                                      : 'text-emerald-700'
+                                    : 'text-rose-600'
                                 }`}
                               >
                                 {log.status === 'success'
-                                  ? `✓ Terkirim • ${log.time}`
+                                  ? log.mode === 'simulation'
+                                    ? `Simulasi (Ditandai Terkirim) • ${log.time}`
+                                    : `✓ Terkirim (${String(log.mode || 'gateway').toUpperCase()}) • ${log.time}`
                                   : `${log.error} • ${log.time}`}
                               </span>
                             </div>
@@ -1127,7 +1263,9 @@ export default function GuestsTab({ invitationId, showToast }) {
                         {activeRapidGuest.name}
                       </h5>
                       <p className="text-xs text-slate-500 font-mono">
-                        Nomor WA: {activeRapidGuest.phone || 'Pilih dari Kontak WA HP'} • Kategori: {activeRapidGuest.category}
+                        Nomor WA: {activeRapidGuest.phone || 'Pilih dari Kontak WA HP'} •{' '}
+                        {getSideLabel(activeRapidGuest.side || 'both', brideShortName, groomShortName, false)} •{' '}
+                        {activeRapidGuest.category}
                       </p>
                     </div>
 
@@ -1375,11 +1513,31 @@ export default function GuestsTab({ invitationId, showToast }) {
                       Pratinjau Data Excel ({excelPreviewRows.length} Tamu Siap Di-import)
                     </h5>
                     <p className="text-[11px] text-slate-500">
-                      Anda dapat mengecek atau mengedit nama dan nomor WA di bawah ini sebelum disimpan.
+                      Anda dapat mengecek atau mengedit nama, nomor WA, kategori, dan pihak mempelai sebelum disimpan.
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      value={defaultExcelSide}
+                      onChange={(e) => {
+                        const nextDefault = e.target.value;
+                        setDefaultExcelSide(nextDefault);
+                        setExcelPreviewRows((prev) =>
+                          prev.map((row) => ({ ...row, side: nextDefault }))
+                        );
+                      }}
+                      className="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 cursor-pointer"
+                      title="Terapkan Pihak Mempelai ke semua baris Excel ini"
+                    >
+                      <option value="both">Set Semua: Bersama / Umum</option>
+                      <option value="bride">
+                        Set Semua: {getSideLabel('bride', brideShortName, groomShortName, true)}
+                      </option>
+                      <option value="groom">
+                        Set Semua: {getSideLabel('groom', brideShortName, groomShortName, true)}
+                      </option>
+                    </select>
                     <button
                       type="button"
                       onClick={() => {
@@ -1414,6 +1572,7 @@ export default function GuestsTab({ invitationId, showToast }) {
                         <th className="py-2 px-2">Nama Tamu</th>
                         <th className="py-2 px-2">Nomor WhatsApp</th>
                         <th className="py-2 px-2">Kategori</th>
+                        <th className="py-2 px-2">Pihak Mempelai</th>
                         <th className="py-2 px-2 text-right w-10">Aksi</th>
                       </tr>
                     </thead>
@@ -1454,6 +1613,23 @@ export default function GuestsTab({ invitationId, showToast }) {
                               className="w-full min-w-[110px] bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-xs text-slate-700"
                             />
                           </td>
+                          <td className="py-2 px-2">
+                            <select
+                              value={row.side || 'both'}
+                              onChange={(e) =>
+                                handleUpdatePreviewRow(idx, 'side', e.target.value)
+                              }
+                              className="w-full min-w-[130px] bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-xs font-semibold text-slate-700 cursor-pointer"
+                            >
+                              <option value="both">Bersama / Umum</option>
+                              <option value="bride">
+                                {getSideLabel('bride', brideShortName, groomShortName, false)}
+                              </option>
+                              <option value="groom">
+                                {getSideLabel('groom', brideShortName, groomShortName, false)}
+                              </option>
+                            </select>
+                          </td>
                           <td className="py-2 px-2 text-right">
                             <button
                               type="button"
@@ -1477,7 +1653,7 @@ export default function GuestsTab({ invitationId, showToast }) {
         {/* Quick Single Add Form */}
         <form
           onSubmit={handleAdd}
-          className="bg-slate-50 p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3 items-end"
+          className="bg-slate-50 p-4 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
         >
           <div>
             <label className="text-[11px] font-semibold text-slate-500 block mb-1">
@@ -1506,12 +1682,30 @@ export default function GuestsTab({ invitationId, showToast }) {
           </div>
           <div>
             <label className="text-[11px] font-semibold text-slate-500 block mb-1">
+              Pihak Mempelai
+            </label>
+            <select
+              value={side}
+              onChange={(e) => setSide(e.target.value)}
+              className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 font-semibold cursor-pointer"
+            >
+              <option value="both">Bersama / Umum</option>
+              <option value="bride">
+                {getSideLabel('bride', brideShortName, groomShortName, true)}
+              </option>
+              <option value="groom">
+                {getSideLabel('groom', brideShortName, groomShortName, true)}
+              </option>
+            </select>
+          </div>
+          <div>
+            <label className="text-[11px] font-semibold text-slate-500 block mb-1">
               Kategori Tamu
             </label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 font-semibold"
+              className="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 font-semibold cursor-pointer"
             >
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -1523,12 +1717,48 @@ export default function GuestsTab({ invitationId, showToast }) {
           <button
             type="submit"
             disabled={addGuest.isPending}
-            className="w-full py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+            className="w-full py-2 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer sm:col-span-2 lg:col-span-1"
           >
             <Plus className="w-4 h-4" />
             <span>Tambah Tamu</span>
           </button>
         </form>
+
+        {/* Quick Pihak Mempelai Filter Pills */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-semibold text-slate-500 mr-1">
+            Filter Undangan Mempelai:
+          </span>
+          {[
+            { id: 'all', label: `Semua Pihak (${guests.length})` },
+            {
+              id: 'bride',
+              label: `${getSideLabel('bride', brideShortName, groomShortName, true)} (${brideCount})`,
+            },
+            {
+              id: 'groom',
+              label: `${getSideLabel('groom', brideShortName, groomShortName, true)} (${groomCount})`,
+            },
+            { id: 'both', label: `Bersama / Umum (${bothCount})` },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSideFilter(tab.id)}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
+                sideFilter === tab.id
+                  ? tab.id === 'bride'
+                    ? 'bg-pink-600 text-white border-pink-600 shadow-xs'
+                    : tab.id === 'groom'
+                      ? 'bg-sky-600 text-white border-sky-600 shadow-xs'
+                      : 'bg-purple-600 text-white border-purple-600 shadow-xs'
+                  : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
         {/* Search & Filter Row */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -1543,11 +1773,21 @@ export default function GuestsTab({ invitationId, showToast }) {
             />
           </div>
 
-          <div className="w-full sm:w-56">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <select
+              value={sentFilter}
+              onChange={(e) => setSentFilter(e.target.value)}
+              className="w-full sm:w-44 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-purple-500 cursor-pointer"
+            >
+              <option value="all">Semua Status ({guests.length})</option>
+              <option value="unsent">Belum Terkirim ({guests.length - sentCount})</option>
+              <option value="sent">Sudah Terkirim ({sentCount})</option>
+            </select>
+
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-purple-500 cursor-pointer"
+              className="w-full sm:w-52 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:border-purple-500 cursor-pointer"
             >
               <option value="all">Semua Kategori ({guests.length})</option>
               {CATEGORIES.map((cat) => (
@@ -1576,6 +1816,23 @@ export default function GuestsTab({ invitationId, showToast }) {
                     <div className="min-w-0">
                       <p className="font-bold text-slate-900 text-sm truncate">{guest.name}</p>
                       <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                        <select
+                          value={guest.side || 'both'}
+                          onChange={(e) => handleChangeGuestSide(guest, e.target.value)}
+                          aria-label={`Pihak mempelai untuk ${guest.name}`}
+                          className={`px-2 py-0.5 border rounded-full text-[10px] font-semibold cursor-pointer ${
+                            (SIDE_OPTIONS.find((s) => s.id === (guest.side || 'both')) || SIDE_OPTIONS[0])
+                              .badgeClass
+                          }`}
+                        >
+                          <option value="both">Bersama</option>
+                          <option value="bride">
+                            {getSideLabel('bride', brideShortName, groomShortName, false)}
+                          </option>
+                          <option value="groom">
+                            {getSideLabel('groom', brideShortName, groomShortName, false)}
+                          </option>
+                        </select>
                         <span className="px-2 py-0.5 bg-white border border-slate-200 text-purple-700 rounded-full text-[10px] font-semibold">
                           {guest.category}
                         </span>
@@ -1681,6 +1938,7 @@ export default function GuestsTab({ invitationId, showToast }) {
                 <thead>
                   <tr className="border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[10px]">
                     <th className="py-3 px-3">Nama Tamu</th>
+                    <th className="py-3 px-3">Pihak Mempelai</th>
                     <th className="py-3 px-3">Kategori</th>
                     <th className="py-3 px-3">Nomor WhatsApp</th>
                     <th className="py-3 px-3 text-center">Status Sebar</th>
@@ -1691,6 +1949,25 @@ export default function GuestsTab({ invitationId, showToast }) {
                   {filteredGuests.map((guest) => (
                     <tr key={guest.id} className="hover:bg-slate-50 transition-colors">
                       <td className="py-3.5 px-3 font-bold text-slate-800">{guest.name}</td>
+                      <td className="py-3.5 px-3">
+                        <select
+                          value={guest.side || 'both'}
+                          onChange={(e) => handleChangeGuestSide(guest, e.target.value)}
+                          aria-label={`Pihak mempelai untuk ${guest.name}`}
+                          className={`px-2.5 py-1 border rounded-full text-[10.5px] font-semibold cursor-pointer focus:outline-none ${
+                            (SIDE_OPTIONS.find((s) => s.id === (guest.side || 'both')) || SIDE_OPTIONS[0])
+                              .badgeClass
+                          }`}
+                        >
+                          <option value="both">Bersama / Umum</option>
+                          <option value="bride">
+                            {getSideLabel('bride', brideShortName, groomShortName, false)}
+                          </option>
+                          <option value="groom">
+                            {getSideLabel('groom', brideShortName, groomShortName, false)}
+                          </option>
+                        </select>
+                      </td>
                       <td className="py-3.5 px-3">
                         <span className="px-2.5 py-0.5 bg-slate-100 border border-slate-200 text-purple-700 rounded-full text-[10px] font-semibold">
                           {guest.category}
@@ -1781,7 +2058,7 @@ export default function GuestsTab({ invitationId, showToast }) {
                   ))}
                   {filteredGuests.length === 0 && (
                     <tr>
-                      <td colSpan={5} className="py-10 text-center text-slate-400">
+                      <td colSpan={6} className="py-10 text-center text-slate-400">
                         Belum ada tamu ditambahkan atau cocok dengan filter.
                       </td>
                     </tr>

@@ -11,6 +11,7 @@ class Guest extends Model
         'name',
         'phone',
         'category',
+        'side',
         'status_sent',
     ];
 

@@ -8,6 +8,7 @@ use App\Models\Guest;
 use App\Models\Invitation;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 
 class GuestController extends Controller
 {
@@ -26,7 +27,14 @@ class GuestController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'phone' => ['nullable', 'string', 'max:30'],
             'category' => ['nullable', 'string', 'max:50'],
+            'side' => ['nullable', 'string', 'in:bride,groom,both'],
         ]);
+
+        if (! Schema::hasColumn('guests', 'side')) {
+            unset($data['side']);
+        } elseif (empty($data['side'])) {
+            $data['side'] = 'both';
+        }
 
         $guest = $invitation->guests()->create($data);
 
@@ -42,16 +50,22 @@ class GuestController extends Controller
             'guests.*.name' => ['required', 'string', 'max:150'],
             'guests.*.phone' => ['nullable', 'string', 'max:30'],
             'guests.*.category' => ['nullable', 'string', 'max:50'],
+            'guests.*.side' => ['nullable', 'string', 'in:bride,groom,both'],
         ]);
 
+        $hasSideColumn = Schema::hasColumn('guests', 'side');
         $created = [];
         foreach ($validated['guests'] as $item) {
-            $created[] = $invitation->guests()->create([
+            $payload = [
                 'name' => trim($item['name']),
                 'phone' => !empty($item['phone']) ? trim((string) $item['phone']) : null,
                 'category' => !empty($item['category']) ? trim($item['category']) : 'Keluarga Besar',
                 'status_sent' => false,
-            ]);
+            ];
+            if ($hasSideColumn) {
+                $payload['side'] = !empty($item['side']) ? $item['side'] : 'both';
+            }
+            $created[] = $invitation->guests()->create($payload);
         }
 
         return GuestResource::collection($created);
@@ -65,8 +79,13 @@ class GuestController extends Controller
             'name' => ['sometimes', 'string', 'max:150'],
             'phone' => ['sometimes', 'nullable', 'string', 'max:30'],
             'category' => ['sometimes', 'string', 'max:50'],
+            'side' => ['sometimes', 'string', 'in:bride,groom,both'],
             'status_sent' => ['sometimes', 'boolean'],
         ]);
+
+        if (! Schema::hasColumn('guests', 'side')) {
+            unset($data['side']);
+        }
 
         $guest->update($data);
 
@@ -121,9 +140,11 @@ class GuestController extends Controller
                             'countryCode' => '62',
                         ]);
 
-                    if (!$response->successful()) {
+                    $body = $response->json();
+                    if (! $response->successful() || (is_array($body) && ($body['status'] ?? true) === false)) {
+                        $reason = is_array($body) ? ($body['reason'] ?? $body['message'] ?? $response->body()) : $response->body();
                         return response()->json([
-                            'message' => 'Gagal mengirim melalui Fonnte Gateway: ' . $response->body(),
+                            'message' => 'Gagal mengirim melalui Fonnte Gateway: ' . $reason,
                         ], 502);
                     }
                     $deliveryMode = 'fonnte';
@@ -135,9 +156,11 @@ class GuestController extends Controller
                             'message' => $validated['message'],
                         ]);
 
-                    if (!$response->successful()) {
+                    $body = $response->json();
+                    if (! $response->successful() || (is_array($body) && ($body['status'] ?? true) === false)) {
+                        $reason = is_array($body) ? ($body['message'] ?? $response->body()) : $response->body();
                         return response()->json([
-                            'message' => 'Gagal mengirim melalui Wablas Gateway: ' . $response->body(),
+                            'message' => 'Gagal mengirim melalui Wablas Gateway: ' . $reason,
                         ], 502);
                     }
                     $deliveryMode = 'wablas';
