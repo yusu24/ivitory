@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Upload,
   Video,
+  Share2,
 } from 'lucide-react';
 import {
   useUpdateInvitation,
@@ -343,6 +344,54 @@ export default function GaleriSubTab({ invitation, showToast }) {
   const hasCustomSlotFile = Boolean(invitation[currentSlotMeta.urlKey]);
   const isCoverSlotWithVideo =
     isIvoryLatte && currentSlotMeta.id === 'cover' && Boolean(invitation.cover_video_url);
+
+  const resolvedSharePreviewUrl =
+    invitation.share_thumbnail_url ||
+    invitation.cover_photo_url ||
+    invitation.hero_image_url ||
+    invitation.bride_photo_url ||
+    invitation.groom_photo_url ||
+    invitation.gallery_photos?.[0]?.url ||
+    null;
+
+  const sharePreviewSourceLabel = invitation.share_thumbnail_url
+    ? 'Foto Khusus Preview Link WA'
+    : invitation.cover_photo_url
+      ? 'Otomatis dari Foto Sampul'
+      : invitation.hero_image_url
+        ? 'Otomatis dari Foto Utama (Hero)'
+        : invitation.bride_photo_url
+          ? 'Otomatis dari Foto Mempelai Wanita'
+          : invitation.groom_photo_url
+            ? 'Otomatis dari Foto Mempelai Pria'
+            : invitation.gallery_photos?.[0]?.url
+              ? 'Otomatis dari Foto Galeri Pertama'
+              : 'Belum ada foto (masih pakai ikon default)';
+
+  const handleShareThumbUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      await uploadSlotPhoto.mutateAsync({ slot: 'share_thumbnail', file });
+      showToast('Foto preview link WhatsApp berhasil diperbarui!');
+    } catch (err) {
+      showToast(
+        err?.response?.data?.message || 'Gagal mengunggah foto preview WhatsApp.'
+      );
+    }
+    e.target.value = '';
+  };
+
+  const handleShareThumbDelete = async () => {
+    if (
+      confirm(
+        'Hapus foto khusus link WhatsApp dan kembali otomatis memakai Foto Sampul/Hero/Galeri?'
+      )
+    ) {
+      await deleteSlotPhoto.mutateAsync('share_thumbnail');
+      showToast('Foto preview link WhatsApp dikembalikan ke mode otomatis.');
+    }
+  };
 
   return (
     <div className="space-y-6 text-xs">
@@ -720,6 +769,101 @@ export default function GaleriSubTab({ invitation, showToast }) {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      {/* ================= 1B. FOTO PREVIEW LINK WHATSAPP (SHARE THUMBNAIL) ================= */}
+      <div className="bg-emerald-50/60 border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h4 className="text-sm font-semibold text-slate-900 flex items-center gap-1.5">
+              <Share2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>Foto Preview Link WhatsApp (Saat Undangan Dikirim ke Tamu)</span>
+            </h4>
+            <p className="text-[11px] text-slate-600 mt-0.5">
+              Mengganti logo Ivitory pada kartu pratinjau link WhatsApp menjadi foto pasangan/acara Anda. Secara otomatis memakai Foto Sampul/Hero/Galeri Anda, atau unggah foto khusus di sini.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <label className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-semibold cursor-pointer shadow-xs">
+              <Upload className="w-3.5 h-3.5" />
+              <span>
+                {uploadSlotPhoto.isPending
+                  ? 'Mengunggah...'
+                  : invitation.share_thumbnail_url
+                    ? 'Ganti Foto Link WA'
+                    : 'Upload Foto Khusus Link WA'}
+              </span>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleShareThumbUpload}
+                className="hidden"
+              />
+            </label>
+
+            {invitation.share_thumbnail_url && (
+              <button
+                type="button"
+                onClick={handleShareThumbDelete}
+                className="px-3 py-2 bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 rounded-xl font-semibold cursor-pointer"
+              >
+                Pakai Otomatis
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          {/* Mockup WhatsApp Link Preview Card */}
+          <div className="md:col-span-6 bg-[#0B141A] rounded-2xl p-3 text-white shadow-sm">
+            <div className="bg-[#1F2C34] rounded-xl overflow-hidden border border-white/10">
+              {resolvedSharePreviewUrl ? (
+                <img
+                  src={resolvedSharePreviewUrl}
+                  alt="Preview Link WhatsApp"
+                  className="w-full h-40 object-cover"
+                />
+              ) : (
+                <div className="w-full h-32 bg-slate-800 flex flex-col items-center justify-center text-slate-400 text-[11px] px-4 text-center">
+                  <ImageIcon className="w-6 h-6 mb-1 opacity-60" />
+                  <span>Belum ada foto diunggah — akan tampil ikon default</span>
+                </div>
+              )}
+              <div className="p-2.5 space-y-0.5 bg-[#19242B]">
+                <p className="text-xs font-semibold text-white truncate">
+                  Undangan{' '}
+                  {invitation.bride_nickname || invitation.bride_name || 'Mempelai Wanita'} &amp;{' '}
+                  {invitation.groom_nickname || invitation.groom_name || 'Mempelai Pria'}
+                </p>
+                <p className="text-[10.5px] text-slate-300 truncate">
+                  Kepada Yth. Nama Tamu • Informasi &amp; Konfirmasi Kehadiran
+                </p>
+                <p className="text-[10px] text-slate-400 truncate">
+                  {typeof window !== 'undefined' ? window.location.host : 'ivitory'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="md:col-span-6 space-y-2 text-[11px] text-slate-600 bg-white border border-emerald-200/80 rounded-xl p-3.5">
+            <p className="font-semibold text-slate-800">
+              Sumber Foto Aktif:{' '}
+              <span className="text-emerald-700">{sharePreviewSourceLabel}</span>
+            </p>
+            <ul className="list-disc pl-4 space-y-1 text-slate-600">
+              <li>
+                Jika Anda sudah mengunggah <strong>Foto Sampul / Hero / Galeri</strong>, gambar pratinjau WhatsApp otomatis memakai foto tersebut.
+              </li>
+              <li>
+                Pakai tombol <strong>Upload Foto Khusus Link WA</strong> jika ingin menampilkan foto khusus di chat WhatsApp tanpa mengubah tampilan halaman undangan (disarankan rasio persegi atau landscape, maks. 6MB).
+              </li>
+              <li>
+                <em>Catatan WhatsApp:</em> WhatsApp men-cache preview link yang pernah dikirim. Untuk melihat hasil terbaru di chat, coba tambahkan <code>?to=Nama+Baru</code> di ujung link atau hapus cache chat.
+              </li>
+            </ul>
           </div>
         </div>
       </div>

@@ -39,6 +39,9 @@ class InvitationResource extends JsonResource
             'floral_ornament_url' => !empty($this->photo_settings['floral_ornament_path'])
                 ? asset('storage/' . $this->photo_settings['floral_ornament_path'])
                 : null,
+            'share_thumbnail_url' => !empty($this->photo_settings['share_thumbnail_path'])
+                ? asset('storage/' . $this->photo_settings['share_thumbnail_path'])
+                : null,
 
             'opening_text' => $this->opening_text,
             'custom_texts' => $this->custom_texts ?? (object) [],

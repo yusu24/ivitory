@@ -79,7 +79,7 @@ class InvitationController extends Controller
                 Storage::disk('public')->delete($invitation->{$col});
             }
         }
-        foreach (['moment_bg_path', 'cover_video_path', 'venue_illustration_path', 'floral_ornament_path'] as $settingKey) {
+        foreach (['moment_bg_path', 'cover_video_path', 'venue_illustration_path', 'floral_ornament_path', 'share_thumbnail_path'] as $settingKey) {
             $path = $invitation->photo_settings[$settingKey] ?? null;
             if ($path) {
                 Storage::disk('public')->delete($path);
@@ -168,6 +168,7 @@ class InvitationController extends Controller
                         'cover_video_path' => 'invitations/cover_video_',
                         'venue_illustration_path' => 'invitations/venue_illustration_',
                         'floral_ornament_path' => 'invitations/floral_ornament_',
+                        'share_thumbnail_path' => 'invitations/share_thumbnail_',
                     ] as $settingKey => $prefix) {
                         if (! empty($photoSettings[$settingKey])) {
                             $copiedFile = $copyPublicFile($photoSettings[$settingKey], $prefix);
@@ -183,7 +184,8 @@ class InvitationController extends Controller
                         $photoSettings['moment_bg_path'],
                         $photoSettings['cover_video_path'],
                         $photoSettings['venue_illustration_path'],
-                        $photoSettings['floral_ornament_path']
+                        $photoSettings['floral_ornament_path'],
+                        $photoSettings['share_thumbnail_path']
                     );
                 }
 
@@ -318,6 +320,7 @@ class InvitationController extends Controller
             'moment_bg' => 'moment_bg_path',
             'venue_illustration' => 'venue_illustration_path',
             'floral_ornament' => 'floral_ornament_path',
+            'share_thumbnail' => 'share_thumbnail_path',
         ];
 
         return [
@@ -381,14 +384,26 @@ class InvitationController extends Controller
         }
 
         $file = $request->file($fileInputKey);
-        $path = 'invitations/'.$slot.'_'.Str::uuid().'.'.$file->getClientOriginalExtension();
+        if ($slot === 'share_thumbnail') {
+            $path = 'invitations/share_thumbnail_'.Str::uuid().'.jpg';
+            try {
+                $manager = ImageManager::gd();
+                $encoded = $manager->read($file->getRealPath())->scaleDown(width: 1200)->toJpeg(quality: 85);
+                Storage::disk('public')->put($path, (string) $encoded);
+            } catch (\Throwable) {
+                $path = 'invitations/'.$slot.'_'.Str::uuid().'.'.$file->getClientOriginalExtension();
+                Storage::disk('public')->putFileAs('', $file, $path);
+            }
+        } else {
+            $path = 'invitations/'.$slot.'_'.Str::uuid().'.'.$file->getClientOriginalExtension();
 
-        try {
-            $manager = ImageManager::gd();
-            $encoded = $manager->read($file->getRealPath())->scaleDown(width: 1600)->encode();
-            Storage::disk('public')->put($path, (string) $encoded);
-        } catch (\Throwable) {
-            Storage::disk('public')->putFileAs('', $file, $path);
+            try {
+                $manager = ImageManager::gd();
+                $encoded = $manager->read($file->getRealPath())->scaleDown(width: 1600)->encode();
+                Storage::disk('public')->put($path, (string) $encoded);
+            } catch (\Throwable) {
+                Storage::disk('public')->putFileAs('', $file, $path);
+            }
         }
 
         if ($settingPathKey) {

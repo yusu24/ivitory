@@ -26,9 +26,14 @@ import {
   AlertCircle,
   SkipForward,
   QrCode,
+  Image as ImageIcon,
 } from 'lucide-react';
 import QrRsvpPanel from './QrRsvpPanel';
-import { useInvitation } from '../../../hooks/useAdminInvitations';
+import {
+  useInvitation,
+  useUploadSlotPhoto,
+  useDeleteSlotPhoto,
+} from '../../../hooks/useAdminInvitations';
 import {
   useGuestsList,
   useAddGuest,
@@ -175,6 +180,8 @@ export default function GuestsTab({ invitationId, showToast }) {
   const updateGuest = useUpdateGuest(invitationId);
   const deleteGuest = useDeleteGuest(invitationId);
   const sendGuestWhatsapp = useSendGuestWhatsapp(invitationId);
+  const uploadSlotPhoto = useUploadSlotPhoto(invitationId);
+  const deleteSlotPhoto = useDeleteSlotPhoto(invitationId);
 
   const fileInputRef = useRef(null);
   const templateTextareaRef = useRef(null);
@@ -285,6 +292,31 @@ export default function GuestsTab({ invitationId, showToast }) {
     }
     showToast('Pengaturan koneksi WhatsApp Gateway disimpan!');
     setShowGatewayConfig(false);
+  };
+
+  const handleUploadWaSharePhoto = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      await uploadSlotPhoto.mutateAsync({ slot: 'share_thumbnail', file });
+      showToast('Foto preview link WhatsApp berhasil diganti!');
+    } catch (err) {
+      showToast(
+        err?.response?.data?.message || 'Gagal mengunggah foto preview WhatsApp.'
+      );
+    }
+    e.target.value = '';
+  };
+
+  const handleResetWaSharePhoto = async () => {
+    if (
+      confirm(
+        'Hapus foto khusus link WhatsApp dan kembali otomatis memakai Foto Sampul/Hero/Galeri?'
+      )
+    ) {
+      await deleteSlotPhoto.mutateAsync('share_thumbnail');
+      showToast('Foto preview link WhatsApp dikembalikan ke mode otomatis.');
+    }
   };
 
   // Excel import state
@@ -588,6 +620,15 @@ export default function GuestsTab({ invitationId, showToast }) {
   };
 
   if (!invitation) return null;
+
+  const waSharePreviewUrl =
+    invitation.share_thumbnail_url ||
+    invitation.cover_photo_url ||
+    invitation.hero_image_url ||
+    invitation.bride_photo_url ||
+    invitation.groom_photo_url ||
+    invitation.gallery_photos?.[0]?.url ||
+    null;
 
   const sampleGuestForPreview = guests[0] || { name: 'Bpk. H. Ahmad & Keluarga' };
   const liveMessagePreview = buildWaMessage(waTemplate, sampleGuestForPreview, invitation);
@@ -914,33 +955,82 @@ export default function GuestsTab({ invitationId, showToast }) {
         </div>
 
         {/* Info Banner: Cara Kerja Broadcast WA & Nama Tamu Personal */}
-        <div className="bg-purple-50/70 border border-purple-200/80 rounded-2xl p-3.5 sm:p-4 flex items-start gap-3 text-xs text-slate-700">
-          <Info className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
-          <div className="space-y-1 leading-relaxed flex-1">
-            <p className="font-bold text-slate-900">
-              2 Cara Mudah Mengirim Undangan WhatsApp:
-            </p>
-            <p>
-              1. <strong>Kirim Massal Otomatis (Ratusan Tamu):</strong> Klik tombol{' '}
-              <button
-                type="button"
-                onClick={() => setShowBroadcastPanel(true)}
-                className="font-bold text-emerald-700 underline cursor-pointer"
-              >
-                Broadcast Massal Otomatis
-              </button>{' '}
-              untuk mengirim ke seluruh daftar tamu secara otomatis dengan jeda aman anti-blokir.
-              <br />
-              2. <strong>Kirim Satuan &amp; Kustomisasi Pesan:</strong> Klik tombol hijau <strong>Kirim WA</strong> pada baris tamu atau atur kalimat undangan di{' '}
-              <button
-                type="button"
-                onClick={() => setShowTemplateEditor(true)}
-                className="font-bold text-purple-700 underline cursor-pointer"
-              >
-                Edit Kata Pengantar WA
-              </button>
-              .
-            </p>
+        <div className="bg-purple-50/70 border border-purple-200/80 rounded-2xl p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs text-slate-700">
+          <div className="flex items-start gap-3 flex-1">
+            <Info className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
+            <div className="space-y-1 leading-relaxed flex-1">
+              <p className="font-bold text-slate-900">
+                2 Cara Mudah Mengirim Undangan WhatsApp:
+              </p>
+              <p>
+                1. <strong>Kirim Massal Otomatis (Ratusan Tamu):</strong> Klik tombol{' '}
+                <button
+                  type="button"
+                  onClick={() => setShowBroadcastPanel(true)}
+                  className="font-bold text-emerald-700 underline cursor-pointer"
+                >
+                  Broadcast Massal Otomatis
+                </button>{' '}
+                untuk mengirim ke seluruh daftar tamu secara otomatis dengan jeda aman anti-blokir.
+                <br />
+                2. <strong>Kirim Satuan &amp; Kustomisasi Pesan:</strong> Klik tombol hijau <strong>Kirim WA</strong> pada baris tamu atau atur kalimat undangan di{' '}
+                <button
+                  type="button"
+                  onClick={() => setShowTemplateEditor(true)}
+                  className="font-bold text-purple-700 underline cursor-pointer"
+                >
+                  Edit Kata Pengantar WA
+                </button>
+                .
+              </p>
+            </div>
+          </div>
+
+          {/* WhatsApp Link Preview Photo Quick Switcher */}
+          <div className="bg-white border border-purple-200 rounded-xl p-2.5 flex items-center gap-3 shrink-0">
+            {waSharePreviewUrl ? (
+              <img
+                src={waSharePreviewUrl}
+                alt="Foto Preview Link WA"
+                className="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0"
+              />
+            ) : (
+              <div className="w-12 h-12 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
+                <ImageIcon className="w-5 h-5" />
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold text-slate-800">
+                Foto Preview Link WA
+              </p>
+              <p className="text-[10px] text-slate-500 max-w-[190px] leading-tight">
+                {invitation.share_thumbnail_url
+                  ? 'Memakai Foto Khusus Link WA'
+                  : waSharePreviewUrl
+                    ? 'Otomatis memakai foto undangan Anda'
+                    : 'Upload foto agar tidak tampil logo default'}
+              </p>
+              <div className="flex items-center gap-2 mt-1">
+                <label className="text-[10.5px] font-bold text-purple-700 hover:text-purple-900 underline cursor-pointer">
+                  {uploadSlotPhoto.isPending ? 'Mengunggah...' : 'Ganti Foto Link WA'}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleUploadWaSharePhoto}
+                    className="hidden"
+                  />
+                </label>
+                {invitation.share_thumbnail_url && (
+                  <button
+                    type="button"
+                    onClick={handleResetWaSharePhoto}
+                    className="text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1616,8 +1706,29 @@ export default function GuestsTab({ invitationId, showToast }) {
                   Pratinjau Hasil di WhatsApp ({sampleGuestForPreview.name})
                 </span>
                 <div className="flex-1 bg-[#E5DDD5] border border-slate-200 rounded-xl p-3.5 flex flex-col justify-between">
-                  <div className="bg-[#DCF8C6] text-slate-900 rounded-xl rounded-tr-none p-3.5 shadow-xs text-xs whitespace-pre-wrap break-words leading-relaxed">
-                    {liveMessagePreview}
+                  <div className="bg-[#DCF8C6] text-slate-900 rounded-xl rounded-tr-none p-2.5 shadow-xs space-y-2">
+                    {/* Link Preview Card inside Bubble */}
+                    <div className="bg-emerald-950/10 rounded-lg overflow-hidden border border-black/10">
+                      {waSharePreviewUrl && (
+                        <img
+                          src={waSharePreviewUrl}
+                          alt="Preview Thumbnail Link"
+                          className="w-full h-32 object-cover"
+                        />
+                      )}
+                      <div className="px-2.5 py-1.5 bg-white/75">
+                        <p className="text-[11px] font-bold text-slate-900 truncate">
+                          Undangan {brideShortName || 'Mempelai Wanita'} &amp; {groomShortName || 'Mempelai Pria'}
+                        </p>
+                        <p className="text-[10px] text-slate-500 truncate">
+                          {window.location.host}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="text-xs whitespace-pre-wrap break-words leading-relaxed px-1 pb-1">
+                      {liveMessagePreview}
+                    </div>
                   </div>
                   <p className="text-[10px] text-slate-600 mt-2 text-right italic">
                     * Opsi otomatis mengikuti nama tiap tamu pada daftar di bawah
