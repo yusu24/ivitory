@@ -151,12 +151,6 @@ export function VenueIllustration({
             strokeWidth="1.6"
             strokeLinejoin="round"
           />
-          <path
-            d="M180 28V18M174 22H186"
-            stroke={strokeAccent}
-            strokeWidth="1.4"
-            strokeLinecap="round"
-          />
           {/* Pillars */}
           <path
             d="M84 104V154M126 104V154M234 104V154M276 104V154"
